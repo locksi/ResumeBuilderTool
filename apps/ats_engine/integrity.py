@@ -64,7 +64,10 @@ def unsupported_in_text(text: str, evidence: Evidence, context: str = "") -> lis
 def check(content: ResumeContent, candidate, evidence: Evidence | None = None) -> list[str]:
     evidence = evidence or Evidence(candidate)
     problems: list[str] = []
-    if content.header.name.strip().lower() not in (candidate.full_name.lower(), candidate.preferred_name.lower() or candidate.full_name.lower()):
+    if content.header.name.strip().lower() not in (
+        candidate.full_name.lower(),
+        candidate.preferred_name.lower() or candidate.full_name.lower(),
+    ):
         problems.append("Name differs from the profile")
     jobs = {(j.title.lower(), j.employer.lower()): j for j in evidence.jobs}
     for section in content.sections:
@@ -90,7 +93,10 @@ def check(content: ResumeContent, candidate, evidence: Evidence | None = None) -
                 if not any(e.degree.lower() == item.title.lower() for e in evidence.education):
                     problems.append(f"Qualification not in profile: {item.title}")
             elif section.type in ("certifications",) or section.title == "Awards and Honors":
-                if not any(canonical_of(c.name) == canonical_of(item.title) or c.name.lower() == item.title.lower() for c in evidence.certifications):
+                if not any(
+                    canonical_of(c.name) == canonical_of(item.title) or c.name.lower() == item.title.lower()
+                    for c in evidence.certifications
+                ):
                     problems.append(f"Certification not in profile: {item.title}")
             elif section.type == "projects":
                 if not any(p.name.lower() == item.title.lower() for p in evidence.projects):

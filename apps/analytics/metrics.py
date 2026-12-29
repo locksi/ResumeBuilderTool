@@ -34,7 +34,13 @@ def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float] |
 
 
 def rate(successes: int, total: int) -> dict:
-    return {"count": successes, "of": total, "percent": round(100 * successes / total, 1) if total else None, "interval": wilson(successes, total), "insufficient_sample": total < MIN_SAMPLE}
+    return {
+        "count": successes,
+        "of": total,
+        "percent": round(100 * successes / total, 1) if total else None,
+        "interval": wilson(successes, total),
+        "insufficient_sample": total < MIN_SAMPLE,
+    }
 
 
 def _reached(application) -> set[str]:
@@ -47,7 +53,8 @@ def conversion(applications) -> dict:
     submitted = [(a, _reached(a)) for a in applications if a.submitted_at]
     mature = [(a, states) for a, states in submitted if a.submitted_at <= cutoff or states & RESPONDED]
     return {
-        "submitted": len(submitted), "too_recent_to_judge": len(submitted) - len(mature),
+        "submitted": len(submitted),
+        "too_recent_to_judge": len(submitted) - len(mature),
         "response": rate(sum(bool(s & RESPONDED) for _, s in mature), len(mature)),
         "interview": rate(sum(bool(s & INTERVIEWED) for _, s in mature), len(mature)),
         "offer": rate(sum(bool(s & OFFERED) for _, s in mature), len(mature)),
@@ -55,7 +62,11 @@ def conversion(applications) -> dict:
 
 
 def filtered(candidates, start: dt.date | None = None, end: dt.date | None = None):
-    queryset = Application.objects.filter(candidate__in=candidates).select_related("job", "candidate", "resume_version").prefetch_related("transitions")
+    queryset = (
+        Application.objects.filter(candidate__in=candidates)
+        .select_related("job", "candidate", "resume_version")
+        .prefetch_related("transitions")
+    )
     if start:
         queryset = queryset.filter(created_at__date__gte=start)
     if end:
@@ -64,10 +75,14 @@ def filtered(candidates, start: dt.date | None = None, end: dt.date | None = Non
 
 
 GROUPS = {
-    "source": lambda a: a.job.origin, "country": lambda a: a.job.country or "unknown", "company": lambda a: a.job.company or "unknown",
-    "job_title": lambda a: a.job.title, "candidate": lambda a: a.candidate.full_name,
+    "source": lambda a: a.job.origin,
+    "country": lambda a: a.job.country or "unknown",
+    "company": lambda a: a.job.company or "unknown",
+    "job_title": lambda a: a.job.title,
+    "candidate": lambda a: a.candidate.full_name,
     "template": lambda a: a.resume_version.template if a.resume_version else "none",
-    "match_band": lambda a: _band(a.match_score), "ats_band": lambda a: _band(a.ats_score),
+    "match_band": lambda a: _band(a.match_score),
+    "ats_band": lambda a: _band(a.ats_score),
     "month": lambda a: f"{a.created_at:%Y-%m}",
 }
 
@@ -88,7 +103,9 @@ def dashboard(candidates, start=None, end=None) -> dict:
     orgs = candidates.values("organization_id")
     states = Counter(a.state for a in applications)
     matches = JobMatch.objects.filter(candidate__in=candidates)
-    ai = AIRequest.objects.filter(candidate__in=candidates).aggregate(cost=Sum("cost_usd"), tokens_in=Sum("input_tokens"), tokens_out=Sum("output_tokens"))
+    ai = AIRequest.objects.filter(candidate__in=candidates).aggregate(
+        cost=Sum("cost_usd"), tokens_in=Sum("input_tokens"), tokens_out=Sum("output_tokens")
+    )
     attempts = [a for a in applications if a.state == "SUBMISSION_FAILED"]
     return {
         "counts": {
@@ -113,7 +130,19 @@ def dashboard(candidates, start=None, end=None) -> dict:
     }
 
 
-HEADERS = ["candidate", "job_title", "company", "country", "source", "state", "match_score", "ats_estimate", "eligibility", "submitted_at", "reference"]
+HEADERS = [
+    "candidate",
+    "job_title",
+    "company",
+    "country",
+    "source",
+    "state",
+    "match_score",
+    "ats_estimate",
+    "eligibility",
+    "submitted_at",
+    "reference",
+]
 
 
 def _safe(value):
@@ -123,7 +152,22 @@ def _safe(value):
 
 def _rows(applications):
     for a in applications:
-        yield [_safe(v) for v in (a.candidate.full_name, a.job.title, a.job.company, a.job.country, a.job.origin, a.state, a.match_score, a.ats_score, a.eligibility, a.submitted_at.isoformat() if a.submitted_at else "", a.confirmation_reference)]
+        yield [
+            _safe(v)
+            for v in (
+                a.candidate.full_name,
+                a.job.title,
+                a.job.company,
+                a.job.country,
+                a.job.origin,
+                a.state,
+                a.match_score,
+                a.ats_score,
+                a.eligibility,
+                a.submitted_at.isoformat() if a.submitted_at else "",
+                a.confirmation_reference,
+            )
+        ]
 
 
 def export(applications, fmt: str) -> bytes:

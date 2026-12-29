@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -37,6 +38,13 @@ def download(path: str, filename: str, content_type: str) -> HttpResponse:
 
 def paginate(request, queryset, size=25):
     return Paginator(queryset, size).get_page(request.GET.get("page"))
+
+
+def client_ip(request) -> str:
+    """X-Real-IP is trusted only when a reverse proxy that overwrites it is configured."""
+    if settings.TRUST_PROXY:
+        return request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR", "")
+    return request.META.get("REMOTE_ADDR", "")
 
 
 def rate_limited(key: str, limit: int, window: int = 600) -> bool:

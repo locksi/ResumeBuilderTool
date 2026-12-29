@@ -26,7 +26,9 @@ def global_kill_switch() -> bool:
 
 
 def company_key(name: str) -> str:
-    return " ".join(w for w in name.lower().replace(".", " ").replace(",", " ").split() if w not in ("inc", "ltd", "limited", "llc", "corp"))
+    return " ".join(
+        w for w in name.lower().replace(".", " ").replace(",", " ").split() if w not in ("inc", "ltd", "limited", "llc", "corp")
+    )
 
 
 def hard_blocks(application: Application) -> list[str]:
@@ -69,7 +71,11 @@ def hard_blocks(application: Application) -> list[str]:
     mine = company_key(job.company)
     if mine and sum(co == mine for _, co in week) >= policy.max_per_company_per_week:
         reasons.append("Weekly per-company limit reached")
-    if mine and policy.company_cooldown_days and any(co == mine and when > now - dt.timedelta(days=policy.company_cooldown_days) for when, co in recent):
+    if (
+        mine
+        and policy.company_cooldown_days
+        and any(co == mine and when > now - dt.timedelta(days=policy.company_cooldown_days) for when, co in recent)
+    ):
         reasons.append("Company cooldown period is active")
     return reasons
 
@@ -82,7 +88,7 @@ def automation_reasons(application: Application) -> list[str]:
         reasons.append("Manual mode: approval required")
     if not policy.automatic_submission_enabled:
         reasons.append("Automatic submission is disabled")
-    if not has_consent(application.candidate, CandidateConsent.Kind.AUTO_SUBMIT):
+    if not has_consent(application.candidate, CandidateConsent.Kind.AUTO_SUBMIT):  # type: ignore[arg-type]
         reasons.append("Candidate has not consented to automatic submission")
     allowed = {"ELIGIBLE"} if policy.require_verified_eligibility else {"ELIGIBLE", "LIKELY_ELIGIBLE"}
     if application.eligibility not in allowed:

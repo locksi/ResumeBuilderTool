@@ -10,7 +10,9 @@ from .taxonomy import count_term, find_terms
 SCORING_VERSION = "2026.1"
 DEFAULT_WEIGHTS = {"parsing": 20, "required_keywords": 25, "preferred_keywords": 10, "semantic": 20, "experience": 15, "education": 10}
 DISCLAIMER = "Internal estimate from deterministic checks. It is not a verified employer ATS score and does not guarantee passing any screening system."
-ACTION_VERBS = set("managed led built designed deployed maintained configured automated reduced improved increased coordinated supervised trained developed implemented administered resolved monitored delivered created organised organized prepared processed handled supported planned migrated installed documented conducted operated tracked assisted performed established contributed analysed analyzed streamlined secured scheduled maintain manage".split())
+ACTION_VERBS = set(
+    "managed led built designed deployed maintained configured automated reduced improved increased coordinated supervised trained developed implemented administered resolved monitored delivered created organised organized prepared processed handled supported planned migrated installed documented conducted operated tracked assisted performed established contributed analysed analyzed streamlined secured scheduled maintain manage".split()
+)
 
 
 def evidence_text(content: ResumeContent) -> str:
@@ -49,7 +51,9 @@ def _coverage(requirements: list[dict], present: set[str]) -> tuple[float | None
 
 def semantic_score(job: dict, content: ResumeContent) -> float | None:
     duties = job.get("responsibilities") or [r["evidence"] for r in job.get("requirements", [])]
-    statements = [b for s in content.sections for i in s.items for b in [*i.bullets, i.title]] + [s.text for s in content.sections if s.text]
+    statements = [b for s in content.sections for i in s.items for b in [*i.bullets, i.title]] + [
+        s.text for s in content.sections if s.text
+    ]
     if not duties or not statements:
         return None
     best = [max(cosine(duty, statement) for statement in statements) for duty in duties]
@@ -57,7 +61,14 @@ def semantic_score(job: dict, content: ResumeContent) -> float | None:
     return round(100 * sum(min(b / 0.5, 1.0) for b in best) / len(best), 1)
 
 
-def score(content: ResumeContent, job: dict, parsing_issues: list[dict], candidate_years: float, degree_level: int | None, weights: dict | None = None) -> dict:
+def score(
+    content: ResumeContent,
+    job: dict,
+    parsing_issues: list[dict],
+    candidate_years: float,
+    degree_level: int | None,
+    weights: dict | None = None,
+) -> dict:
     from .document_checks import parsing_score
 
     weights = weights or DEFAULT_WEIGHTS
@@ -98,8 +109,10 @@ def score(content: ResumeContent, job: dict, parsing_issues: list[dict], candida
         "weights": weights,
         "categories": {k: (round(v, 1) if v is not None else None) for k, v in categories.items()},
         "not_applicable": [k for k, v in categories.items() if v is None],
-        "matched_required": req_hit, "missing_required": req_miss,
-        "matched_preferred": pref_hit, "missing_preferred": pref_miss,
+        "matched_required": req_hit,
+        "missing_required": req_miss,
+        "matched_preferred": pref_hit,
+        "missing_preferred": pref_miss,
         "readability": readability(content),
         "keyword_stuffing": stuffed,
         "issues": parsing_issues,

@@ -38,7 +38,17 @@ TRANSITIONS: dict[str, set[str]] = {
     "OFFER_DECLINED": set(),
     **{state: set() for state in _END},
 }
-SUBMITTED_STATES = {"SUBMITTED_CONFIRMED", "AWAITING_RESPONSE", "UNDER_REVIEW", "INTERVIEW_REQUESTED", "INTERVIEW_SCHEDULED", "REJECTED", "OFFER_RECEIVED", "OFFER_ACCEPTED", "OFFER_DECLINED"}
+SUBMITTED_STATES = {
+    "SUBMITTED_CONFIRMED",
+    "AWAITING_RESPONSE",
+    "UNDER_REVIEW",
+    "INTERVIEW_REQUESTED",
+    "INTERVIEW_SCHEDULED",
+    "REJECTED",
+    "OFFER_RECEIVED",
+    "OFFER_ACCEPTED",
+    "OFFER_DECLINED",
+}
 # States that count against submission limits (a submission may have happened or is about to).
 COMMITTED_STATES = SUBMITTED_STATES | {"QUEUED", "PREPARING", "READY_TO_SUBMIT", "SUBMITTING", "SUBMISSION_UNCERTAIN", "APPROVED"}
 
@@ -55,8 +65,13 @@ def transition(application: Application, new: str, trigger: str, actor=None, rea
     Application.objects.filter(pk=application.pk).update(state=new)
     application.state = new
     ApplicationStateTransition.objects.create(
-        application=application, previous=current, new=new, trigger=trigger,
-        actor=actor if getattr(actor, "is_authenticated", False) else None, reason=reason, evidence=evidence or {},
+        application=application,
+        previous=current,
+        new=new,
+        trigger=trigger,
+        actor=actor if getattr(actor, "is_authenticated", False) else None,
+        reason=reason,
+        evidence=evidence or {},
     )
     audit.record("application.state", actor=actor, target=application, previous=current, new=new, trigger=trigger)
     return application

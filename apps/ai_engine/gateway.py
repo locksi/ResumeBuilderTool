@@ -73,14 +73,21 @@ def complete(task: str, payload: dict, schema: type[BaseModel], candidate=None, 
             last_error = f"unknown provider {name}"
             continue
         if provider.external:
-            if candidate is None or not has_consent(candidate, CandidateConsent.Kind.EXTERNAL_AI):
+            if candidate is None or not has_consent(candidate, CandidateConsent.Kind.EXTERNAL_AI):  # type: ignore[arg-type]
                 raise ConsentRequired("The candidate has not consented to external AI processing.")
         model = (settings.AI_MODEL if name == settings.AI_PROVIDER else "") or provider.default_model
         outgoing = _minimise(payload, candidate) if provider.external else payload
-        key = hashlib.sha256(json.dumps([name, model, PROMPT_VERSION, task, outgoing, str(candidate and candidate.pk)], sort_keys=True).encode()).hexdigest()
+        key = hashlib.sha256(
+            json.dumps([name, model, PROMPT_VERSION, task, outgoing, str(candidate and candidate.pk)], sort_keys=True).encode()
+        ).hexdigest()
         cached = AIRequest.objects.filter(cache_key=key, status="ok").order_by("-created_at").first()
         if cached and cached.response is not None:
-            return schema.model_validate(cached.response), {"provider": name, "model": cached.model, "prompt_version": PROMPT_VERSION, "cached": True}
+            return schema.model_validate(cached.response), {
+                "provider": name,
+                "model": cached.model,
+                "prompt_version": PROMPT_VERSION,
+                "cached": True,
+            }
         if provider.external:
             now = timezone.now()
             if spend(now.replace(hour=0, minute=0, second=0)) >= settings.AI_DAILY_BUDGET_USD:

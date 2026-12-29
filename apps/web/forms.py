@@ -78,15 +78,34 @@ class AccountForm(forms.ModelForm):
 class CandidateForm(forms.ModelForm):
     class Meta:
         model = Candidate
-        fields = ["full_name", "preferred_name", "email", "phone", "country", "city", "headline", "summary", "linkedin_url", "github_url", "portfolio_url", "kill_switch"]
+        fields = [
+            "full_name",
+            "preferred_name",
+            "email",
+            "phone",
+            "country",
+            "city",
+            "headline",
+            "summary",
+            "linkedin_url",
+            "github_url",
+            "portfolio_url",
+            "kill_switch",
+        ]
 
 
 class PreferenceForm(forms.ModelForm):
     desired_titles = LinesField()
     desired_industries = LinesField(commas=True)
     country_priority = LinesField(commas=True, upper=True, help_text="ISO codes, most preferred first")
-    work_modes = forms.MultipleChoiceField(choices=[("remote", "Remote"), ("hybrid", "Hybrid"), ("onsite", "On-site")], required=False, widget=forms.CheckboxSelectMultiple)
-    employment_types = forms.MultipleChoiceField(choices=[("full_time", "Full time"), ("part_time", "Part time"), ("contract", "Contract")], required=False, widget=forms.CheckboxSelectMultiple)
+    work_modes = forms.MultipleChoiceField(
+        choices=[("remote", "Remote"), ("hybrid", "Hybrid"), ("onsite", "On-site")], required=False, widget=forms.CheckboxSelectMultiple
+    )
+    employment_types = forms.MultipleChoiceField(
+        choices=[("full_time", "Full time"), ("part_time", "Part time"), ("contract", "Contract")],
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
     authorized_countries = LinesField(commas=True, upper=True, help_text="Where you may legally work, e.g. JM, TT")
     citizenships = LinesField(commas=True, upper=True)
     security_clearances = LinesField(commas=True)
@@ -94,7 +113,7 @@ class PreferenceForm(forms.ModelForm):
 
     class Meta:
         model = CandidatePreference
-        exclude = ["candidate"]
+        exclude = ["candidate"]  # noqa: DJ006 - every other field is user-editable
 
 
 class PolicyForm(forms.ModelForm):
@@ -102,21 +121,38 @@ class PolicyForm(forms.ModelForm):
 
     class Meta:
         model = ApplicationPolicy
-        exclude = ["candidate"]
+        exclude = ["candidate"]  # noqa: DJ006 - every other field is user-editable
 
 
 _PROV = ["status"]
 
 
 def section_form(model, fields, **declared):
-    meta = type("Meta", (), {"model": model, "fields": fields + _PROV, "widgets": {f: DATE for f in ("start_date", "end_date", "issued", "expires") if f in fields}})
+    meta = type(
+        "Meta",
+        (),
+        {
+            "model": model,
+            "fields": fields + _PROV,
+            "widgets": {f: DATE for f in ("start_date", "end_date", "issued", "expires") if f in fields},
+        },
+    )
     return type(f"{model.__name__}Form", (forms.ModelForm,), {"Meta": meta, **declared})
 
 
 SECTION_FORMS = {
-    "employment": section_form(Employment, ["title", "employer", "location", "kind", "start_date", "end_date", "is_current", "bullets"], bullets=LinesField(), kind=forms.ChoiceField(choices=[("work", "Work"), ("military", "Military"), ("volunteer", "Volunteer")])),
+    "employment": section_form(
+        Employment,
+        ["title", "employer", "location", "kind", "start_date", "end_date", "is_current", "bullets"],
+        bullets=LinesField(),
+        kind=forms.ChoiceField(choices=[("work", "Work"), ("military", "Military"), ("volunteer", "Volunteer")]),
+    ),
     "education": section_form(Education, ["degree", "institution", "end_date", "in_progress", "details"]),
-    "certifications": section_form(Certification, ["name", "issuer", "issued", "expires", "kind"], kind=forms.ChoiceField(choices=[(k, k.title()) for k in ("certification", "license", "training", "award")])),
+    "certifications": section_form(
+        Certification,
+        ["name", "issuer", "issued", "expires", "kind"],
+        kind=forms.ChoiceField(choices=[(k, k.title()) for k in ("certification", "license", "training", "award")]),
+    ),
     "skills": section_form(Skill, ["name", "category", "years"]),
     "projects": section_form(Project, ["name", "url", "bullets"], bullets=LinesField()),
     "languages": section_form(Language, ["name", "level"]),

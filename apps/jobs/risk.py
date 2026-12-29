@@ -4,7 +4,10 @@ import re
 from urllib.parse import urlparse
 
 HIGH = [
-    (r"(pay|send|deposit|transfer)[^.\n]{0,40}(registration|processing|application|training|placement) fee|(registration|processing|application|placement) fee (is )?(required|of)", "Asks for an upfront fee"),
+    (
+        r"(pay|send|deposit|transfer)[^.\n]{0,40}(registration|processing|application|training|placement) fee|(registration|processing|application|placement) fee (is )?(required|of)",
+        "Asks for an upfront fee",
+    ),
     (r"(bank account|credit card|debit card|online banking)[^.\n]{0,40}(details|number|password|login|pin)", "Asks for banking details"),
     (r"(western union|moneygram|gift cards?|bitcoin|crypto(currency)? (wallet|payment))", "Mentions untraceable payment methods"),
     (r"(receive|forward|reship)[^.\n]{0,30}(packages|parcels|funds on our behalf)", "Looks like a reshipping or money-mule role"),

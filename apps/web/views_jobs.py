@@ -40,7 +40,17 @@ def job_list(request):
         jobs = jobs.filter(saved=True)
     jobs = jobs.filter(status=request.GET.get("status") or "open")
     sort = {"title": "title", "company": "company", "new": "-created_at"}.get(request.GET.get("sort"), "-created_at")
-    return render(request, "web/job_list.html", {"page": paginate(request, jobs.order_by(sort)), "q": q, "sources": JobSource.objects.filter(organization__memberships__user=request.user), "source_form": SourceForm(), "paste_form": PasteJobForm()})
+    return render(
+        request,
+        "web/job_list.html",
+        {
+            "page": paginate(request, jobs.order_by(sort)),
+            "q": q,
+            "sources": JobSource.objects.filter(organization__memberships__user=request.user),
+            "source_form": SourceForm(),
+            "paste_form": PasteJobForm(),
+        },
+    )
 
 
 @login_required
@@ -58,7 +68,19 @@ def job_import(request):
             if not form.is_valid():
                 raise SourceError("Title and description are required")
             d = form.cleaned_data
-            job, outcome = ingest.upsert(org, RawJob(external_id="", title=d["title"], company=d["company"], location=d["location"], description=d["description"], url=d["url"], apply_url=d["url"]), origin="paste")
+            job, outcome = ingest.upsert(
+                org,
+                RawJob(
+                    external_id="",
+                    title=d["title"],
+                    company=d["company"],
+                    location=d["location"],
+                    description=d["description"],
+                    url=d["url"],
+                    apply_url=d["url"],
+                ),
+                origin="paste",
+            )
     except (SourceError, UnsafeURL) as exc:
         messages.error(request, str(exc))
         return redirect("jobs")
@@ -74,7 +96,9 @@ def source_add(request):
     form = SourceForm(request.POST)
     if form.is_valid():
         JobSource.objects.update_or_create(
-            organization=current_organization(request.user), kind=form.cleaned_data["kind"], identifier=form.cleaned_data["identifier"],
+            organization=current_organization(request.user),
+            kind=form.cleaned_data["kind"],
+            identifier=form.cleaned_data["identifier"],
             defaults={k: form.cleaned_data[k] for k in ("company_name", "interval_hours", "enabled", "kill_switch")},
         )
     else:
@@ -176,9 +200,18 @@ def letter_detail(request, pk):
     if request.method == "POST":
         style = request.POST.get("style", letter.style)
         if request.POST.get("regenerate"):
-            new = cover_letters.create(candidate, letter.job, style, request.POST.get("motivation", ""), use_ai=bool(request.POST.get("use_ai")))
+            new = cover_letters.create(
+                candidate, letter.job, style, request.POST.get("motivation", ""), use_ai=bool(request.POST.get("use_ai"))
+            )
         else:
-            new = CoverLetter.objects.create(candidate=candidate, job=letter.job, style=letter.style, number=CoverLetter.objects.filter(candidate=candidate, job=letter.job).first().number + 1, text=request.POST.get("text", "").strip(), meta={"source": "user_edited"})
+            new = CoverLetter.objects.create(
+                candidate=candidate,
+                job=letter.job,
+                style=letter.style,
+                number=CoverLetter.objects.filter(candidate=candidate, job=letter.job).first().number + 1,
+                text=request.POST.get("text", "").strip(),
+                meta={"source": "user_edited"},
+            )
         messages.success(request, "Saved a new version. Prepare the application again to attach it.")
         return redirect("letter", new.pk)
     return render(request, "web/letter.html", {"letter": letter, "styles": cover_letters.STYLES})
@@ -189,10 +222,12 @@ def letter_export(request, pk, fmt):
     letter = get_object_or_404(CoverLetter.objects.filter(candidate__in=candidates_for(request)), pk=pk)
     if fmt not in ("pdf", "docx", "txt"):
         return redirect("letter", pk)
-    types = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "txt": "text/plain"}
+    types = {
+        "pdf": "application/pdf",
+        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "txt": "text/plain",
+    }
     response = HttpResponse(cover_letters.render(letter, fmt), content_type=types[fmt])
     response["Content-Disposition"] = f'attachment; filename="cover_letter.{fmt}"'
     response["Cache-Control"] = "private, no-store"
     return response
-
-

@@ -81,7 +81,10 @@ def test_integrity_rejects_fabrication(alex):
 
 @pytest.mark.django_db
 def test_optimiser_improves_without_inventing(alex):
-    job = analyze_job("Infrastructure Engineer", "Requirements\n- RHCSA\n- Linux\n- Terraform\n- Grafana\nResponsibilities\n- Automate provisioning with Ansible.")
+    job = analyze_job(
+        "Infrastructure Engineer",
+        "Requirements\n- RHCSA\n- Linux\n- Terraform\n- Grafana\nResponsibilities\n- Automate provisioning with Ansible.",
+    )
     content = from_profile(alex)
     content.section("skills").keywords = ["Python", "Bash"]
     content.sections = [s for s in content.sections if s.type != "certifications"]
@@ -111,7 +114,9 @@ def test_optimiser_rejects_hallucinating_ai(alex, monkeypatch):
 def test_stuffing_and_hidden_text_detected():
     content = ResumeContent(header=Header(name="A"), sections=[Section(type="summary", title="Summary", text="Linux " * 20)])
     assert stuffing(content)
-    hidden = "<p>Visible resume text for a candidate with enough words to read.</p><p style='color:white'>Kubernetes Terraform AWS Azure</p>"
+    hidden = (
+        "<p>Visible resume text for a candidate with enough words to read.</p><p style='color:white'>Kubernetes Terraform AWS Azure</p>"
+    )
     issues, _ = check_pdf(html_to_pdf(hidden))
     assert "hidden_text" in {i["code"] for i in issues}
 

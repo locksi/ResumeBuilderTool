@@ -9,13 +9,41 @@ import re
 
 SECTION_HEADINGS = {
     "summary": ["summary", "professional summary", "profile", "professional profile", "objective", "career objective", "about me"],
-    "experience": ["experience", "work experience", "professional experience", "employment", "employment history", "work history", "career history", "relevant experience"],
+    "experience": [
+        "experience",
+        "work experience",
+        "professional experience",
+        "employment",
+        "employment history",
+        "work history",
+        "career history",
+        "relevant experience",
+    ],
     "military": ["military service", "military experience"],
     "volunteer": ["volunteer experience", "volunteering", "community service"],
     "education": ["education", "academic background", "education and training", "academic qualifications", "qualifications"],
-    "certifications": ["certifications", "certificates", "licenses", "licences", "training", "professional development", "certifications and training", "licenses and certifications", "courses"],
+    "certifications": [
+        "certifications",
+        "certificates",
+        "licenses",
+        "licences",
+        "training",
+        "professional development",
+        "certifications and training",
+        "licenses and certifications",
+        "courses",
+    ],
     "awards": ["awards", "honors", "honours", "medals", "awards and honors", "medals and honors"],
-    "skills": ["skills", "technical skills", "core competencies", "key skills", "competencies", "technologies", "tools and technologies", "skills and abilities"],
+    "skills": [
+        "skills",
+        "technical skills",
+        "core competencies",
+        "key skills",
+        "competencies",
+        "technologies",
+        "tools and technologies",
+        "skills and abilities",
+    ],
     "projects": ["projects", "selected projects", "key projects", "personal projects"],
     "languages": ["languages"],
     "references": ["references", "referees"],
@@ -31,7 +59,10 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(r"(?<![\w/])(\+?\(?\d[\d ()./-]{6,}\d)(?![\w/])")
 URL = re.compile(r"(?:https?://)?(?:www\.)?(?:linkedin\.com|github\.com)/[\w./%-]+|https?://[^\s|,;]+", re.I)
 BULLET = re.compile(r"^\s*(?:[•▪‣◦●*·]|-(?=\s)|–(?=\s)|\d{1,2}[.)](?=\s))\s*")
-DEGREE = re.compile(r"\b(bachelor|master|doctor|ph\.?d|b\.?sc|m\.?sc|b\.?a\b|m\.?a\b|b\.?eng|m\.?eng|mba|associate|diploma|certificate in|a\.?s\b|a\.?a\.?s|csec|cape|high school|ged)\b", re.I)
+DEGREE = re.compile(
+    r"\b(bachelor|master|doctor|ph\.?d|b\.?sc|m\.?sc|b\.?a\b|m\.?a\b|b\.?eng|m\.?eng|mba|associate|diploma|certificate in|a\.?s\b|a\.?a\.?s|csec|cape|high school|ged)\b",
+    re.I,
+)
 
 
 def parse_date(text: str, end: bool = False) -> str | None:
@@ -48,7 +79,7 @@ def parse_date(text: str, end: bool = False) -> str | None:
         year, month = int(match[1]), 12 if end else 1
     if not year or not 1 <= (month or 0) <= 12:
         return None
-    return dt.date(year, month, 1).isoformat()
+    return dt.date(year, month, 1).isoformat()  # type: ignore[arg-type]
 
 
 def heading_of(line: str) -> str | None:
@@ -88,7 +119,13 @@ def _experience(lines: list[str], kind: str) -> list[dict]:
         remainder = DATE_RANGE.sub("", lines[i]).strip(" ()|,-–—")
         start = i
         if len(remainder) < 3 or (not _split_title_employer(remainder)[1] and i - 1 >= floor):
-            while start - 1 >= floor and i - start < 2 and not BULLET.match(lines[start - 1]) and not lines[start - 1].endswith(".") and len(lines[start - 1]) < 100:
+            while (
+                start - 1 >= floor
+                and i - start < 2
+                and not BULLET.match(lines[start - 1])
+                and not lines[start - 1].endswith(".")
+                and len(lines[start - 1]) < 100
+            ):
                 start -= 1
                 if _split_title_employer(lines[start])[1]:
                     break
@@ -106,7 +143,7 @@ def _experience(lines: list[str], kind: str) -> list[dict]:
         location = ""
         if "|" in employer:
             employer, location = [p.strip() for p in employer.split("|", 1)]
-        current = match[2].lower() in ("present", "current", "now", "date")
+        current = match[2].lower() in ("present", "current", "now", "date")  # type: ignore[index]
         bullets: list[str] = []
         for line in lines[anchor + 1 : stop]:
             if BULLET.match(line):
@@ -120,8 +157,8 @@ def _experience(lines: list[str], kind: str) -> list[dict]:
                 "title": title,
                 "employer": employer,
                 "location": location,
-                "start_date": parse_date(match[1]),
-                "end_date": None if current else parse_date(match[2], end=True),
+                "start_date": parse_date(match[1]),  # type: ignore[index]
+                "end_date": None if current else parse_date(match[2], end=True),  # type: ignore[index]
                 "is_current": current,
                 "kind": kind,
                 "bullets": bullets,
@@ -209,7 +246,11 @@ def parse_resume(text: str) -> dict:
     name = ""
     for line in header[:4]:
         candidate = re.split(r"\s*[|•]\s*", line)[0].strip()
-        if re.fullmatch(r"[A-Za-zÀ-ÿ.'’ -]{3,60}", candidate) and 1 < len(candidate.split()) <= 5 and candidate.lower() not in ("curriculum vitae",):
+        if (
+            re.fullmatch(r"[A-Za-zÀ-ÿ.'’ -]{3,60}", candidate)
+            and 1 < len(candidate.split()) <= 5
+            and candidate.lower() not in ("curriculum vitae",)
+        ):
             name = candidate.title() if candidate.isupper() else candidate
             break
 
@@ -234,7 +275,12 @@ def parse_resume(text: str) -> dict:
         + _certifications(sections.get("awards", []), "award"),
         "skills": _skills(sections.get("skills", [])),
         "languages": [
-            {"name": s["name"].split("(")[0].split("-")[0].strip(), "level": (re.search(r"[(-]\s*([\w ]+)\)?$", s["name"]) or [None, ""])[1], "source_text": s["source_text"], "confidence": 0.8}
+            {
+                "name": s["name"].split("(")[0].split("-")[0].strip(),
+                "level": (re.search(r"[(-]\s*([\w ]+)\)?$", s["name"]) or [None, ""])[1],
+                "source_text": s["source_text"],
+                "confidence": 0.8,
+            }
             for s in _skills(sections.get("languages", []))
         ],
         "projects": [
@@ -262,5 +308,7 @@ def find_conflicts(data: dict, candidate) -> list[dict]:
                 kind = "duplicate" if old == new else "date_conflict"
                 conflicts.append({"type": kind, "field": f"{job.title} at {job.employer}", "existing": str(old), "incoming": str(new)})
         if item["start_date"] and item["end_date"] and item["end_date"] < item["start_date"]:
-            conflicts.append({"type": "invalid_dates", "field": item["title"], "existing": "", "incoming": f"{item['start_date']} > {item['end_date']}"})
+            conflicts.append(
+                {"type": "invalid_dates", "field": item["title"], "existing": "", "incoming": f"{item['start_date']} > {item['end_date']}"}
+            )
     return conflicts

@@ -49,7 +49,12 @@ def test_parse_resume_fields():
     assert data["contact"]["email"] == "taylor@example.com"
     assert data["contact"]["linkedin_url"].endswith("/in/taylorbrown")
     first, second = data["employment"]
-    assert (first["title"], first["employer"], first["start_date"], first["is_current"]) == ("Network Technician", "Acme Networks", "2020-01-01", True)
+    assert (first["title"], first["employer"], first["start_date"], first["is_current"]) == (
+        "Network Technician",
+        "Acme Networks",
+        "2020-01-01",
+        True,
+    )
     assert len(first["bullets"]) == 2
     assert (second["title"], second["employer"], second["end_date"]) == ("Help Desk Assistant", "Beta School", "2019-12-01")
     assert data["education"][0]["institution"] == "Example University"
@@ -59,7 +64,14 @@ def test_parse_resume_fields():
 
 @pytest.mark.parametrize(
     "name,data",
-    [("a.exe", b"MZ"), ("a.pdf", b"not a pdf"), ("a.docx", b"PK\x03\x04junk"), ("a.txt", b"\x00\x01"), ("a.pdf", b""), ("a.png", b"GIF89a")],
+    [
+        ("a.exe", b"MZ"),
+        ("a.pdf", b"not a pdf"),
+        ("a.docx", b"PK\x03\x04junk"),
+        ("a.txt", b"\x00\x01"),
+        ("a.pdf", b""),
+        ("a.png", b"GIF89a"),
+    ],
 )
 def test_rejects_bad_uploads(name, data):
     with pytest.raises(files.InvalidDocument):
@@ -145,7 +157,9 @@ def test_page_limit_trims_bullets(alex):
     job = alex.employment.first()
     job.bullets = [f"Maintained Linux service number {i} with careful monitoring and documentation for the team." for i in range(90)]
     job.save()
-    content, removed = __import__("apps.resumes.render", fromlist=["x"]).fit_to_pages(from_profile(alex), "ats_standard", {**default_settings(), "max_pages": 1})
+    content, removed = __import__("apps.resumes.render", fromlist=["x"]).fit_to_pages(
+        from_profile(alex), "ats_standard", {**default_settings(), "max_pages": 1}
+    )
     assert removed and content.section("experience").items[0].bullets
 
 

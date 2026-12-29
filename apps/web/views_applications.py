@@ -55,8 +55,29 @@ def application_create(request, pk, job):
 @login_required
 def application_detail(request, pk):
     a = _application(request, pk)
-    manual = [s for s in ("UNDER_REVIEW", "INTERVIEW_REQUESTED", "INTERVIEW_SCHEDULED", "REJECTED", "OFFER_RECEIVED", "OFFER_ACCEPTED", "OFFER_DECLINED") if s in TRANSITIONS[a.state]]
-    return render(request, "web/application_detail.html", {"a": a, "manual_states": manual, "can_cancel": {"CANCELLED", "WITHDRAWN"} & TRANSITIONS[a.state], "attempts": a.attempts.order_by("-created_at")})
+    manual = [
+        s
+        for s in (
+            "UNDER_REVIEW",
+            "INTERVIEW_REQUESTED",
+            "INTERVIEW_SCHEDULED",
+            "REJECTED",
+            "OFFER_RECEIVED",
+            "OFFER_ACCEPTED",
+            "OFFER_DECLINED",
+        )
+        if s in TRANSITIONS[a.state]
+    ]
+    return render(
+        request,
+        "web/application_detail.html",
+        {
+            "a": a,
+            "manual_states": manual,
+            "can_cancel": {"CANCELLED", "WITHDRAWN"} & TRANSITIONS[a.state],
+            "attempts": a.attempts.order_by("-created_at"),
+        },
+    )
 
 
 @login_required
@@ -119,7 +140,11 @@ def recruiter_messages(request):
         except (inbox.ConsentMissing, ValueError, InvalidTransition) as exc:
             messages.error(request, str(exc))
         return redirect("recruiter_messages")
-    items = RecruiterMessage.objects.filter(candidate__in=candidates).select_related("candidate", "application__job").prefetch_related("candidate__applications__job")
+    items = (
+        RecruiterMessage.objects.filter(candidate__in=candidates)
+        .select_related("candidate", "application__job")
+        .prefetch_related("candidate__applications__job")
+    )
     return render(request, "web/messages.html", {"page": paginate(request, items), "candidates": candidates})
 
 
@@ -163,7 +188,19 @@ def analytics(request):
         response = HttpResponse(metrics.export(applications, fmt), content_type=kind)
         response["Content-Disposition"] = f'attachment; filename="applications.{fmt}"'
         return response
-    return render(request, "web/analytics.html", {"data": metrics.dashboard(candidates, start, end), "rows": metrics.breakdown(applications, group), "group": group, "groups": metrics.GROUPS, "start": start, "end": end, "min_sample": metrics.MIN_SAMPLE})
+    return render(
+        request,
+        "web/analytics.html",
+        {
+            "data": metrics.dashboard(candidates, start, end),
+            "rows": metrics.breakdown(applications, group),
+            "group": group,
+            "groups": metrics.GROUPS,
+            "start": start,
+            "end": end,
+            "min_sample": metrics.MIN_SAMPLE,
+        },
+    )
 
 
 @login_required
@@ -174,4 +211,13 @@ def administration(request):
         audit.record("system.kill_switch", actor=request.user, on=request.POST.get("kill") == "1")
         return redirect("administration")
     orgs = request.user.memberships.filter(role__in=["owner", "admin"]).values_list("organization_id", flat=True)
-    return render(request, "web/administration.html", {"is_operator": owner, "kill": global_kill_switch(), "events": AuditEvent.objects.filter(organization_id__in=orgs)[:100], "capabilities": CAPABILITIES})
+    return render(
+        request,
+        "web/administration.html",
+        {
+            "is_operator": owner,
+            "kill": global_kill_switch(),
+            "events": AuditEvent.objects.filter(organization_id__in=orgs)[:100],
+            "capabilities": CAPABILITIES,
+        },
+    )

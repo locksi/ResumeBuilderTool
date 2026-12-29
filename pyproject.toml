@@ -39,16 +39,18 @@ addopts = "-q --strict-markers"
 markers = ["live: calls real external services (deselected unless CP_LIVE_TESTS=1)", "browser: drives Chromium"]
 
 [tool.ruff]
-line-length = 120
+line-length = 140
 target-version = "py312"
 extend-exclude = ["static/vendor", "*/migrations/*"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "DJ", "S"]
-ignore = ["DJ001", "B904"]
+# E501: the formatter wraps code; what is left over are long data and message strings.
+ignore = ["DJ001", "B904", "E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
+"scripts/generate_ats_corpus.py" = ["S311"]  # seeded, reproducible test data
 
 [tool.coverage.run]
 source = ["apps"]
@@ -64,3 +66,10 @@ dev = [
     "pytest-django>=4.14.0",
     "ruff>=0.17.8",
 ]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+# Django model attributes are not typed without django-stubs, so these codes are noise here.
+disable_error_code = ["attr-defined", "var-annotated"]
+exclude = ["migrations/"]

@@ -96,7 +96,9 @@ def site(settings):
 @pytest.fixture
 def ready(alex, org, user, site, queued):
     consent(alex)
-    ApplicationPolicy.objects.filter(candidate=alex).update(mode="automatic", automatic_submission_enabled=True, dry_run=False, min_ats_score=60)
+    ApplicationPolicy.objects.filter(candidate=alex).update(
+        mode="automatic", automatic_submission_enabled=True, dry_run=False, min_ats_score=60
+    )
 
     def build(scenario, **kwargs):
         job = make_job(org, company=f"{scenario} Co", url=f"{site.base}/{scenario}", **kwargs)
@@ -145,7 +147,16 @@ def test_dynamic_fields_are_answered_from_facts(ready, site):
 
 @pytest.mark.browser
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("scenario,reason", [("unknown", "favourite server rack"), ("sensitive", "convicted"), ("captcha", "CAPTCHA"), ("login", "signing in"), ("mfa", "Multi-factor")])
+@pytest.mark.parametrize(
+    "scenario,reason",
+    [
+        ("unknown", "favourite server rack"),
+        ("sensitive", "convicted"),
+        ("captcha", "CAPTCHA"),
+        ("login", "signing in"),
+        ("mfa", "Multi-factor"),
+    ],
+)
 def test_pauses_for_a_person(ready, site, scenario, reason):
     application = run(ready(scenario))
     assert application.state == "REVIEW_REQUIRED"
@@ -261,10 +272,18 @@ def test_recruiter_mail_updates_only_when_certain(alex, org, user):
     Application.objects.filter(pk=application.pk).update(state="AWAITING_RESPONSE", submitted_at="2026-01-01T00:00:00Z")
     unclear = inbox.ingest(alex, "someone@mail.example", "Update", "Unfortunately we will not be moving forward.")
     assert unclear.needs_review and unclear.application is None
-    offer = inbox.ingest(alex, "hr@northstarlabs.example", "Offer", "Northstar Labs: we are pleased to offer you the position of Infrastructure Engineer.")
+    offer = inbox.ingest(
+        alex, "hr@northstarlabs.example", "Offer", "Northstar Labs: we are pleased to offer you the position of Infrastructure Engineer."
+    )
     application.refresh_from_db()
     assert offer.needs_review and application.state == "AWAITING_RESPONSE", "offers always need a person"
-    sure = inbox.ingest(alex, "hr@northstarlabs.example", "Infrastructure Engineer at Northstar Labs", "We would like to invite you to an interview.", "<m1>")
+    sure = inbox.ingest(
+        alex,
+        "hr@northstarlabs.example",
+        "Infrastructure Engineer at Northstar Labs",
+        "We would like to invite you to an interview.",
+        "<m1>",
+    )
     application.refresh_from_db()
     assert not sure.needs_review and application.state == "INTERVIEW_REQUESTED"
     assert inbox.ingest(alex, "x", "y", "z", "<m1>").pk == sure.pk

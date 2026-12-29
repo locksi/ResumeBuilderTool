@@ -2,8 +2,8 @@
 
 import io
 
-from docx import Document as Docx
 from django.utils.html import escape
+from docx import Document as Docx
 
 from apps.ai_engine import gateway
 from apps.ai_engine.schemas import CoverLetterDraft
@@ -15,12 +15,37 @@ from apps.resumes.render import html_to_pdf
 from .models import CoverLetter
 
 STYLES = {
-    "formal": ("Dear Hiring Manager,", "I am writing to apply for the {role} position{at}.", "Thank you for your consideration. I would welcome the opportunity to discuss my application.", "Yours faithfully,"),
+    "formal": (
+        "Dear Hiring Manager,",
+        "I am writing to apply for the {role} position{at}.",
+        "Thank you for your consideration. I would welcome the opportunity to discuss my application.",
+        "Yours faithfully,",
+    ),
     "concise": ("Hello,", "Please consider me for the {role} role{at}.", "I would be glad to talk further.", "Regards,"),
-    "executive": ("Dear Hiring Manager,", "I wish to be considered for the {role} appointment{at}.", "I would value a conversation about your priorities for this role.", "Sincerely,"),
-    "technical": ("Dear Hiring Team,", "I am applying for the {role} position{at}.", "I would be happy to walk through the work described above in a technical conversation.", "Regards,"),
-    "entry_level": ("Dear Hiring Manager,", "I am writing to apply for the {role} position{at}.", "I am keen to learn and would welcome the chance to meet with you.", "Yours sincerely,"),
-    "career_transition": ("Dear Hiring Manager,", "I am applying for the {role} position{at} as I move into the next stage of my career.", "I would welcome the opportunity to explain how my experience carries across.", "Sincerely,"),
+    "executive": (
+        "Dear Hiring Manager,",
+        "I wish to be considered for the {role} appointment{at}.",
+        "I would value a conversation about your priorities for this role.",
+        "Sincerely,",
+    ),
+    "technical": (
+        "Dear Hiring Team,",
+        "I am applying for the {role} position{at}.",
+        "I would be happy to walk through the work described above in a technical conversation.",
+        "Regards,",
+    ),
+    "entry_level": (
+        "Dear Hiring Manager,",
+        "I am writing to apply for the {role} position{at}.",
+        "I am keen to learn and would welcome the chance to meet with you.",
+        "Yours sincerely,",
+    ),
+    "career_transition": (
+        "Dear Hiring Manager,",
+        "I am applying for the {role} position{at} as I move into the next stage of my career.",
+        "I would welcome the opportunity to explain how my experience carries across.",
+        "Sincerely,",
+    ),
 }
 
 
@@ -70,7 +95,9 @@ def create(candidate, job, style: str = "formal", motivation: str = "", use_ai: 
         except gateway.AIError as exc:
             meta["ai_error"] = str(exc)
     last = CoverLetter.objects.filter(candidate=candidate, job=job).first()
-    return CoverLetter.objects.create(candidate=candidate, job=job, style=style, text="\n\n".join(paragraphs), meta=meta, number=(last.number + 1) if last else 1)
+    return CoverLetter.objects.create(
+        candidate=candidate, job=job, style=style, text="\n\n".join(paragraphs), meta=meta, number=(last.number + 1) if last else 1
+    )
 
 
 def check_text(text: str, source: str, candidate, job, evidence: Evidence) -> list[str]:
@@ -92,5 +119,7 @@ def render(letter: CoverLetter, fmt: str) -> bytes:
         return buffer.getvalue()
     if fmt == "pdf":
         body = "".join(f"<p>{escape(p).replace(chr(10), '<br>')}</p>" for p in letter.text.split("\n\n"))
-        return html_to_pdf(f"<html><head><style>@page{{margin:25mm}}body{{font-family:'Liberation Sans';font-size:11pt;line-height:1.35}}</style></head><body>{body}</body></html>")
+        return html_to_pdf(
+            f"<html><head><style>@page{{margin:25mm}}body{{font-family:'Liberation Sans';font-size:11pt;line-height:1.35}}</style></head><body>{body}</body></html>"
+        )
     raise ValueError(fmt)

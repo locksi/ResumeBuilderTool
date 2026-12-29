@@ -19,7 +19,10 @@ def isolated_environment(settings, tmp_path, monkeypatch):
     settings.AUTOMATION_ALLOWED_HOSTS = []
     if not settings.CHROMIUM_EXECUTABLE and os.path.exists("/opt/pw-browsers/chromium"):
         settings.CHROMIUM_EXECUTABLE = "/opt/pw-browsers/chromium"
-    settings.STORAGES = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}, "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
+    settings.STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
     queued = []
     monkeypatch.setattr(application_tasks.submit_application, "delay", queued.append)
     from django.core.cache import cache
@@ -63,7 +66,11 @@ def make_job(org, title="Infrastructure Engineer", company="Test Co", location="
         "Work from anywhere in the world.\nResponsibilities\n- Administer Linux servers and automate provisioning with Ansible.\n"
         "- Deploy and monitor Docker services.\nRequirements\n- Linux\n- Ansible\n- Docker\n- Python"
     )
-    job, _ = ingest.upsert(org, RawJob(external_id="", title=title, company=company, location=location, description=description, url=url, apply_url=url), origin="test")
+    job, _ = ingest.upsert(
+        org,
+        RawJob(external_id="", title=title, company=company, location=location, description=description, url=url, apply_url=url),
+        origin="test",
+    )
     return job
 
 

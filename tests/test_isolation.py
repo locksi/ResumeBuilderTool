@@ -16,22 +16,41 @@ def private_things(alex, org, job, user):
     resume = create_resume(alex, "CV")
     application = engine.prepare(engine.create_application(alex, job))
     return {
-        "candidate": alex, "document": document, "resume": resume, "version": resume.versions.first(), "application": application,
-        "app_doc": application.documents.first(), "letter": application.cover_letter, "job": job,
+        "candidate": alex,
+        "document": document,
+        "resume": resume,
+        "version": resume.versions.first(),
+        "application": application,
+        "app_doc": application.documents.first(),
+        "letter": application.cover_letter,
+        "job": job,
     }
 
 
 def urls(t):
     c = t["candidate"].pk
     return [
-        f"/candidates/{c}/", f"/candidates/{c}/edit/profile/", f"/candidates/{c}/export/", f"/candidates/{c}/delete/",
-        f"/candidates/{c}/documents/{t['document'].pk}/", f"/candidates/{c}/documents/{t['document'].pk}/download/",
-        f"/candidates/{c}/screening/", f"/resumes/{t['resume'].pk}/", f"/resumes/{t['resume'].pk}/preview/",
-        f"/versions/{t['version'].pk}/export/pdf/", f"/versions/{t['version'].pk}/compare/",
-        f"/applications/{t['application'].pk}/", f"/applications/documents/{t['app_doc'].pk}/",
-        f"/letters/{t['letter'].pk}/", f"/letters/{t['letter'].pk}/export/pdf/", f"/jobs/{t['job'].pk}/",
-        f"/api/v1/candidates/{c}/", f"/api/v1/resumes/{t['resume'].pk}/", f"/api/v1/applications/{t['application'].pk}/",
-        f"/api/v1/jobs/{t['job'].pk}/", f"/api/v1/resumes/{t['resume'].pk}/export/pdf/",
+        f"/candidates/{c}/",
+        f"/candidates/{c}/edit/profile/",
+        f"/candidates/{c}/export/",
+        f"/candidates/{c}/delete/",
+        f"/candidates/{c}/documents/{t['document'].pk}/",
+        f"/candidates/{c}/documents/{t['document'].pk}/download/",
+        f"/candidates/{c}/screening/",
+        f"/resumes/{t['resume'].pk}/",
+        f"/resumes/{t['resume'].pk}/preview/",
+        f"/versions/{t['version'].pk}/export/pdf/",
+        f"/versions/{t['version'].pk}/compare/",
+        f"/applications/{t['application'].pk}/",
+        f"/applications/documents/{t['app_doc'].pk}/",
+        f"/letters/{t['letter'].pk}/",
+        f"/letters/{t['letter'].pk}/export/pdf/",
+        f"/jobs/{t['job'].pk}/",
+        f"/api/v1/candidates/{c}/",
+        f"/api/v1/resumes/{t['resume'].pk}/",
+        f"/api/v1/applications/{t['application'].pk}/",
+        f"/api/v1/jobs/{t['job'].pk}/",
+        f"/api/v1/resumes/{t['resume'].pk}/export/pdf/",
     ]
 
 

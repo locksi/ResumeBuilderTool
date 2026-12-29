@@ -27,7 +27,7 @@ class CandidateQuerySet(models.QuerySet):
             return self.none()
         roles = [Membership.Role.OWNER, Membership.Role.ADMIN, Membership.Role.MEMBER]
         if not write:
-            roles.append(Membership.Role.VIEWER)
+            roles.append(Membership.Role.VIEWER)  # type: ignore[arg-type]
         full = Membership.objects.filter(user=user, role__in=roles).values("organization_id")
         limited = Membership.objects.filter(user=user, role=Membership.Role.LIMITED).values("organization_id")
         granted = Q(organization_id__in=limited, access_grants__user=user)
@@ -113,15 +113,11 @@ class CandidatePreference(BaseModel):
 
 
 class Provenance(BaseModel):
-    source_document = models.ForeignKey(
-        "documents.Document", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
-    )
+    source_document = models.ForeignKey("documents.Document", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     source_text = models.TextField(blank=True)
     extracted_at = models.DateTimeField(null=True, blank=True)
     confidence = models.FloatField(default=1.0)
-    status = models.CharField(
-        max_length=16, choices=VerificationStatus.choices, default=VerificationStatus.USER_CONFIRMED
-    )
+    status = models.CharField(max_length=16, choices=VerificationStatus.choices, default=VerificationStatus.USER_CONFIRMED)
 
     class Meta:
         abstract = True

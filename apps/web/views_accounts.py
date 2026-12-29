@@ -12,7 +12,7 @@ from apps.accounts import services
 from apps.core import audit
 from apps.notifications import service as notifications
 
-from .common import rate_limited
+from .common import client_ip, rate_limited
 from .forms import AccountForm, LoginForm, RegisterForm
 
 
@@ -20,7 +20,7 @@ class PasswordReset(PasswordResetView):
     """Same delivery gate as all other mail, plus a rate limit. The response never reveals accounts."""
 
     def form_valid(self, form):
-        limited = rate_limited(f"reset-ip:{self.request.META.get('REMOTE_ADDR')}", 5, 3600)
+        limited = rate_limited(f"reset-ip:{client_ip(self.request)}", 5, 3600)
         if limited or not notifications.delivery_allowed():
             return HttpResponseRedirect(self.get_success_url())
         return super().form_valid(form)
@@ -29,7 +29,7 @@ class PasswordReset(PasswordResetView):
 def register(request):
     form = RegisterForm(request.POST or None)
     if request.method == "POST":
-        if rate_limited(f"register:{request.META.get('REMOTE_ADDR')}", 10, 3600):
+        if rate_limited(f"register:{client_ip(request)}", 10, 3600):
             form.add_error(None, "Too many attempts. Try again later.")
         elif form.is_valid():
             user = services.register_user(form.cleaned_data["email"], form.cleaned_data["password"], form.cleaned_data["workspace"])
@@ -44,11 +44,15 @@ def sign_in(request):
     form = LoginForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"].lower()
-        if rate_limited(f"login:{email}", 8) or rate_limited(f"login-ip:{request.META.get('REMOTE_ADDR')}", 30):
+        if rate_limited(f"login:{email}", 8) or rate_limited(f"login-ip:{client_ip(request)}", 30):
             form.add_error(None, "Too many attempts. Try again in a few minutes.")
         else:
             user = authenticate(request, email=email, password=form.cleaned_data["password"])
-            if user and user.totp_secret_encrypted and not services.totp_valid(services.decrypt(user.totp_secret_encrypted), form.cleaned_data["code"]):
+            if (
+                user
+                and user.totp_secret_encrypted
+                and not services.totp_valid(services.decrypt(user.totp_secret_encrypted), form.cleaned_data["code"])
+            ):
                 user = None
             if user:
                 login(request, user)
@@ -75,7 +79,9 @@ def account(request):
         messages.success(request, "Settings saved.")
         return redirect("account")
     pending = request.session.get("totp_pending")
-    return render(request, "web/account.html", {"form": form, "pending_secret": pending, "mfa_on": bool(request.user.totp_secret_encrypted)})
+    return render(
+        request, "web/account.html", {"form": form, "pending_secret": pending, "mfa_on": bool(request.user.totp_secret_encrypted)}
+    )
 
 
 @login_required

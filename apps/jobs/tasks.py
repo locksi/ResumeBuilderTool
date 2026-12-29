@@ -32,7 +32,11 @@ def sync_source(self, source_id: str):
 @shared_task
 def run_due_sources():
     now = timezone.now()
-    due = [s for s in JobSource.objects.filter(enabled=True) if not s.last_sync_at or now - s.last_sync_at >= dt.timedelta(hours=s.interval_hours)]
+    due = [
+        s
+        for s in JobSource.objects.filter(enabled=True)
+        if not s.last_sync_at or now - s.last_sync_at >= dt.timedelta(hours=s.interval_hours)
+    ]
     for source in due:
         sync_source.delay(str(source.pk))
     return len(due)

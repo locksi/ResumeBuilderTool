@@ -43,7 +43,18 @@ def candidate_detail(request, pk):
     candidate = get_candidate(request, pk)
     sections = [(key, list(getattr(candidate, key).all())) for key in SECTION_MODELS]
     consents = [(kind, label, has_consent(candidate, kind)) for kind, label in CandidateConsent.Kind.choices]
-    return render(request, "web/candidate_detail.html", {"c": candidate, "sections": sections, "consents": consents, "documents": candidate.documents.all(), "resumes": candidate.resumes.all()[:10], "years": services.total_experience_years(candidate)})
+    return render(
+        request,
+        "web/candidate_detail.html",
+        {
+            "c": candidate,
+            "sections": sections,
+            "consents": consents,
+            "documents": candidate.documents.all(),
+            "resumes": candidate.resumes.all()[:10],
+            "years": services.total_experience_years(candidate),
+        },
+    )
 
 
 @login_required
@@ -83,7 +94,17 @@ def section_edit(request, pk, section, item=None):
         form.save()
         candidate.touch_profile()
         return redirect("candidate", pk)
-    return render(request, "web/form.html", {"form": form, "title": f"{section.title()} — {candidate.full_name}", "back": candidate, "deletable": bool(item), "source_text": getattr(instance, "source_text", "")})
+    return render(
+        request,
+        "web/form.html",
+        {
+            "form": form,
+            "title": f"{section.title()} — {candidate.full_name}",
+            "back": candidate,
+            "deletable": bool(item),
+            "source_text": getattr(instance, "source_text", ""),
+        },
+    )
 
 
 @login_required
@@ -148,7 +169,9 @@ def review_document(request, pk, document):
     extraction = doc.extraction
     data = extraction.data
     if request.method == "POST":
-        approved = {"contact": {k: request.POST.get(f"contact_{k}", "").strip() for k in data["contact"] if request.POST.get(f"use_contact_{k}")}}
+        approved = {
+            "contact": {k: request.POST.get(f"contact_{k}", "").strip() for k in data["contact"] if request.POST.get(f"use_contact_{k}")}
+        }
         if request.POST.get("use_summary"):
             approved["summary"] = request.POST.get("summary", "")
         try:
@@ -173,8 +196,32 @@ def review_document(request, pk, document):
             return redirect("candidate", pk)
         except (InvalidDocument, ValueError) as exc:
             messages.error(request, f"Could not merge: {exc}")
-    editable = {"title", "employer", "location", "start_date", "end_date", "bullets", "degree", "institution", "name", "issuer", "issued", "expires", "level", "category"}
-    groups = [(g, [(i, item, [(k, "\n".join(v) if isinstance(v, list) else (v or ""), k) for k, v in item.items() if k in editable]) for i, item in enumerate(data.get(g, []))]) for g in ITEM_GROUPS]
+    editable = {
+        "title",
+        "employer",
+        "location",
+        "start_date",
+        "end_date",
+        "bullets",
+        "degree",
+        "institution",
+        "name",
+        "issuer",
+        "issued",
+        "expires",
+        "level",
+        "category",
+    }
+    groups = [
+        (
+            g,
+            [
+                (i, item, [(k, "\n".join(v) if isinstance(v, list) else (v or ""), k) for k, v in item.items() if k in editable])
+                for i, item in enumerate(data.get(g, []))
+            ],
+        )
+        for g in ITEM_GROUPS
+    ]
     return render(request, "web/review_document.html", {"c": candidate, "doc": doc, "x": extraction, "data": data, "groups": groups})
 
 
@@ -191,7 +238,9 @@ def screening(request, pk):
     instance = ScreeningAnswer(candidate=candidate)
     if request.GET.get("edit"):
         instance = get_object_or_404(candidate.screening_answers, pk=request.GET["edit"])
-    form = ScreeningForm(request.POST or None, instance=instance, initial={} if instance.question else {"question": request.GET.get("q", "")})
+    form = ScreeningForm(
+        request.POST or None, instance=instance, initial={} if instance.question else {"question": request.GET.get("q", "")}
+    )
     if request.method == "POST":
         if delete := request.POST.get("delete"):
             get_object_or_404(candidate.screening_answers, pk=delete).delete()
@@ -200,7 +249,8 @@ def screening(request, pk):
             record = form.save(commit=False)
             record.normalized, record.status = normalise(record.question), "USER_CONFIRMED"
             ScreeningAnswer.objects.update_or_create(
-                candidate=candidate, normalized=record.normalized,
+                candidate=candidate,
+                normalized=record.normalized,
                 defaults={k: getattr(record, k) for k in ("question", "answer", "evidence", "expires_at", "approved", "status")},
             )
             return redirect("screening", pk)

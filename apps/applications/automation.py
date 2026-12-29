@@ -17,7 +17,9 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 TIMEOUT_MS = 10_000
-CONFIRMATION = re.compile(r"(application (has been |was )?(successfully )?(received|submitted)|thank(s| you) for (applying|your application))", re.I)
+CONFIRMATION = re.compile(
+    r"(application (has been |was )?(successfully )?(received|submitted)|thank(s| you) for (applying|your application))", re.I
+)
 REFERENCE = re.compile(r"(?:reference|confirmation)(?: number| id| code)?\s*[:#]\s*([A-Z0-9][A-Z0-9-]{3,})", re.I)
 
 
@@ -68,10 +70,16 @@ def _off_loop(function, *args):
 
 
 FIELD_PATTERNS = [
-    ("first_name", r"first name|given name"), ("last_name", r"last name|surname|family name"),
-    ("full_name", r"^(full |your )?name\b"), ("email", r"e-?mail"), ("phone", r"phone|mobile|telephone"),
-    ("linkedin", r"linkedin"), ("github", r"github"), ("portfolio", r"portfolio|website"),
-    ("city", r"^city\b|current city"), ("country", r"^country\b"),
+    ("first_name", r"first name|given name"),
+    ("last_name", r"last name|surname|family name"),
+    ("full_name", r"^(full |your )?name\b"),
+    ("email", r"e-?mail"),
+    ("phone", r"phone|mobile|telephone"),
+    ("linkedin", r"linkedin"),
+    ("github", r"github"),
+    ("portfolio", r"portfolio|website"),
+    ("city", r"^city\b|current city"),
+    ("country", r"^country\b"),
 ]
 
 _COLLECT = """() => {
@@ -321,7 +329,7 @@ class GenericFormAdapter:
         body = page.inner_text("body")
         out.status = "confirmed"
         out.confirmation_text = body[:1000]
-        out.reference = (match[1] if (match := REFERENCE.search(body)) else "")
+        out.reference = match[1] if (match := REFERENCE.search(body)) else ""
         out.screenshot = self._screenshot(page)
 
     def _screenshot(self, page) -> bytes:
@@ -337,5 +345,13 @@ CAPABILITIES = [
     ("Remotive", "yes", "yes", "no", "no", "no", "Public API; attribute and link back."),
     ("Manual URL / pasted text", "n/a", "yes", "no", "no", "no", "User supplies the vacancy."),
     ("Generic HTML form", "n/a", "n/a", "yes", "allow-listed hosts only", "yes", "Tested against local mock sites only."),
-    ("LinkedIn, Indeed, Glassdoor, Workday, iCIMS, Taleo, SuccessFactors", "no", "no", "no", "no", "no", "Not implemented; automation restricted or unverified."),
+    (
+        "LinkedIn, Indeed, Glassdoor, Workday, iCIMS, Taleo, SuccessFactors",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "Not implemented; automation restricted or unverified.",
+    ),
 ]

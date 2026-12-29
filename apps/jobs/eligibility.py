@@ -6,8 +6,8 @@ Protected characteristics are never inputs.
 import datetime as dt
 import re
 
-from apps.ats_engine.job_analysis import REGIONS, countries_in
 from apps.ats_engine.integrity import Evidence
+from apps.ats_engine.job_analysis import REGIONS, countries_in
 from apps.ats_engine.optimizer import highest_degree
 from apps.candidates.models import CandidatePreference
 
@@ -72,9 +72,19 @@ def assess(candidate, job, evidence: Evidence | None = None, today: dt.date | No
         if job.country in authorized or (job.country == home and not authorized):
             add("work_authorization", "pass", f"Authorised to work in {job.country}")
         elif sponsorship == "no":
-            add("work_authorization", "fail", f"No authorisation for {job.country} and the employer does not sponsor", analysis.get("sponsorship_evidence", ""))
+            add(
+                "work_authorization",
+                "fail",
+                f"No authorisation for {job.country} and the employer does not sponsor",
+                analysis.get("sponsorship_evidence", ""),
+            )
         elif sponsorship == "yes":
-            add("work_authorization", "likely", "Sponsorship is offered; approval is not guaranteed", analysis.get("sponsorship_evidence", ""))
+            add(
+                "work_authorization",
+                "likely",
+                "Sponsorship is offered; approval is not guaranteed",
+                analysis.get("sponsorship_evidence", ""),
+            )
         else:
             add("work_authorization", "unclear", f"No recorded authorisation for {job.country} and sponsorship is not mentioned")
         if home and job.country != home and preference.willing_to_relocate is False:
@@ -85,7 +95,12 @@ def assess(candidate, job, evidence: Evidence | None = None, today: dt.date | No
     required_in = analysis.get("work_authorization_countries", [])
     if required_in and not authorized & set(required_in):
         outcome = "likely" if sponsorship == "yes" else "fail"
-        add("stated_authorization", outcome, f"Requires authorisation to work in {', '.join(required_in)}", analysis.get("work_authorization_evidence", ""))
+        add(
+            "stated_authorization",
+            outcome,
+            f"Requires authorisation to work in {', '.join(required_in)}",
+            analysis.get("work_authorization_evidence", ""),
+        )
     if text := analysis.get("citizenship_evidence"):
         named = set(countries_in(text))
         held = {c.upper() for c in preference.citizenships}
@@ -95,12 +110,21 @@ def assess(candidate, job, evidence: Evidence | None = None, today: dt.date | No
             add("citizenship", "manual", "A citizenship requirement needs review", text)
     if text := analysis.get("clearance_evidence"):
         if not preference.security_clearances:
-            add("clearance", "fail" if re.search(r"must|required|active", text, re.I) else "manual", "Security clearance is mentioned and none is recorded", text)
+            add(
+                "clearance",
+                "fail" if re.search(r"must|required|active", text, re.I) else "manual",
+                "Security clearance is mentioned and none is recorded",
+                text,
+            )
         else:
             add("clearance", "manual", "Confirm the held clearance satisfies the requirement", text)
 
     level = highest_degree(evidence)
-    if analysis.get("degree_mandatory") and analysis.get("degree_level") is not None and (level is None or level < analysis["degree_level"]):
+    if (
+        analysis.get("degree_mandatory")
+        and analysis.get("degree_level") is not None
+        and (level is None or level < analysis["degree_level"])
+    ):
         add("education", "fail", "A mandatory education level is not evidenced", analysis.get("degree_evidence", ""))
     for requirement in analysis.get("requirements", []):
         if requirement["kind"] == "certification" and requirement["level"] == "mandatory" and requirement["term"] not in evidence.terms:
@@ -115,5 +139,15 @@ def assess(candidate, job, evidence: Evidence | None = None, today: dt.date | No
             add("experience", "unclear", f"Slightly short of {years} years ({evidence.years})", analysis.get("years_evidence", ""))
 
     outcomes = {c["outcome"] for c in checks}
-    status = INELIGIBLE if "fail" in outcomes else MANUAL if "manual" in outcomes else UNCLEAR if "unclear" in outcomes else LIKELY if "likely" in outcomes else ELIGIBLE
+    status = (
+        INELIGIBLE
+        if "fail" in outcomes
+        else MANUAL
+        if "manual" in outcomes
+        else UNCLEAR
+        if "unclear" in outcomes
+        else LIKELY
+        if "likely" in outcomes
+        else ELIGIBLE
+    )
     return {"status": status, "checks": checks}

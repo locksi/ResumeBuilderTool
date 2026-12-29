@@ -9,12 +9,32 @@ import re
 from collections import Counter
 
 DIMENSIONS = 256
-STOP = set("a an and are as at be by for from has have in is it of on or that the to was we with you your our will this their they within across using use".split())
+STOP = set(
+    "a an and are as at be by for from has have in is it of on or that the to was we with you your our will this their they within across using use".split()
+)
 SYNONYMS = {
-    "administer": "manage", "administration": "manage", "administrator": "manage", "oversee": "manage", "oversaw": "manage", "supervise": "manage", "lead": "manage", "led": "manage",
-    "maintain": "support", "maintenance": "support", "troubleshoot": "support", "resolve": "support",
-    "build": "create", "develop": "create", "design": "create", "implement": "create", "deploy": "create",
-    "purchase": "procure", "stock": "inventory", "train": "instruct", "coordinate": "organise", "schedule": "organise",
+    "administer": "manage",
+    "administration": "manage",
+    "administrator": "manage",
+    "oversee": "manage",
+    "oversaw": "manage",
+    "supervise": "manage",
+    "lead": "manage",
+    "led": "manage",
+    "maintain": "support",
+    "maintenance": "support",
+    "troubleshoot": "support",
+    "resolve": "support",
+    "build": "create",
+    "develop": "create",
+    "design": "create",
+    "implement": "create",
+    "deploy": "create",
+    "purchase": "procure",
+    "stock": "inventory",
+    "train": "instruct",
+    "coordinate": "organise",
+    "schedule": "organise",
 }
 
 

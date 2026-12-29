@@ -52,12 +52,19 @@ def parse_greenhouse(data: dict, company: str) -> list[RawJob]:
     jobs = []
     for item in data["jobs"]:
         location = (item.get("location") or {}).get("name", "")
-        jobs.append(RawJob(
-            external_id=str(item["id"]), title=item["title"], company=company or item.get("company_name", ""),
-            location=location, description=html_to_text(html.unescape(item.get("content", ""))),
-            url=item["absolute_url"], apply_url=item["absolute_url"], is_remote="remote" in location.lower(),
-            posted_at=_iso(item.get("first_published") or item.get("updated_at")),
-        ))
+        jobs.append(
+            RawJob(
+                external_id=str(item["id"]),
+                title=item["title"],
+                company=company or item.get("company_name", ""),
+                location=location,
+                description=html_to_text(html.unescape(item.get("content", ""))),
+                url=item["absolute_url"],
+                apply_url=item["absolute_url"],
+                is_remote="remote" in location.lower(),
+                posted_at=_iso(item.get("first_published") or item.get("updated_at")),
+            )
+        )
     return jobs
 
 
@@ -70,13 +77,20 @@ def parse_lever(data: list, company: str) -> list[RawJob]:
             parts += [block.get("text", ""), html_to_text(block.get("content", ""))]
         parts.append(item.get("additionalPlain", ""))
         location = categories.get("location", "")
-        jobs.append(RawJob(
-            external_id=item["id"], title=item["text"], company=company, location=location,
-            description="\n".join(p for p in parts if p), url=item.get("hostedUrl", ""), apply_url=item.get("applyUrl", ""),
-            is_remote=item.get("workplaceType") == "remote" or "remote" in location.lower(),
-            country=(item.get("country") or "")[:2],
-            posted_at=dt.datetime.fromtimestamp(item["createdAt"] / 1000, dt.UTC) if item.get("createdAt") else None,
-        ))
+        jobs.append(
+            RawJob(
+                external_id=item["id"],
+                title=item["text"],
+                company=company,
+                location=location,
+                description="\n".join(p for p in parts if p),
+                url=item.get("hostedUrl", ""),
+                apply_url=item.get("applyUrl", ""),
+                is_remote=item.get("workplaceType") == "remote" or "remote" in location.lower(),
+                country=(item.get("country") or "")[:2],
+                posted_at=dt.datetime.fromtimestamp(item["createdAt"] / 1000, dt.UTC) if item.get("createdAt") else None,
+            )
+        )
     return jobs
 
 
@@ -86,12 +100,19 @@ def parse_ashby(data: dict, company: str) -> list[RawJob]:
         if item.get("isListed") is False:
             continue
         location = item.get("location", "")
-        jobs.append(RawJob(
-            external_id=item["id"], title=item["title"], company=company, location=location,
-            description=item.get("descriptionPlain") or html_to_text(item.get("descriptionHtml", "")),
-            url=item.get("jobUrl", ""), apply_url=item.get("applyUrl", ""),
-            is_remote=bool(item.get("isRemote")) or "remote" in location.lower(), posted_at=_iso(item.get("publishedAt")),
-        ))
+        jobs.append(
+            RawJob(
+                external_id=item["id"],
+                title=item["title"],
+                company=company,
+                location=location,
+                description=item.get("descriptionPlain") or html_to_text(item.get("descriptionHtml", "")),
+                url=item.get("jobUrl", ""),
+                apply_url=item.get("applyUrl", ""),
+                is_remote=bool(item.get("isRemote")) or "remote" in location.lower(),
+                posted_at=_iso(item.get("publishedAt")),
+            )
+        )
     return jobs
 
 
@@ -102,11 +123,19 @@ def parse_remotive(data: dict, company: str) -> list[RawJob]:
         description = html_to_text(item.get("description", ""))
         if item.get("salary"):
             description += f"\nSalary: {item['salary']}"
-        jobs.append(RawJob(
-            external_id=str(item["id"]), title=item["title"], company=item.get("company_name", ""),
-            location=f"Remote - {required}" if required else "Remote", description=description,
-            url=item["url"], apply_url=item["url"], is_remote=True, posted_at=_iso(item.get("publication_date")),
-        ))
+        jobs.append(
+            RawJob(
+                external_id=str(item["id"]),
+                title=item["title"],
+                company=item.get("company_name", ""),
+                location=f"Remote - {required}" if required else "Remote",
+                description=description,
+                url=item["url"],
+                apply_url=item["url"],
+                is_remote=True,
+                posted_at=_iso(item.get("publication_date")),
+            )
+        )
     return jobs
 
 
@@ -124,7 +153,7 @@ def fetch(kind: str, identifier: str, company: str = "") -> list[RawJob]:
         response = safe_get(url_template.format(id=quote(identifier, safe="")), max_bytes=30 * 1024 * 1024, timeout=40)
         if response.status_code != 200:
             raise SourceError(f"{kind} returned HTTP {response.status_code}")
-        return parser(response.json(), company or (identifier if kind != "remotive" else ""))
+        return parser(response.json(), company or (identifier if kind != "remotive" else ""))  # type: ignore[operator]
     except SourceError:
         raise
     except Exception as exc:
@@ -147,18 +176,34 @@ def fetch_url(url: str) -> RawJob:
         for item in data if isinstance(data, list) else data.get("@graph", [data]):
             if isinstance(item, dict) and item.get("@type") == "JobPosting":
                 organisation = item.get("hiringOrganization") or {}
-                address = ((item.get("jobLocation") or [{}])[0] if isinstance(item.get("jobLocation"), list) else item.get("jobLocation") or {}).get("address") or {}
+                address = (
+                    (item.get("jobLocation") or [{}])[0] if isinstance(item.get("jobLocation"), list) else item.get("jobLocation") or {}
+                ).get("address") or {}
                 return RawJob(
-                    external_id="", title=item.get("title", ""), url=url, apply_url=url,
+                    external_id="",
+                    title=item.get("title", ""),
+                    url=url,
+                    apply_url=url,
                     company=organisation.get("name", "") if isinstance(organisation, dict) else str(organisation),
-                    location=", ".join(str(address.get(k)) for k in ("addressLocality", "addressRegion", "addressCountry") if address.get(k)),
+                    location=", ".join(
+                        str(address.get(k)) for k in ("addressLocality", "addressRegion", "addressCountry") if address.get(k)
+                    ),
                     description=html_to_text(html.unescape(item.get("description", ""))),
-                    is_remote=item.get("jobLocationType") == "TELECOMMUTE", posted_at=_iso(item.get("datePosted")),
+                    is_remote=item.get("jobLocationType") == "TELECOMMUTE",
+                    posted_at=_iso(item.get("datePosted")),
                 )
     for tag in soup(["script", "style", "nav", "header", "footer", "form"]):
         tag.decompose()
-    title = (soup.find("h1") or soup.title)
+    title = soup.find("h1") or soup.title
     body = html_to_text(str(soup.find("main") or soup.body or soup))
     if len(body) < 200:
         raise SourceError("Could not extract a job description; paste it instead")
-    return RawJob(external_id="", title=title.get_text(strip=True) if title else "Untitled vacancy", company="", location="", description=body[:20000], url=url, apply_url=url)
+    return RawJob(
+        external_id="",
+        title=title.get_text(strip=True) if title else "Untitled vacancy",
+        company="",
+        location="",
+        description=body[:20000],
+        url=url,
+        apply_url=url,
+    )

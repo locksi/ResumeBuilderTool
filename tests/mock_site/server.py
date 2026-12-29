@@ -30,7 +30,9 @@ def page(body: str) -> bytes:
 
 
 def form(action: str, fields: str, button: str = "Submit application") -> bytes:
-    return page(f'<form method="post" action="{action}" enctype="multipart/form-data">{fields}<button type="submit">{button}</button></form>')
+    return page(
+        f'<form method="post" action="{action}" enctype="multipart/form-data">{fields}<button type="submit">{button}</button></form>'
+    )
 
 
 SCENARIOS = {
@@ -38,7 +40,8 @@ SCENARIOS = {
     "questions": BASIC + QUESTIONS,
     "dynamic": BASIC + DYNAMIC,
     "unknown": BASIC + '<label>Describe your favourite server rack * <textarea name="q" required></textarea></label>',
-    "sensitive": BASIC + '<label>Have you ever been convicted of a criminal offence? * <select required name="c"><option value="">-</option><option>Yes</option><option>No</option></select></label>',
+    "sensitive": BASIC
+    + '<label>Have you ever been convicted of a criminal offence? * <select required name="c"><option value="">-</option><option>Yes</option><option>No</option></select></label>',
     "validation": BASIC,
     "captcha": BASIC + '<div class="g-recaptcha" data-sitekey="x">captcha</div>',
     "login": '<label>Email <input name="email"></label><label>Password <input type="password" name="p"></label>',
@@ -63,9 +66,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/multistep":
-            return self._send(form("/multistep/2", '<label>Full name * <input name="full_name" required></label><label>Email * <input name="email" required></label>', "Next"))
-        name = self.path.strip("/")
+        if self.path.split("?")[0] == "/multistep":
+            return self._send(
+                form(
+                    "/multistep/2",
+                    '<label>Full name * <input name="full_name" required></label><label>Email * <input name="email" required></label>',
+                    "Next",
+                )
+            )
+        name = self.path.split("?")[0].strip("/")
         if name == "thanks":
             return self._send(page("<p>Thank you for applying.</p><p>Reference: MOCK-REDIRECT</p>"))
         if name in SCENARIOS:
@@ -86,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
                     fields[name] = part.get_payload(decode=True).decode()
         else:
             fields = {k: v[0] for k, v in parse_qs(raw.decode()).items()}
-        scenario = self.path.strip("/")
+        scenario = self.path.split("?")[0].strip("/")
         if scenario == "multistep/2":
             hidden = "".join(f'<input type="hidden" name="{k}" value="{re.sub(chr(34), "", v)}">' for k, v in fields.items())
             return self._send(form("/multistep/done", hidden + '<label>Resume * <input type="file" name="resume" required></label>'))
@@ -104,7 +113,11 @@ class Handler(BaseHTTPRequestHandler):
         if scenario == "ambiguous":
             return self._send(page("<p>Processing.</p>"))
         time.sleep(0.05)
-        return self._send(page(f"<p>Thank you for applying. Your application has been received.</p><p>Reference: MOCK-{len(self.server.submissions):04d}</p>"))
+        return self._send(
+            page(
+                f"<p>Thank you for applying. Your application has been received.</p><p>Reference: MOCK-{len(self.server.submissions):04d}</p>"
+            )
+        )
 
 
 def start(port: int = 0) -> ThreadingHTTPServer:

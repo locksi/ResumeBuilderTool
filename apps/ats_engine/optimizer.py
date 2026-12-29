@@ -21,8 +21,11 @@ def highest_degree(evidence: Evidence) -> int | None:
     from .job_analysis import DEGREE_LEVELS
 
     levels = [
-        level for edu in evidence.education if not edu.in_progress
-        for level, pattern in DEGREE_LEVELS if re.search(pattern, edu.degree, re.I)
+        level
+        for edu in evidence.education
+        if not edu.in_progress
+        for level, pattern in DEGREE_LEVELS
+        if re.search(pattern, edu.degree, re.I)
     ]
     return max(levels, default=None)
 
@@ -49,7 +52,7 @@ def _with_skills(content: ResumeContent, keywords: list[str]) -> ResumeContent:
 def _transforms(content: ResumeContent, job: dict, candidate, evidence: Evidence):
     """Yield (description, new_content) proposals in order of expected value."""
     wanted = {r["term"]: r for r in job["requirements"]}
-    current = list(content.section("skills").keywords) if content.section("skills") else []
+    current = list(content.section("skills").keywords) if content.section("skills") else []  # type: ignore[union-attr]
     have = {canonical_of(k) for k in current}
     additions = [t for t in wanted if t in evidence.terms and t not in have]
     if additions:
@@ -68,8 +71,17 @@ def _transforms(content: ResumeContent, job: dict, candidate, evidence: Evidence
     if spelled != base:
         yield "Wrote acronyms together with their full names", _with_skills(content, spelled)
 
-    keywords = list(content.section("skills").keywords) if content.section("skills") else []
-    ordered = sorted(keywords, key=lambda k: (0 if set(find_terms(k)) & {t for t, r in wanted.items() if r["level"] == "mandatory"} else 1 if set(find_terms(k)) & set(wanted) else 2))
+    keywords = list(content.section("skills").keywords) if content.section("skills") else []  # type: ignore[union-attr]
+    ordered = sorted(
+        keywords,
+        key=lambda k: (
+            0
+            if set(find_terms(k)) & {t for t, r in wanted.items() if r["level"] == "mandatory"}
+            else 1
+            if set(find_terms(k)) & set(wanted)
+            else 2
+        ),
+    )
     if ordered != keywords:
         yield "Moved the most relevant skills first", _with_skills(content, ordered)
 
@@ -90,12 +102,14 @@ def _transforms(content: ResumeContent, job: dict, candidate, evidence: Evidence
         sentence = f"Experience includes {', '.join(matched)}."
         if summary is None or not set(matched) <= set(find_terms(summary.text)):
             new = content.model_copy(deep=True)
-            section = new.section("summary")
+            section = new.section("summary")  # type: ignore[assignment]
             if section is None:
                 section = Section(type="summary", title="Professional Summary")
                 new.sections.insert(0, section)
             years = int(evidence.years)
-            opening = section.text or (f"{evidence.jobs[0].title} with {years} years of experience." if years >= 1 else f"{evidence.jobs[0].title}.")
+            opening = section.text or (
+                f"{evidence.jobs[0].title} with {years} years of experience." if years >= 1 else f"{evidence.jobs[0].title}."
+            )
             section.text = f"{opening.rstrip()} {sentence}"
             yield "Mentioned job-relevant, evidenced skills in the summary", new
 
@@ -120,7 +134,9 @@ def _ai_rewrite(content: ResumeContent, candidate) -> tuple[ResumeContent, dict]
     return new, meta
 
 
-def optimise(content: ResumeContent, job: dict, candidate, template: str, settings: dict, use_ai: bool = True, max_iterations: int = MAX_ITERATIONS):
+def optimise(
+    content: ResumeContent, job: dict, candidate, template: str, settings: dict, use_ai: bool = True, max_iterations: int = MAX_ITERATIONS
+):
     """Return (best_content, report)."""
     evidence = Evidence(candidate)
     baseline = assess(content, job, candidate, template, settings, evidence)
@@ -137,7 +153,11 @@ def optimise(content: ResumeContent, job: dict, candidate, template: str, settin
             return False
         result = assess(proposal, job, candidate, template, settings, evidence)
         worse_parsing = result["categories"]["parsing"] < best_result["categories"]["parsing"]
-        if result["overall"] < best_result["overall"] or worse_parsing or len(result["keyword_stuffing"]) > len(best_result["keyword_stuffing"]):
+        if (
+            result["overall"] < best_result["overall"]
+            or worse_parsing
+            or len(result["keyword_stuffing"]) > len(best_result["keyword_stuffing"])
+        ):
             rejected.append({"change": description, "reason": ["Lowered the score or document integrity"]})
             return False
         if proposal != best:

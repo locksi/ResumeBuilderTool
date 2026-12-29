@@ -6,7 +6,10 @@ from .taxonomy import CERTIFICATIONS, find_terms
 
 ANALYSIS_VERSION = "2026.1"
 HEADINGS = [
-    ("mandatory", r"^(minimum |basic |required |essential |key )?(requirements?|qualifications?|skills?( required)?|criteria)\b|^must[- ]haves?|^what (you('| wi)ll )?(need|bring)|^you (have|are|bring)|^who you are|^essential"),
+    (
+        "mandatory",
+        r"^(minimum |basic |required |essential |key )?(requirements?|qualifications?|skills?( required)?|criteria)\b|^must[- ]haves?|^what (you('| wi)ll )?(need|bring)|^you (have|are|bring)|^who you are|^essential",
+    ),
     ("preferred", r"^(preferred|bonus|nice[- ]to[- ]haves?|desirable|advantageous|additional)\b|^bonus points|^it('|’)?s a plus|^pluses"),
     ("responsibility", r"^(key )?(responsibilities|duties|what you('| wi)ll do|the role|your role|job description|accountabilities)\b"),
     ("other", r"^(benefits|what we offer|about (us|the company)|perks|compensation|how to apply|equal opportunity)\b"),
@@ -14,17 +17,79 @@ HEADINGS = [
 MANDATORY_CUE = re.compile(r"\b(must|required|requires|mandatory|essential|minimum|at least|need to)\b", re.I)
 PREFERRED_CUE = re.compile(r"\b(preferred|preferably|nice to have|a plus|bonus|advantage(ous)?|ideally)\b", re.I)
 DESIRABLE_CUE = re.compile(r"\b(desirable|would be nice|helpful)\b", re.I)
-YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-|to)?\s*(?:\d{1,2}\s*)?\+?\s*years?['’]?(?: of)?[^.;\n]{0,40}?experience|experience[^.;\n]{0,30}?(\d{1,2})\s*\+?\s*years", re.I)
-DEGREE_LEVELS = [(4, r"\b(ph\.?d|doctorate)\b"), (3, r"\bmaster'?s?\b|\bm\.?sc\b|\bmba\b"), (2, r"\bbachelor'?s?\b|\bb\.?sc\b|\bundergraduate degree\b|\bdegree in\b"), (1, r"\bassociate'?s? degree\b|\bdiploma\b"), (0, r"\bhigh school\b|\bsecondary (school|education)\b|\bcsec\b|\bged\b")]
+YEARS = re.compile(
+    r"(\d{1,2})\s*\+?\s*(?:-|to)?\s*(?:\d{1,2}\s*)?\+?\s*years?['’]?(?: of)?[^.;\n]{0,40}?experience|experience[^.;\n]{0,30}?(\d{1,2})\s*\+?\s*years",
+    re.I,
+)
+DEGREE_LEVELS = [
+    (4, r"\b(ph\.?d|doctorate)\b"),
+    (3, r"\bmaster'?s?\b|\bm\.?sc\b|\bmba\b"),
+    (2, r"\bbachelor'?s?\b|\bb\.?sc\b|\bundergraduate degree\b|\bdegree in\b"),
+    (1, r"\bassociate'?s? degree\b|\bdiploma\b"),
+    (0, r"\bhigh school\b|\bsecondary (school|education)\b|\bcsec\b|\bged\b"),
+]
 COUNTRY_NAMES = {
-    "jamaica": "JM", "canada": "CA", "united states": "US", "usa": "US", "u.s.": "US", "us": "US", "united kingdom": "GB", "uk": "GB",
-    "trinidad and tobago": "TT", "trinidad": "TT", "barbados": "BB", "bahamas": "BS", "guyana": "GY", "belize": "BZ", "saint lucia": "LC",
-    "ireland": "IE", "germany": "DE", "france": "FR", "netherlands": "NL", "spain": "ES", "portugal": "PT", "poland": "PL", "india": "IN",
-    "australia": "AU", "new zealand": "NZ", "brazil": "BR", "mexico": "MX", "singapore": "SG", "japan": "JP",
+    "jamaica": "JM",
+    "canada": "CA",
+    "united states": "US",
+    "usa": "US",
+    "u.s.": "US",
+    "us": "US",
+    "united kingdom": "GB",
+    "uk": "GB",
+    "trinidad and tobago": "TT",
+    "trinidad": "TT",
+    "barbados": "BB",
+    "bahamas": "BS",
+    "guyana": "GY",
+    "belize": "BZ",
+    "saint lucia": "LC",
+    "ireland": "IE",
+    "germany": "DE",
+    "france": "FR",
+    "netherlands": "NL",
+    "spain": "ES",
+    "portugal": "PT",
+    "poland": "PL",
+    "india": "IN",
+    "australia": "AU",
+    "new zealand": "NZ",
+    "brazil": "BR",
+    "mexico": "MX",
+    "singapore": "SG",
+    "japan": "JP",
 }
 REGIONS = {
     "CARICOM": {"AG", "BS", "BB", "BZ", "DM", "GD", "GY", "HT", "JM", "MS", "LC", "KN", "VC", "SR", "TT"},
-    "EU": {"AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"},
+    "EU": {
+        "AT",
+        "BE",
+        "BG",
+        "HR",
+        "CY",
+        "CZ",
+        "DK",
+        "EE",
+        "FI",
+        "FR",
+        "DE",
+        "GR",
+        "HU",
+        "IE",
+        "IT",
+        "LV",
+        "LT",
+        "LU",
+        "MT",
+        "NL",
+        "PL",
+        "PT",
+        "RO",
+        "SK",
+        "SI",
+        "ES",
+        "SE",
+    },
     "LATAM": {"AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "SV", "GT", "HN", "MX", "NI", "PA", "PY", "PE", "UY", "VE"},
     "NORTH AMERICA": {"US", "CA", "MX"},
     "AMERICAS": set("US CA MX AR BO BR CL CO CR DO EC SV GT HN NI PA PY PE UY VE JM TT BB BS GY BZ".split()),
@@ -92,7 +157,12 @@ def analyze_job(title: str, description: str) -> dict:
             for term, surface in find_terms(sentence).items():
                 if _negated(sentence, surface):
                     continue
-                entry = {"term": term, "level": level, "evidence": sentence[:300], "kind": "certification" if term in CERTIFICATIONS else "skill"}
+                entry = {
+                    "term": term,
+                    "level": level,
+                    "evidence": sentence[:300],
+                    "kind": "certification" if term in CERTIFICATIONS else "skill",
+                }
                 if term not in seen or rank[level] > rank[seen[term]["level"]]:
                     seen[term] = entry
             if (match := YEARS.search(sentence)) and level not in ("preferred", "desirable"):
@@ -112,25 +182,61 @@ def analyze_job(title: str, description: str) -> dict:
         match = re.search(rf"[^.\n]*(?:{pattern})[^.\n]*", full, re.I)
         return match[0].strip()[:300] if match else ""
 
-    no_sponsor = evidence(r"(no|not|unable to|cannot|can't|will not|won't|don't|do not)[^.\n]{0,40}sponsor|sponsorship (is )?(not|unavailable)|without[^.\n]{0,30}sponsorship")
+    no_sponsor = evidence(
+        r"(no|not|unable to|cannot|can't|will not|won't|don't|do not)[^.\n]{0,40}sponsor|sponsorship (is )?(not|unavailable)|without[^.\n]{0,30}sponsorship"
+    )
     yes_sponsor = "" if no_sponsor else evidence(r"(visa )?sponsorship (is )?(available|offered|provided)|(we|will) sponsor")
     authorization = evidence(r"(authori[sz]ed|authori[sz]ation|legally (entitled|permitted)|right) to work")
     remote_scope, remote_evidence = [], ""
     worldwide = evidence(r"(work from )?anywhere in the world|worldwide|globally remote|remote[^.\n]{0,20}(global|any country)")
-    for pattern in (r"(must|need to) (be )?(located|reside|based|live)[^.\n]*", r"remote[^.\n]{0,25}(within|in|from|\(|-|–|,)[^.\n]*", r"only (open|available) to (candidates|applicants|residents)[^.\n]*"):
+    for pattern in (
+        r"(must|need to) (be )?(located|reside|based|live)[^.\n]*",
+        r"remote[^.\n]{0,25}(within|in|from|\(|-|–|,)[^.\n]*",
+        r"only (open|available) to (candidates|applicants|residents)[^.\n]*",
+    ):
         if text := evidence(pattern):
-            scope = countries_in(text) + [r for r in REGIONS if r.lower() in text.lower() or (r == "EU" and re.search(r"\bEU\b|Europe", text))]
+            scope = countries_in(text) + [
+                r for r in REGIONS if r.lower() in text.lower() or (r == "EU" and re.search(r"\bEU\b|Europe", text))
+            ]
             if scope:
                 remote_scope, remote_evidence = scope, text
                 break
     salary = None
-    if match := re.search(r"(?:(USD|CAD|GBP|EUR|JMD|US\$|C\$|J\$|\$|£|€))\s?(\d{2,3}(?:,\d{3})+|\d{2,3}k)\s*(?:-|–|to)?\s*(?:USD|CAD|US\$|C\$|J\$|\$|£|€)?\s?(\d{2,3}(?:,\d{3})+|\d{2,3}k)?", full, re.I):
+    if match := re.search(
+        r"(?:(USD|CAD|GBP|EUR|JMD|US\$|C\$|J\$|\$|£|€))\s?(\d{2,3}(?:,\d{3})+|\d{2,3}k)\s*(?:-|–|to)?\s*(?:USD|CAD|US\$|C\$|J\$|\$|£|€)?\s?(\d{2,3}(?:,\d{3})+|\d{2,3}k)?",
+        full,
+        re.I,
+    ):
         number = lambda v: int(v.lower().replace(",", "").replace("k", "000")) if v else None  # noqa: E731
         currency = {"US$": "USD", "C$": "CAD", "J$": "JMD", "$": "", "£": "GBP", "€": "EUR"}.get(match[1].upper(), match[1].upper())
         salary = {"min": number(match[2]), "max": number(match[3]) or number(match[2]), "currency": currency, "evidence": match[0]}
-    employment = [kind for kind, pattern in (("full_time", r"full[- ]time"), ("part_time", r"part[- ]time"), ("contract", r"\bcontract(or)?\b|fixed[- ]term"), ("internship", r"\bintern(ship)?\b")) if re.search(pattern, full, re.I)]
-    seniority = next((s for s, p in (("intern", r"\bintern\b"), ("entry", r"\b(junior|entry[- ]level|graduate|trainee)\b"), ("lead", r"\b(lead|principal|staff|head|director)\b"), ("senior", r"\b(senior|sr\.?)\b"), ("manager", r"\bmanager\b")) if re.search(p, title, re.I)), "mid")
-    deadline = re.search(r"(?:deadline|closing date|apply by|applications close)[:\s]*(\d{4}-\d{2}-\d{2}|\d{1,2} \w+ \d{4}|\w+ \d{1,2},? \d{4})", full, re.I)
+    employment = [
+        kind
+        for kind, pattern in (
+            ("full_time", r"full[- ]time"),
+            ("part_time", r"part[- ]time"),
+            ("contract", r"\bcontract(or)?\b|fixed[- ]term"),
+            ("internship", r"\bintern(ship)?\b"),
+        )
+        if re.search(pattern, full, re.I)
+    ]
+    seniority = next(
+        (
+            s
+            for s, p in (
+                ("intern", r"\bintern\b"),
+                ("entry", r"\b(junior|entry[- ]level|graduate|trainee)\b"),
+                ("lead", r"\b(lead|principal|staff|head|director)\b"),
+                ("senior", r"\b(senior|sr\.?)\b"),
+                ("manager", r"\bmanager\b"),
+            )
+            if re.search(p, title, re.I)
+        ),
+        "mid",
+    )
+    deadline = re.search(
+        r"(?:deadline|closing date|apply by|applications close)[:\s]*(\d{4}-\d{2}-\d{2}|\d{1,2} \w+ \d{4}|\w+ \d{1,2},? \d{4})", full, re.I
+    )
     questions = [q.strip() for q in re.findall(r"[^.\n?]*\?", description) if len(q) > 20][:10]
     return {
         "version": ANALYSIS_VERSION,
@@ -138,17 +244,27 @@ def analyze_job(title: str, description: str) -> dict:
         "seniority": seniority,
         "requirements": requirements,
         "responsibilities": responsibilities[:40],
-        "min_years": years, "years_evidence": years_text,
-        "degree_level": degree, "degree_evidence": degree_text, "degree_mandatory": degree_mandatory,
+        "min_years": years,
+        "years_evidence": years_text,
+        "degree_level": degree,
+        "degree_evidence": degree_text,
+        "degree_mandatory": degree_mandatory,
         "sponsorship": "no" if no_sponsor else "yes" if yes_sponsor else "unknown",
         "sponsorship_evidence": no_sponsor or yes_sponsor,
         "work_authorization_evidence": authorization,
         "work_authorization_countries": countries_in(authorization),
         "remote_worldwide_evidence": worldwide,
-        "remote_scope": remote_scope, "remote_scope_evidence": remote_evidence,
+        "remote_scope": remote_scope,
+        "remote_scope_evidence": remote_evidence,
         "clearance_evidence": evidence(r"security clearance|secret clearance|ts/sci|polygraph"),
         "citizenship_evidence": evidence(r"(must be|only) (a )?[\w ]{0,20}citizens?|citizenship (is )?required"),
-        "language_requirements": [name for name in ("French", "Spanish", "German", "Portuguese", "Mandarin", "Dutch") if re.search(rf"(fluen\w+|proficien\w+|native)[^.\n]{{0,30}}{name}|{name}[^.\n]{{0,30}}(fluen\w+|required|mandatory)", full, re.I)],
+        "language_requirements": [
+            name
+            for name in ("French", "Spanish", "German", "Portuguese", "Mandarin", "Dutch")
+            if re.search(
+                rf"(fluen\w+|proficien\w+|native)[^.\n]{{0,30}}{name}|{name}[^.\n]{{0,30}}(fluen\w+|required|mandatory)", full, re.I
+            )
+        ],
         "employment_types": employment,
         "salary": salary,
         "deadline": deadline[1] if deadline else "",

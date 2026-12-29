@@ -35,29 +35,68 @@ def from_profile(candidate, template: str = "ats_standard", headline: str = "") 
     for kind, title in groups.items():
         add(
             Section(
-                type="experience", title=title,
+                type="experience",
+                title=title,
                 items=[
-                    Item(title=j.title, subtitle=j.employer, location=j.location, start=month(j.start_date),
-                         end="Present" if j.is_current else month(j.end_date), bullets=list(j.bullets))
-                    for j in jobs if j.kind == kind
+                    Item(
+                        title=j.title,
+                        subtitle=j.employer,
+                        location=j.location,
+                        start=month(j.start_date),
+                        end="Present" if j.is_current else month(j.end_date),
+                        bullets=list(j.bullets),
+                    )
+                    for j in jobs
+                    if j.kind == kind
                 ],
             )
         )
-    add(Section(type="projects", title="Projects", items=[Item(title=p.name, subtitle=p.url, bullets=list(p.bullets)) for p in trusted(candidate.projects.all())]))
     add(
         Section(
-            type="education", title="Education",
+            type="projects",
+            title="Projects",
+            items=[Item(title=p.name, subtitle=p.url, bullets=list(p.bullets)) for p in trusted(candidate.projects.all())],
+        )
+    )
+    add(
+        Section(
+            type="education",
+            title="Education",
             items=[
-                Item(title=e.degree, subtitle=e.institution, end=("Expected " if e.in_progress else "") + month(e.end_date) if e.end_date else ("In progress" if e.in_progress else ""),
-                     bullets=[e.details] if e.details else [])
+                Item(
+                    title=e.degree,
+                    subtitle=e.institution,
+                    end=("Expected " if e.in_progress else "") + month(e.end_date)
+                    if e.end_date
+                    else ("In progress" if e.in_progress else ""),
+                    bullets=[e.details] if e.details else [],
+                )
                 for e in trusted(candidate.education.all())
             ],
         )
     )
     certs = list(trusted(candidate.certifications.all()))
-    add(Section(type="certifications", title="Certifications and Training", items=[Item(title=c.name, subtitle=c.issuer, end=month(c.issued)) for c in certs if c.kind != "award"]))
-    add(Section(type="custom", title="Awards and Honors", items=[Item(title=c.name, subtitle=c.issuer, end=month(c.issued)) for c in certs if c.kind == "award"]))
-    add(Section(type="languages", title="Languages", keywords=[f"{lang.name} ({lang.level})" if lang.level else lang.name for lang in trusted(candidate.languages.all())]))
+    add(
+        Section(
+            type="certifications",
+            title="Certifications and Training",
+            items=[Item(title=c.name, subtitle=c.issuer, end=month(c.issued)) for c in certs if c.kind != "award"],
+        )
+    )
+    add(
+        Section(
+            type="custom",
+            title="Awards and Honors",
+            items=[Item(title=c.name, subtitle=c.issuer, end=month(c.issued)) for c in certs if c.kind == "award"],
+        )
+    )
+    add(
+        Section(
+            type="languages",
+            title="Languages",
+            keywords=[f"{lang.name} ({lang.level})" if lang.level else lang.name for lang in trusted(candidate.languages.all())],
+        )
+    )
 
-    order = TEMPLATES[template]["order"]
+    order = TEMPLATES[template]["order"]  # type: ignore[index]
     return ResumeContent(header=profile_header(candidate, headline), sections=[s for kind in order for s in sections.get(kind, [])])

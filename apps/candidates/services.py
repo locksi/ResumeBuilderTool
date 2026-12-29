@@ -26,8 +26,8 @@ def total_experience_years(candidate, today: dt.date | None = None) -> float:
     days, cursor = 0, None
     for start, end in spans:
         start = max(start, cursor) if cursor else start
-        if end > start:
-            days += (end - start).days
+        if end > start:  # type: ignore[operator]
+            days += (end - start).days  # type: ignore[operator]
             cursor = end
     return round(days / 365.25, 1)
 
@@ -61,5 +61,5 @@ def delete_candidate(candidate: Candidate, actor) -> None:
     org_id, pk = candidate.organization_id, str(candidate.pk)
     candidate.applications.all().delete()
     candidate.delete()
-    transaction.on_commit(lambda: [delete_private(p) for p in paths])
+    transaction.on_commit(lambda: [delete_private(p) for p in paths])  # type: ignore[func-returns-value]
     audit.record("candidate.deleted", actor=actor, organization_id=org_id, candidate_id=pk)

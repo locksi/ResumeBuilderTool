@@ -20,21 +20,56 @@ def test_full_workflow_through_the_web(client_for, user, org, queued):
     response = client.post("/candidates/new/", {"full_name": "Riley Test", "email": "riley@example.com", "country": "JM"})
     pk = response.url.split("/")[2]
     upload = __import__("django.core.files.uploadedfile", fromlist=["x"]).SimpleUploadedFile(
-        "cv.txt", b"Riley Test\nriley@example.com\nExperience\nSystem Administrator - Old Co\nJan 2019 - Present\n- Administered Linux servers with Ansible and Docker.\nSkills\nLinux, Ansible, Docker, Python"
+        "cv.txt",
+        b"Riley Test\nriley@example.com\nExperience\nSystem Administrator - Old Co\nJan 2019 - Present\n- Administered Linux servers with Ansible and Docker.\nSkills\nLinux, Ansible, Docker, Python",
     )
     response = client.post(f"/candidates/{pk}/upload/", {"files": upload})
     review = client.get(response.url)
     assert review.status_code == 200 and b"Old Co" in review.content
-    posted = {"use_employment_0": "on", "employment_0_title": "System Administrator", "employment_0_employer": "Old Co", "employment_0_start_date": "2019-01-01", "employment_0_bullets": "Administered Linux servers with Ansible and Docker."}
+    posted = {
+        "use_employment_0": "on",
+        "employment_0_title": "System Administrator",
+        "employment_0_employer": "Old Co",
+        "employment_0_start_date": "2019-01-01",
+        "employment_0_bullets": "Administered Linux servers with Ansible and Docker.",
+    }
     posted |= {f"use_skills_{i}": "on" for i in range(4)}
     assert client.post(response.url, posted).status_code == 302
-    client.post("/jobs/import/", {"title": "Linux Engineer", "company": "New Co", "location": "Remote - Worldwide", "description": "Requirements\n- Linux\n- Ansible\n- Docker"})
+    client.post(
+        "/jobs/import/",
+        {
+            "title": "Linux Engineer",
+            "company": "New Co",
+            "location": "Remote - Worldwide",
+            "description": "Requirements\n- Linux\n- Ansible\n- Docker",
+        },
+    )
     job = org.jobs.get()
     assert client.get(f"/jobs/{job.pk}/").status_code == 200
     response = client.post(f"/candidates/{pk}/apply/{job.pk}/")
     page = client.get(response.url)
     assert b"REVIEW_REQUIRED" in page.content
-    for url in ("/", "/candidates/", f"/candidates/{pk}/", "/resumes/", "/ats/", "/jobs/", "/jobs/recommended/", "/applications/?queue=1", "/applications/messages/", "/letters/", "/preparation/", "/analytics/?group=country", "/notifications/", "/settings/", "/administration/", f"/candidates/{pk}/edit/preferences/", f"/candidates/{pk}/edit/policy/", f"/candidates/{pk}/employment/new/", f"/candidates/{pk}/interview/{job.pk}/"):
+    for url in (
+        "/",
+        "/candidates/",
+        f"/candidates/{pk}/",
+        "/resumes/",
+        "/ats/",
+        "/jobs/",
+        "/jobs/recommended/",
+        "/applications/?queue=1",
+        "/applications/messages/",
+        "/letters/",
+        "/preparation/",
+        "/analytics/?group=country",
+        "/notifications/",
+        "/settings/",
+        "/administration/",
+        f"/candidates/{pk}/edit/preferences/",
+        f"/candidates/{pk}/edit/policy/",
+        f"/candidates/{pk}/employment/new/",
+        f"/candidates/{pk}/interview/{job.pk}/",
+    ):
         assert client.get(url).status_code == 200, url
 
 
@@ -43,7 +78,9 @@ def test_resume_editor_autosave_and_ats_page(client_for, user, alex, job):
     response = client.post("/resumes/new/", {"candidate": str(alex.pk), "template": "technical"})
     editor = response.url
     assert client.get(editor).status_code == 200
-    saved = client.post(editor + "autosave/", {"headline": "<script>alert(1)</script>", "s0_text": "Uses Kubernetes daily.", "template": "technical"})
+    saved = client.post(
+        editor + "autosave/", {"headline": "<script>alert(1)</script>", "s0_text": "Uses Kubernetes daily.", "template": "technical"}
+    )
     assert b"Unsupported skill" in saved.content
     preview = client.get(editor + "preview/")
     assert b"<script>alert" not in preview.content and b"&lt;script&gt;" in preview.content

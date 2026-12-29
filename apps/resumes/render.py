@@ -30,10 +30,10 @@ def _layout(template: str, settings: dict) -> dict:
     spec = TEMPLATES[template]
     return {
         **settings,
-        "font_stack": FONT_STACKS[settings.get("font") or spec["font"]],
-        "font_name": settings.get("font") or spec["font"],
-        "accent": settings.get("accent") or spec["accent"],
-        "heading": spec["heading"],
+        "font_stack": FONT_STACKS[settings.get("font") or spec["font"]],  # type: ignore[index]
+        "font_name": settings.get("font") or spec["font"],  # type: ignore[index]
+        "accent": settings.get("accent") or spec["accent"],  # type: ignore[index]
+        "heading": spec["heading"],  # type: ignore[index]
         "center": spec.get("center", False),
         "css_page_size": "letter" if settings["page_size"] == "Letter" else "A4",
     }
@@ -179,7 +179,13 @@ def validate_export(content: ResumeContent, fmt: str, data: bytes) -> dict:
             out_of_order.append(section.title)
         else:
             position = found
-    return {"ok": not missing and not blank and not out_of_order, "missing": missing, "out_of_order": out_of_order, "pages": pages, "blank_pages": blank}
+    return {
+        "ok": not missing and not blank and not out_of_order,
+        "missing": missing,
+        "out_of_order": out_of_order,
+        "pages": pages,
+        "blank_pages": blank,
+    }
 
 
 def fit_to_pages(content: ResumeContent, template: str, settings: dict) -> tuple[ResumeContent, list[str]]:

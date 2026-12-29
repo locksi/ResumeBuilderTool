@@ -62,12 +62,22 @@ def upsert(organization, raw: RawJob, source: JobSource | None = None, origin: s
     countries = countries_in(raw.location)
     risk_status, reasons = risk.assess(raw.title, raw.company, raw.description, raw.apply_url or url)
     values = {
-        "title": raw.title[:250], "company": raw.company[:200], "location": raw.location[:250],
+        "title": raw.title[:250],
+        "company": raw.company[:200],
+        "location": raw.location[:250],
         "country": (raw.country.upper() or (countries[0] if len(countries) == 1 else ""))[:2],
         "is_remote": raw.is_remote or bool(re.search(r"\bremote\b", f"{raw.title} {raw.location}", re.I)),
-        "url": url[:600], "apply_url": (raw.apply_url or url)[:600], "description": raw.description, "analysis": analysis,
-        "content_hash": content_hash, "fingerprint": fingerprint, "posted_at": raw.posted_at,
-        "last_seen_at": timezone.now(), "status": "open", "risk_status": risk_status, "risk_reasons": reasons,
+        "url": url[:600],
+        "apply_url": (raw.apply_url or url)[:600],
+        "description": raw.description,
+        "analysis": analysis,
+        "content_hash": content_hash,
+        "fingerprint": fingerprint,
+        "posted_at": raw.posted_at,
+        "last_seen_at": timezone.now(),
+        "status": "open",
+        "risk_status": risk_status,
+        "risk_reasons": reasons,
         "embedding": embed(f"{raw.title}\n{raw.description}"),
     }
     with transaction.atomic():
@@ -110,5 +120,7 @@ def sync_source(source: JobSource) -> dict:
 def expire_stale(days: int = 45) -> int:
     cutoff = timezone.now() - dt.timedelta(days=days)
     stale = Job.objects.filter(status="open", last_seen_at__lt=cutoff)
-    past = Job.objects.filter(status="open", analysis__deadline__regex=r"^\d{4}-\d{2}-\d{2}$").filter(analysis__deadline__lt=timezone.now().date().isoformat())
+    past = Job.objects.filter(status="open", analysis__deadline__regex=r"^\d{4}-\d{2}-\d{2}$").filter(
+        analysis__deadline__lt=timezone.now().date().isoformat()
+    )
     return stale.update(status="expired") + past.update(status="expired")

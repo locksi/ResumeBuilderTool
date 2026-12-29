@@ -29,8 +29,15 @@ def import_document(candidate, name: str, data: bytes, actor=None) -> Document:
     try:
         with transaction.atomic():
             document = Document.objects.create(
-                candidate=candidate, original_name=name[-255:], path=path, mime=mime, size=len(data),
-                sha256=digest, text=text, ocr_used=ocr_used, scan_status=scan,
+                candidate=candidate,
+                original_name=name[-255:],
+                path=path,
+                mime=mime,
+                size=len(data),
+                sha256=digest,
+                text=text,
+                ocr_used=ocr_used,
+                scan_status=scan,
             )
             parsed = parse_resume(text)
             DocumentExtraction.objects.create(document=document, data=parsed, conflicts=find_conflicts(parsed, candidate))
@@ -55,8 +62,10 @@ def merge_extraction(extraction: DocumentExtraction, approved: dict, actor) -> d
 
     def provenance(item):
         return {
-            "source_document": extraction.document, "source_text": item.get("source_text", ""),
-            "extracted_at": extraction.created_at, "confidence": item.get("confidence", 1.0),
+            "source_document": extraction.document,
+            "source_text": item.get("source_text", ""),
+            "extracted_at": extraction.created_at,
+            "confidence": item.get("confidence", 1.0),
             "status": VerificationStatus.USER_CONFIRMED,
         }
 
@@ -69,27 +78,38 @@ def merge_extraction(extraction: DocumentExtraction, approved: dict, actor) -> d
     candidate.save()
     for item in approved.get("employment", []):
         _, created = Employment.objects.get_or_create(
-            candidate=candidate, title=item["title"], employer=item.get("employer", ""),
+            candidate=candidate,
+            title=item["title"],
+            employer=item.get("employer", ""),
             start_date=_date(item.get("start_date")),
             defaults={
-                "end_date": _date(item.get("end_date")), "is_current": item.get("is_current", False),
-                "kind": item.get("kind", "work"), "bullets": item.get("bullets", []),
-                "location": item.get("location", ""), **provenance(item),
+                "end_date": _date(item.get("end_date")),
+                "is_current": item.get("is_current", False),
+                "kind": item.get("kind", "work"),
+                "bullets": item.get("bullets", []),
+                "location": item.get("location", ""),
+                **provenance(item),
             },
         )
         counts["employment"] += created
     for item in approved.get("education", []):
         _, created = Education.objects.get_or_create(
-            candidate=candidate, degree=item["degree"], institution=item.get("institution", ""),
+            candidate=candidate,
+            degree=item["degree"],
+            institution=item.get("institution", ""),
             defaults={"end_date": _date(item.get("end_date")), "in_progress": item.get("in_progress", False), **provenance(item)},
         )
         counts["education"] += created
     for item in approved.get("certifications", []):
         _, created = Certification.objects.get_or_create(
-            candidate=candidate, name=item["name"],
+            candidate=candidate,
+            name=item["name"],
             defaults={
-                "issuer": item.get("issuer", ""), "issued": _date(item.get("issued")),
-                "expires": _date(item.get("expires")), "kind": item.get("kind", "certification"), **provenance(item),
+                "issuer": item.get("issuer", ""),
+                "issued": _date(item.get("issued")),
+                "expires": _date(item.get("expires")),
+                "kind": item.get("kind", "certification"),
+                **provenance(item),
             },
         )
         counts["certifications"] += created
@@ -98,10 +118,14 @@ def merge_extraction(extraction: DocumentExtraction, approved: dict, actor) -> d
             Skill.objects.create(candidate=candidate, name=item["name"][:100], category=item.get("category", "")[:40], **provenance(item))
             counts["skills"] += 1
     for item in approved.get("languages", []):
-        _, created = Language.objects.get_or_create(candidate=candidate, name=item["name"], defaults={"level": item.get("level", ""), **provenance(item)})
+        _, created = Language.objects.get_or_create(
+            candidate=candidate, name=item["name"], defaults={"level": item.get("level", ""), **provenance(item)}
+        )
         counts["languages"] += created
     for item in approved.get("projects", []):
-        _, created = Project.objects.get_or_create(candidate=candidate, name=item["name"], defaults={"bullets": item.get("bullets", []), **provenance(item)})
+        _, created = Project.objects.get_or_create(
+            candidate=candidate, name=item["name"], defaults={"bullets": item.get("bullets", []), **provenance(item)}
+        )
         counts["projects"] += created
     extraction.merged_at = now
     extraction.save(update_fields=["merged_at", "updated_at"])

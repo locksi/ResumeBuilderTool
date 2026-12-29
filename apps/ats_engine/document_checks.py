@@ -47,7 +47,12 @@ def check_pdf(data: bytes) -> tuple[list[dict], str]:
                     issues.append(_issue("major", "columns", f"Page {number} looks multi-column; reading order may be wrong"))
                 if page.find_tables():
                     issues.append(_issue("minor", "tables", f"Page {number} contains tables"))
-                hidden = [c for c in page.chars if c["text"].strip() and (c["size"] < 4 or c.get("non_stroking_color") in ((1,), (1, 1, 1), [1], [1, 1, 1], (0, 0, 0, 0)))]
+                hidden = [
+                    c
+                    for c in page.chars
+                    if c["text"].strip()
+                    and (c["size"] < 4 or c.get("non_stroking_color") in ((1,), (1, 1, 1), [1], [1, 1, 1], (0, 0, 0, 0)))
+                ]
                 if len(hidden) > 5:
                     issues.append(_issue("critical", "hidden_text", f"Page {number} contains invisible or near-invisible text"))
                 if any(c["x0"] < -1 or c["x1"] > page.width + 1 or c["bottom"] > page.height + 1 for c in page.chars):

@@ -12,11 +12,17 @@ from .schema import ResumeContent
 from .templates_catalog import clean_settings, default_settings
 
 
-def create_resume(candidate, name: str, template: str = "ats_standard", content: ResumeContent | None = None, job=None, user=None) -> Resume:
+def create_resume(
+    candidate, name: str, template: str = "ats_standard", content: ResumeContent | None = None, job=None, user=None
+) -> Resume:
     content = content or from_profile(candidate, template)
     resume = Resume.objects.create(
-        candidate=candidate, name=name, template=template, job=job,
-        settings=default_settings(candidate.country), draft=content.model_dump(),
+        candidate=candidate,
+        name=name,
+        template=template,
+        job=job,
+        settings=default_settings(candidate.country),
+        draft=content.model_dump(),
     )
     save_version(resume, user=user, note="Initial version")
     return resume
@@ -28,11 +34,16 @@ def save_version(resume: Resume, user=None, note: str = "", meta: dict | None = 
     content = ResumeContent.model_validate(resume.draft)
     last = resume.versions.first()
     return ResumeVersion.objects.create(
-        resume=resume, number=(last.number + 1) if last else 1, content=content.model_dump(),
-        template=resume.template, settings=clean_settings(resume.settings),
+        resume=resume,
+        number=(last.number + 1) if last else 1,
+        content=content.model_dump(),
+        template=resume.template,
+        settings=clean_settings(resume.settings),
         profile_version=resume.candidate.profile_version,
         checksum=hashlib.sha256(content.model_dump_json().encode()).hexdigest(),
-        note=note[:200], meta=meta or {}, created_by=user,
+        note=note[:200],
+        meta=meta or {},
+        created_by=user,
     )
 
 
@@ -59,4 +70,6 @@ def export_version(version: ResumeVersion, fmt: str) -> ResumeExport:
     content, trimmed = fit_to_pages(content, version.template, layout)
     data = render(content, fmt, version.template, layout)
     path, digest = save_private(f"exports/{version.resume.candidate_id}", fmt, data)
-    return ResumeExport.objects.create(version=version, format=fmt, path=path, sha256=digest, validation={**validate_export(content, fmt, data), "trimmed": trimmed})
+    return ResumeExport.objects.create(
+        version=version, format=fmt, path=path, sha256=digest, validation={**validate_export(content, fmt, data), "trimmed": trimmed}
+    )

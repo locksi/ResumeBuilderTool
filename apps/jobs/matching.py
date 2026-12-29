@@ -8,7 +8,13 @@ from . import eligibility
 from .models import JobMatch
 
 DEFAULT_WEIGHTS = {"skills": 30, "experience": 25, "education": 15, "location": 15, "preferences": 10, "preferred": 5}
-ELIGIBILITY_VALUE = {eligibility.ELIGIBLE: 100, eligibility.LIKELY: 80, eligibility.UNCLEAR: 45, eligibility.MANUAL: 40, eligibility.INELIGIBLE: 0}
+ELIGIBILITY_VALUE = {
+    eligibility.ELIGIBLE: 100,
+    eligibility.LIKELY: 80,
+    eligibility.UNCLEAR: 45,
+    eligibility.MANUAL: 40,
+    eligibility.INELIGIBLE: 0,
+}
 
 
 def action_for(score: float, status: str) -> str:
@@ -40,17 +46,20 @@ def compute(candidate, job, evidence: Evidence | None = None, weights: dict | No
 
     duties = analysis.get("responsibilities") or [r["evidence"] for r in requirements]
     bullets = [b for j in evidence.jobs for b in [*j.bullets, j.title]]
-    relevance = (
-        100 * sum(min(max(cosine(d, b) for b in bullets) / 0.5, 1) for d in duties) / len(duties)
-        if duties and bullets else None
-    )
+    relevance = 100 * sum(min(max(cosine(d, b) for b in bullets) / 0.5, 1) for d in duties) / len(duties) if duties and bullets else None
     title_fit = max((cosine(job.title, t) for t in [*(j.title for j in evidence.jobs), *preference.desired_titles]), default=0)
     experience_parts = [p for p in (relevance, 100 * min(title_fit / 0.7, 1)) if p is not None]
     if analysis.get("min_years"):
         experience_parts.append(min(100.0, 100 * evidence.years / analysis["min_years"]))
 
     education = [c for c in elig["checks"] if c["check"] in ("education", "certification")]
-    education_score = 0.0 if education else 100.0 if analysis.get("degree_level") is not None or any(r["kind"] == "certification" for r in requirements) else None
+    education_score = (
+        0.0
+        if education
+        else 100.0
+        if analysis.get("degree_level") is not None or any(r["kind"] == "certification" for r in requirements)
+        else None
+    )
 
     preference_parts = []
     salary = analysis.get("salary")
@@ -59,7 +68,12 @@ def compute(candidate, job, evidence: Evidence | None = None, weights: dict | No
     if preference.employment_types and analysis.get("employment_types"):
         preference_parts.append(100 if set(preference.employment_types) & set(analysis["employment_types"]) else 0)
     if preference.work_modes:
-        preference_parts.append(100 if ("remote" if job.is_remote else "onsite") in preference.work_modes or (not job.is_remote and "hybrid" in preference.work_modes) else 0)
+        preference_parts.append(
+            100
+            if ("remote" if job.is_remote else "onsite") in preference.work_modes
+            or (not job.is_remote and "hybrid" in preference.work_modes)
+            else 0
+        )
     if preference.country_priority and job.country:
         ranking = preference.country_priority
         preference_parts.append(100 - ranking.index(job.country) * 100 // (len(ranking) + 1) if job.country in ranking else 30)
@@ -108,10 +122,15 @@ def match(candidate, job, evidence: Evidence | None = None) -> JobMatch:
         raise PermissionError("Job belongs to another workspace")
     result = compute(candidate, job, evidence)
     record, _ = JobMatch.objects.update_or_create(
-        candidate=candidate, job=job,
+        candidate=candidate,
+        job=job,
         defaults={
-            "score": result["score"], "eligibility": result["eligibility"]["status"], "action": result["action"],
-            "details": result, "profile_version": candidate.profile_version, "job_version": job.version,
+            "score": result["score"],
+            "eligibility": result["eligibility"]["status"],
+            "action": result["action"],
+            "details": result,
+            "profile_version": candidate.profile_version,
+            "job_version": job.version,
         },
     )
     return record

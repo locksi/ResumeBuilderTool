@@ -68,27 +68,44 @@ def prepare(application: Application, actor=None, template: str = "ats_standard"
         return transition(application, "INELIGIBLE", "eligibility", actor, "; ".join(failed))
     transition(application, "MATCHED", "eligibility", actor)
     transition(application, "RESUME_GENERATING", "prepare", actor)
-    content, report = optimise(from_profile(candidate, template), job.analysis, candidate, template, {"page_size": "Letter" if job.country in ("US", "CA") else "A4"})
+    content, report = optimise(
+        from_profile(candidate, template),
+        job.analysis,
+        candidate,
+        template,
+        {"page_size": "Letter" if job.country in ("US", "CA") else "A4"},
+    )
     resume = create_resume(candidate, f"{job.title} — {job.company}"[:160], template, content=content, job=job, user=actor)
     resume.settings["page_size"] = "Letter" if job.country in ("US", "CA") else "A4"
     resume.save(update_fields=["settings"])
-    version = save_version(resume, user=actor, note="Tailored for job", meta={"job_version": job.version, "ai": report["ai"], "optimiser_changes": report["improvements"]})
+    version = save_version(
+        resume,
+        user=actor,
+        note="Tailored for job",
+        meta={"job_version": job.version, "ai": report["ai"], "optimiser_changes": report["improvements"]},
+    )
     transition(application, "ATS_VALIDATING", "prepare", actor)
     export = export_version(version, "pdf")
     if not export.validation["ok"]:
         application.review_reasons = ["The generated resume failed export validation"]
     result = report["result"]
-    ATSAssessment.objects.create(candidate=candidate, resume_version=version, job=job, overall=result["overall"], result=result, scoring_version=result["version"])
+    ATSAssessment.objects.create(
+        candidate=candidate, resume_version=version, job=job, overall=result["overall"], result=result, scoring_version=result["version"]
+    )
     letter = cover_letters.create(candidate, job)
     base = _slug(candidate.full_name)
     _attach(application, "resume", read_private(export.path), f"{base}_Resume_{_slug(job.company)}.pdf")
     _attach(application, "cover_letter", cover_letters.render(letter, "pdf"), f"{base}_Cover_Letter_{_slug(job.company)}.pdf")
     application.resume_version, application.cover_letter, application.ats_score = version, letter, result["overall"]
     application.answers = [screening.answer(q, candidate, evidence) for q in job.analysis.get("screening_questions", [])]
-    application.report = {k: report[k] for k in ("original_score", "optimised_score", "improvements", "keywords_added", "missing_qualifications", "rejected")}
+    application.report = {
+        k: report[k] for k in ("original_score", "optimised_score", "improvements", "keywords_added", "missing_qualifications", "rejected")
+    }
     application.save()
     transition(application, "PACKAGE_READY", "prepare", actor)
-    reasons = hard_blocks(application) + automation_reasons(application) + report["result"]["blocking"] + report["result"]["integrity_problems"]
+    reasons = (
+        hard_blocks(application) + automation_reasons(application) + report["result"]["blocking"] + report["result"]["integrity_problems"]
+    )
     if not export.validation["ok"]:
         reasons.append("The generated resume failed export validation")
     application.review_reasons = reasons
@@ -134,9 +151,16 @@ def cancel(application: Application, user, withdraw: bool = False):
 def _profile_fields(candidate) -> dict:
     parts = candidate.full_name.split()
     return {
-        "full_name": candidate.full_name, "first_name": parts[0] if parts else "", "last_name": parts[-1] if len(parts) > 1 else "",
-        "email": candidate.email, "phone": candidate.phone, "linkedin": candidate.linkedin_url, "github": candidate.github_url,
-        "portfolio": candidate.portfolio_url, "city": candidate.city, "country": candidate.country,
+        "full_name": candidate.full_name,
+        "first_name": parts[0] if parts else "",
+        "last_name": parts[-1] if len(parts) > 1 else "",
+        "email": candidate.email,
+        "phone": candidate.phone,
+        "linkedin": candidate.linkedin_url,
+        "github": candidate.github_url,
+        "portfolio": candidate.portfolio_url,
+        "city": candidate.city,
+        "country": candidate.country,
     }
 
 
@@ -171,7 +195,9 @@ def submit(application_id) -> str:
     documents = {d.kind: d for d in application.documents.all()}
     policy = policy_for(candidate)
     plan = Plan(
-        url=url, fields=_profile_fields(candidate), dry_run=policy.dry_run,
+        url=url,
+        fields=_profile_fields(candidate),
+        dry_run=policy.dry_run,
         resume_path=private_storage().path(documents["resume"].path) if "resume" in documents else "",
         cover_letter_path=private_storage().path(documents["cover_letter"].path) if "cover_letter" in documents else "",
         cover_letter_text=application.cover_letter.text if application.cover_letter else "",
@@ -202,7 +228,9 @@ def submit(application_id) -> str:
     application.refresh_from_db()
     application.adapter = GenericFormAdapter.name
     shot = save_private(f"evidence/{application.pk}", "png", result.screenshot)[0] if result.screenshot else ""
-    SubmissionEvidence.objects.create(application=application, kind=result.status, text=result.confirmation_text or result.reason, screenshot_path=shot)
+    SubmissionEvidence.objects.create(
+        application=application, kind=result.status, text=result.confirmation_text or result.reason, screenshot_path=shot
+    )
 
     if result.status == "confirmed":
         application.submitted_at, application.confirmation_reference = timezone.now(), result.reference

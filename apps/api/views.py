@@ -5,7 +5,7 @@ from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.parsers import MultiPartParser
-from rest_framework.permissions import IsAuthenticated, SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.response import Response
 
 from apps.accounts.services import current_organization
@@ -90,7 +90,10 @@ class CandidateViewSet(CandidateScoped, viewsets.ModelViewSet):
         candidate = self.get_object()
         return Response({key: [model_to_dict(r) for r in getattr(candidate, key).all()] for key in SECTION_MODELS})
 
-    @extend_schema(request={"multipart/form-data": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}}}, responses=OpenApiTypes.OBJECT)
+    @extend_schema(
+        request={"multipart/form-data": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}}},
+        responses=OpenApiTypes.OBJECT,
+    )
     @action(detail=True, methods=["post"], parser_classes=[MultiPartParser])
     def documents(self, request, pk=None):
         upload = request.FILES.get("file")
@@ -167,7 +170,15 @@ class JobViewSet(CandidateScoped, mixins.ListModelMixin, mixins.RetrieveModelMix
         data = self.get_serializer(data=request.data)
         data.is_valid(raise_exception=True)
         d = data.validated_data
-        raw = RawJob(external_id="", title=d["title"], company=d.get("company", ""), location=d.get("location", ""), description=d["description"], url=d.get("url", ""), apply_url=d.get("apply_url", ""))
+        raw = RawJob(
+            external_id="",
+            title=d["title"],
+            company=d.get("company", ""),
+            location=d.get("location", ""),
+            description=d["description"],
+            url=d.get("url", ""),
+            apply_url=d.get("apply_url", ""),
+        )
         job, outcome = ingest.upsert(current_organization(request.user), raw, origin="api")
         return Response({**self.get_serializer(job).data, "outcome": outcome}, status=201 if outcome == "created" else 200)
 
@@ -185,12 +196,26 @@ class JobViewSet(CandidateScoped, mixins.ListModelMixin, mixins.RetrieveModelMix
 class ApplicationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Application
-        fields = ["id", "candidate", "job", "state", "match_score", "ats_score", "eligibility", "review_reasons", "submitted_at", "confirmation_reference", "created_at"]
+        fields = [
+            "id",
+            "candidate",
+            "job",
+            "state",
+            "match_score",
+            "ats_score",
+            "eligibility",
+            "review_reasons",
+            "submitted_at",
+            "confirmation_reference",
+            "created_at",
+        ]
         read_only_fields = [f for f in fields if f not in ("candidate", "job")]
         validators = []
 
 
-class ApplicationViewSet(CandidateScoped, mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
+class ApplicationViewSet(
+    CandidateScoped, mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet
+):
     serializer_class = ApplicationSerializer
     queryset = Application.objects.none()
 
@@ -203,7 +228,11 @@ class ApplicationViewSet(CandidateScoped, mixins.ListModelMixin, mixins.Retrieve
     def create(self, request, *args, **kwargs):
         """Prepares a package. Idempotent per candidate and job."""
         candidate = self.candidate(request.data.get("candidate"))
-        job = Job.objects.filter(pk=request.data.get("job"), organization=candidate.organization).first() if _is_uuid(request.data.get("job")) else None
+        job = (
+            Job.objects.filter(pk=request.data.get("job"), organization=candidate.organization).first()
+            if _is_uuid(request.data.get("job"))
+            else None
+        )
         if not job:
             raise ValidationError({"job": "not found"})
         if existing := candidate.applications.filter(job=job).first():
@@ -216,7 +245,9 @@ class ApplicationViewSet(CandidateScoped, mixins.ListModelMixin, mixins.Retrieve
         try:
             function(application, self.request.user)
         except (engine.ApplicationError, InvalidTransition) as exc:
-            return Response({"error": {"status": 409, "detail": str(exc), "request_id": self.request.request_id}}, status=status.HTTP_409_CONFLICT)
+            return Response(
+                {"error": {"status": 409, "detail": str(exc), "request_id": self.request.request_id}}, status=status.HTTP_409_CONFLICT
+            )
         application.refresh_from_db()
         return Response(self.get_serializer(application).data)
 

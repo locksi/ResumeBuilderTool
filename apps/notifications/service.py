@@ -11,11 +11,13 @@ from apps.core.storage import read_private
 from .models import NotificationOutbox
 
 MAX_ATTEMPTS = 5
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "mailpit"}
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "mailpit", "development-mail"}
 
 
 def recipients(candidate) -> list:
-    members = Membership.objects.filter(organization_id=candidate.organization_id, role__in=["owner", "admin", "member"]).select_related("user")
+    members = Membership.objects.filter(organization_id=candidate.organization_id, role__in=["owner", "admin", "member"]).select_related(
+        "user"
+    )
     granted = [g.user for g in candidate.access_grants.select_related("user")]
     return list({u.pk: u for u in [m.user for m in members] + granted}.values())
 
@@ -23,7 +25,14 @@ def recipients(candidate) -> list:
 def enqueue(user, kind: str, key: str, subject: str, body: str, candidate=None, attachments=None) -> NotificationOutbox:
     return NotificationOutbox.objects.get_or_create(
         dedupe_key=f"{key}:{user.pk}"[:200],
-        defaults={"user": user, "candidate": candidate, "kind": kind, "subject": subject[:250].replace("\n", " "), "body": body, "attachments": attachments or []},
+        defaults={
+            "user": user,
+            "candidate": candidate,
+            "kind": kind,
+            "subject": subject[:250].replace("\n", " "),
+            "body": body,
+            "attachments": attachments or [],
+        },
     )[0]
 
 
@@ -31,39 +40,79 @@ def application_submitted(application):
     job, candidate = application.job, application.candidate
     salary = job.analysis.get("salary") or {}
     lines = [
-        f"Candidate: {candidate.full_name}", f"Job title: {job.title}", f"Company: {job.company}",
+        f"Candidate: {candidate.full_name}",
+        f"Job title: {job.title}",
+        f"Company: {job.company}",
         f"Location: {job.location or 'not stated'} ({'remote' if job.is_remote else 'on-site or hybrid'})",
         f"Employment type: {', '.join(job.analysis.get('employment_types', [])) or 'not stated'}",
-        f"Advertised salary: {salary.get('evidence', 'not stated')}", f"Salary currency: {salary.get('currency') or 'not stated'}",
-        f"Job description: {job.url or 'pasted text'}", f"Source: {job.origin}",
+        f"Advertised salary: {salary.get('evidence', 'not stated')}",
+        f"Salary currency: {salary.get('currency') or 'not stated'}",
+        f"Job description: {job.url or 'pasted text'}",
+        f"Source: {job.origin}",
         f"Submitted: {application.submitted_at:%Y-%m-%d %H:%M} UTC",
-        f"Job match score: {application.match_score}", f"Estimated ATS compatibility: {application.ats_score} (internal estimate)",
-        f"Eligibility: {application.eligibility}", f"Confirmation reference: {application.confirmation_reference or 'none shown'}",
+        f"Job match score: {application.match_score}",
+        f"Estimated ATS compatibility: {application.ats_score} (internal estimate)",
+        f"Eligibility: {application.eligibility}",
+        f"Confirmation reference: {application.confirmation_reference or 'none shown'}",
         f"Track it: {settings.SITE_URL}/applications/{application.pk}/",
     ]
     for user in recipients(candidate):
         if not user.notify_application_submitted:
             continue
         files = [{"path": d.path, "filename": d.filename} for d in application.documents.all()] if user.attach_documents_to_email else []
-        extra = [] if files else ["", "Submitted documents (sign-in required):"] + [f"{settings.SITE_URL}/applications/documents/{d.pk}/" for d in application.documents.all()]
-        enqueue(user, "application_submitted", f"submitted:{application.pk}", f"Successfully Applied — {job.title} — {job.company}", "\n".join(lines + extra), candidate, files)
+        extra = (
+            []
+            if files
+            else ["", "Submitted documents (sign-in required):"]
+            + [f"{settings.SITE_URL}/applications/documents/{d.pk}/" for d in application.documents.all()]
+        )
+        enqueue(
+            user,
+            "application_submitted",
+            f"submitted:{application.pk}",
+            f"Successfully Applied — {job.title} — {job.company}",
+            "\n".join(lines + extra),
+            candidate,
+            files,
+        )
 
 
 def review_required(application):
     for user in recipients(application.candidate):
         if user.notify_review_required:
             body = "\n".join(application.review_reasons) + f"\n\n{settings.SITE_URL}/applications/{application.pk}/"
-            enqueue(user, "review_required", f"review:{application.pk}:{len(application.transitions.all())}", f"Review needed — {application.job.title} — {application.job.company}", body, application.candidate)
+            enqueue(
+                user,
+                "review_required",
+                f"review:{application.pk}:{len(application.transitions.all())}",
+                f"Review needed — {application.job.title} — {application.job.company}",
+                body,
+                application.candidate,
+            )
 
 
 def submission_problem(application, reason: str):
     for user in recipients(application.candidate):
-        enqueue(user, "submission_problem", f"problem:{application.pk}:{len(application.transitions.all())}", f"Submission {application.state.lower().replace('_', ' ')} — {application.job.title}", f"{reason}\n\n{settings.SITE_URL}/applications/{application.pk}/", application.candidate)
+        enqueue(
+            user,
+            "submission_problem",
+            f"problem:{application.pk}:{len(application.transitions.all())}",
+            f"Submission {application.state.lower().replace('_', ' ')} — {application.job.title}",
+            f"{reason}\n\n{settings.SITE_URL}/applications/{application.pk}/",
+            application.candidate,
+        )
 
 
 def recruiter_response(message):
     for user in recipients(message.candidate):
-        enqueue(user, "recruiter_response", f"message:{message.pk}", f"{message.classification.replace('_', ' ').title()} — {message.subject}", f"From {message.sender}\nReview it: {settings.SITE_URL}/applications/messages/", message.candidate)
+        enqueue(
+            user,
+            "recruiter_response",
+            f"message:{message.pk}",
+            f"{message.classification.replace('_', ' ').title()} — {message.subject}",
+            f"From {message.sender}\nReview it: {settings.SITE_URL}/applications/messages/",
+            message.candidate,
+        )
 
 
 def delivery_allowed() -> bool:

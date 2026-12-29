@@ -43,9 +43,16 @@ class MockProvider:
 
 def _tidy(bullet: str) -> str:
     text = " ".join(bullet.split()).rstrip(".")
-    for weak, strong in (("Responsible for managing ", "Managed "), ("Responsible for maintaining ", "Maintained "), ("Was responsible for ", "Handled "), ("Responsible for ", "Handled "), ("Helped with ", "Supported "), ("Worked on ", "Contributed to ")):
+    for weak, strong in (
+        ("Responsible for managing ", "Managed "),
+        ("Responsible for maintaining ", "Maintained "),
+        ("Was responsible for ", "Handled "),
+        ("Responsible for ", "Handled "),
+        ("Helped with ", "Supported "),
+        ("Worked on ", "Contributed to "),
+    ):
         if text.lower().startswith(weak.lower()):
-            text = strong + text[len(weak):]
+            text = strong + text[len(weak) :]
             break
     return (text[:1].upper() + text[1:] + ".") if text else text
 
@@ -112,7 +119,12 @@ class OpenAICompatibleProvider:
             response.raise_for_status()
             data = response.json()
             usage = data.get("usage") or {}
-            return Completion(data["choices"][0]["message"]["content"], usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0), data.get("model", model))
+            return Completion(
+                data["choices"][0]["message"]["content"],
+                usage.get("prompt_tokens", 0),
+                usage.get("completion_tokens", 0),
+                data.get("model", model),
+            )
         except httpx.HTTPStatusError as exc:
             code = exc.response.status_code
             raise ProviderError(f"HTTP {code}", retryable=code == 429 or code >= 500) from exc

@@ -1,9 +1,9 @@
-from django.db.models import Q
-from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
@@ -35,7 +35,9 @@ def _resume(request, pk) -> Resume:
 @login_required
 def resume_library(request):
     resumes = Resume.objects.filter(candidate__in=candidates_for(request)).select_related("candidate")
-    return render(request, "web/resume_library.html", {"resumes": resumes, "candidates": candidates_for(request, write=True), "templates": TEMPLATES})
+    return render(
+        request, "web/resume_library.html", {"resumes": resumes, "candidates": candidates_for(request, write=True), "templates": TEMPLATES}
+    )
 
 
 @login_required
@@ -46,7 +48,9 @@ def resume_create(request):
     content = None
     if request.POST.get("blank"):
         content = ResumeContent(header=Header(name=candidate.full_name, email=candidate.email, phone=candidate.phone))
-    resume = services.create_resume(candidate, request.POST.get("name", "").strip() or f"{candidate.full_name} resume", template, content=content, user=request.user)
+    resume = services.create_resume(
+        candidate, request.POST.get("name", "").strip() or f"{candidate.full_name} resume", template, content=content, user=request.user
+    )
     return redirect("resume", resume.pk)
 
 
@@ -54,10 +58,20 @@ def resume_create(request):
 def resume_edit(request, pk):
     resume = _resume(request, pk)
     content = ResumeContent.model_validate(resume.draft)
-    return render(request, "web/resume_edit.html", {
-        "resume": resume, "content": content, "templates": TEMPLATES, "fonts": FONTS, "page_sizes": PAGE_SIZES,
-        "settings": clean_settings(resume.settings), "versions": resume.versions.all(), "problems": check(content, resume.candidate),
-    })
+    return render(
+        request,
+        "web/resume_edit.html",
+        {
+            "resume": resume,
+            "content": content,
+            "templates": TEMPLATES,
+            "fonts": FONTS,
+            "page_sizes": PAGE_SIZES,
+            "settings": clean_settings(resume.settings),
+            "versions": resume.versions.all(),
+            "problems": check(content, resume.candidate),
+        },
+    )
 
 
 def _apply_form(content: ResumeContent, data) -> ResumeContent:
@@ -146,7 +160,9 @@ def version_export(request, pk, fmt):
 def version_compare(request, pk):
     version = _version(request, pk)
     other = get_object_or_404(version.resume.versions, number=request.GET.get("against") or max(version.number - 1, 1))
-    return render(request, "web/version_compare.html", {"version": version, "other": other, "lines": services.diff_versions(other, version)})
+    return render(
+        request, "web/version_compare.html", {"version": version, "other": other, "lines": services.diff_versions(other, version)}
+    )
 
 
 @login_required
@@ -163,7 +179,9 @@ def ats_analyzer(request):
     """Analyse a saved version or an uploaded file against a job description."""
     candidates = candidates_for(request)
     versions = ResumeVersion.objects.filter(resume__candidate__in=candidates).select_related("resume__candidate")[:100]
-    jobs = Job.objects.filter(Q(organization_id__in=candidates.values("organization_id")) | Q(organization__memberships__user=request.user)).distinct()
+    jobs = Job.objects.filter(
+        Q(organization_id__in=candidates.values("organization_id")) | Q(organization__memberships__user=request.user)
+    ).distinct()
     context = {"versions": versions, "jobs": jobs[:200], "result": None}
     if request.method == "POST":
         job = jobs.filter(pk=request.POST["job"]).first() if request.POST.get("job") else None
@@ -183,11 +201,22 @@ def ats_analyzer(request):
                     sections=[
                         Section(type="summary", title="Summary", text=parsed["summary"]),
                         Section(type="skills", title="Skills", keywords=[s["name"] for s in parsed["skills"]]),
-                        Section(type="experience", title="Experience", items=[Item(title=e["title"], subtitle=e["employer"], bullets=e["bullets"]) for e in parsed["employment"]]),
+                        Section(
+                            type="experience",
+                            title="Experience",
+                            items=[Item(title=e["title"], subtitle=e["employer"], bullets=e["bullets"]) for e in parsed["employment"]],
+                        ),
                         Section(type="custom", title="Full text", text=text[:20000]),
                     ],
                 )
-                years = sum(((int((e["end_date"] or str(timezone.now().year))[:4]) - int(e["start_date"][:4])) for e in parsed["employment"] if e["start_date"]), 0)
+                years = sum(
+                    (
+                        (int((e["end_date"] or str(timezone.now().year))[:4]) - int(e["start_date"][:4]))
+                        for e in parsed["employment"]
+                        if e["start_date"]
+                    ),
+                    0,
+                )
                 context["result"] = score(content, analysis, issues, years, None)
                 context["result"]["parsing_only_score"] = parsing_score(issues)
                 context["note"] = "Uploaded file: experience and education are read from the file and not verified."
@@ -207,7 +236,14 @@ def ats_analyzer(request):
             else:
                 context["result"] = assess(content, analysis, candidate, version.template, version.settings)
             result = context["result"]
-            ATSAssessment.objects.create(candidate=candidate, resume_version=version, job=job, overall=result["overall"], result=result, scoring_version=result["version"])
+            ATSAssessment.objects.create(
+                candidate=candidate,
+                resume_version=version,
+                job=job,
+                overall=result["overall"],
+                result=result,
+                scoring_version=result["version"],
+            )
     return render(request, "web/ats.html", context)
 
 

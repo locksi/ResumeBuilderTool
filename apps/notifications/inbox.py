@@ -14,15 +14,37 @@ from . import service
 from .models import RecruiterMessage
 
 RULES = [
-    ("rejection", r"unfortunately|regret to inform|not (be )?(moving|proceeding|progressing) (forward )?with|decided (to )?(move forward|proceed) with other|position has been filled|unsuccessful|not (been )?selected", 0.92),
+    (
+        "rejection",
+        r"unfortunately|regret to inform|not (be )?(moving|proceeding|progressing) (forward )?with|decided (to )?(move forward|proceed) with other|position has been filled|unsuccessful|not (been )?selected",
+        0.92,
+    ),
     ("offer", r"(pleased|delighted|happy) to (offer|extend)[^.\n]{0,40}(position|role|offer)|offer of employment|your offer letter", 0.9),
-    ("assessment", r"(complete|take|invited to)[^.\n]{0,40}(assessment|coding (test|challenge)|aptitude test|skills test)|hackerrank|codility", 0.88),
-    ("interview_invitation", r"(invite|like|love) (you )?(to|for) (an? )?([\w-]+ )?interview|schedule (an? )?(interview|call|phone screen)|interview invitation|your availability for", 0.88),
-    ("information_request", r"(please (send|provide|share|upload)|we (need|require))[^.\n]{0,50}(document|reference|information|certificate|transcript)", 0.8),
+    (
+        "assessment",
+        r"(complete|take|invited to)[^.\n]{0,40}(assessment|coding (test|challenge)|aptitude test|skills test)|hackerrank|codility",
+        0.88,
+    ),
+    (
+        "interview_invitation",
+        r"(invite|like|love) (you )?(to|for) (an? )?([\w-]+ )?interview|schedule (an? )?(interview|call|phone screen)|interview invitation|your availability for",
+        0.88,
+    ),
+    (
+        "information_request",
+        r"(please (send|provide|share|upload)|we (need|require))[^.\n]{0,50}(document|reference|information|certificate|transcript)",
+        0.8,
+    ),
     ("under_review", r"(under|in) review|(is|are) reviewing your (application|profile)|shortlist", 0.75),
     ("acknowledgement", r"(received|thank you for) (your )?(application|applying)|application (has been )?received", 0.85),
 ]
-NEW_STATE = {"rejection": "REJECTED", "offer": "OFFER_RECEIVED", "interview_invitation": "INTERVIEW_REQUESTED", "assessment": "UNDER_REVIEW", "under_review": "UNDER_REVIEW"}
+NEW_STATE = {
+    "rejection": "REJECTED",
+    "offer": "OFFER_RECEIVED",
+    "interview_invitation": "INTERVIEW_REQUESTED",
+    "assessment": "UNDER_REVIEW",
+    "under_review": "UNDER_REVIEW",
+}
 
 
 class ConsentMissing(PermissionError):
@@ -72,11 +94,16 @@ def parse_eml(data: bytes) -> dict:
     body = part.get_content() if part else ""
     if part and part.get_content_type() == "text/html":
         body = html_to_text(body)
-    return {"message_id": str(message.get("Message-ID", "")), "sender": str(message.get("From", "")), "subject": str(message.get("Subject", "")), "body": body}
+    return {
+        "message_id": str(message.get("Message-ID", "")),
+        "sender": str(message.get("From", "")),
+        "subject": str(message.get("Subject", "")),
+        "body": body,
+    }
 
 
 def ingest(candidate, sender: str, subject: str, body: str, message_id: str = "") -> RecruiterMessage:
-    if not has_consent(candidate, CandidateConsent.Kind.EMAIL_MONITORING):
+    if not has_consent(candidate, CandidateConsent.Kind.EMAIL_MONITORING):  # type: ignore[arg-type]
         raise ConsentMissing("The candidate has not consented to recruiter email analysis")
     message_id = message_id.strip()[:255] or hashlib.sha256(f"{sender}|{subject}|{body}".encode()).hexdigest()
     if existing := candidate.recruiter_messages.filter(message_id=message_id).first():
@@ -84,8 +111,15 @@ def ingest(candidate, sender: str, subject: str, body: str, message_id: str = ""
     classification, confidence = classify(subject, body)
     application, strength = associate(candidate, sender, subject, body)
     message = RecruiterMessage.objects.create(
-        candidate=candidate, application=application, message_id=message_id, sender=sender[:255], subject=subject[:300],
-        body=body[:20000], classification=classification, confidence=confidence, association_confidence=strength,
+        candidate=candidate,
+        application=application,
+        message_id=message_id,
+        sender=sender[:255],
+        subject=subject[:300],
+        body=body[:20000],
+        classification=classification,
+        confidence=confidence,
+        association_confidence=strength,
     )
     # A sender address can be forged: only modest, unambiguous updates happen automatically.
     target = NEW_STATE.get(classification)
