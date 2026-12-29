@@ -35,10 +35,22 @@ def load(name):
 
 
 def content_for(row) -> ResumeContent:
-    items = [Item(title=j["title"], subtitle=j["employer"], start=_month(j["start_date"]), end="Present" if j["is_current"] else _month(j["end_date"]), bullets=j["bullets"]) for j in row["employment"]]
+    items = [
+        Item(
+            title=j["title"],
+            subtitle=j["employer"],
+            start=_month(j["start_date"]),
+            end="Present" if j["is_current"] else _month(j["end_date"]),
+            bullets=j["bullets"],
+        )
+        for j in row["employment"]
+    ]
     return ResumeContent(
         header=Header(name=row["name"], email=row["email"], phone="+1 876 555 0100"),
-        sections=[Section(type="skills", title="Skills", keywords=row["written_skills"]), Section(type="experience", title="Experience", items=items)],
+        sections=[
+            Section(type="skills", title="Skills", keywords=row["written_skills"]),
+            Section(type="experience", title="Experience", items=items),
+        ],
     )
 
 

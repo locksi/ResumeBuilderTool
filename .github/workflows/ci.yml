@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: careerpilot, POSTGRES_PASSWORD: careerpilot, POSTGRES_DB: careerpilot }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U careerpilot" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DJANGO_DEBUG: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng fonts-liberation fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea libharfbuzz-subset0
+      - run: uv sync --frozen
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy apps config
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run pytest --cov=apps --cov-fail-under=85
+      # CVE-2026-137940 (Pillow ImageMath): no fixed release; ImageMath is not used. Re-check when Pillow updates.
+      - run: uv run pip-audit --ignore-vuln CVE-2026-137940
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --redact --no-banner
+
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile --target browser -t careerpilot:ci .
