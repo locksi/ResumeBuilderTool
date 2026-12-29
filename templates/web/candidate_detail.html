@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load ui %}{% block content %}
+<h1>{{ c.full_name }} {% if c.is_demo %}<span class="badge">synthetic demo</span>{% endif %}</h1>
+<div class="row mb-3">
+<a class="btn-ghost" href="{% url 'candidate_edit' c.pk 'profile' %}">Edit details</a><a class="btn-ghost" href="{% url 'candidate_edit' c.pk 'preferences' %}">Job preferences</a><a class="btn-ghost" href="{% url 'candidate_edit' c.pk 'policy' %}">Application policy</a><a class="btn-ghost" href="{% url 'screening' c.pk %}">Screening answers</a>
+<form method="post" action="{% url 'rematch' c.pk %}">{% csrf_token %}<button class="btn-ghost">Match open jobs</button></form>
+<a class="btn-ghost" href="{% url 'candidate_export' c.pk %}">Export data</a><a class="btn-ghost" href="{% url 'candidate_delete' c.pk %}">Delete…</a></div>
+<div class="grid2">
+<div class="card"><h2>Profile</h2><p>{{ c.email }} · {{ c.phone }} · {{ c.city }} {{ c.country }}</p><p class="mt-2">{{ c.summary|default:"No summary." }}</p><p class="muted mt-2">{{ years }} years of dated, confirmed experience · profile version {{ c.profile_version }}{% if c.kill_switch %} · <b>submissions stopped</b>{% endif %}</p></div>
+<div class="card"><h2>Import documents</h2><form method="post" enctype="multipart/form-data" action="{% url 'upload' c.pk %}">{% csrf_token %}
+<input type="file" name="files" multiple required accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg" aria-label="Documents"><button class="btn mt-2">Upload and extract</button></form>
+<ul class="mt-2">{% for d in documents %}<li><a href="{% url 'review_document' c.pk d.pk %}">{{ d.original_name }}</a> <a class="muted" href="{% url 'document_download' c.pk d.pk %}">download</a>{% if d.ocr_used %} <span class="badge">OCR</span>{% endif %}</li>{% endfor %}</ul></div></div>
+<div class="card"><h2>Consent</h2><table>{% for kind, text, granted in consents %}<tr><td>{{ text }}</td><td>{{ granted|yesno:"Granted,Not granted" }}</td><td><form method="post" action="{% url 'consent' c.pk kind %}">{% csrf_token %}<input type="hidden" name="grant" value="{{ granted|yesno:'0,1' }}"><button class="btn-ghost">{{ granted|yesno:"Revoke,Grant" }}</button></form></td></tr>{% endfor %}</table></div>
+{% for key, rows in sections %}<div class="card"><div class="row justify-between"><h2>{{ key|label }}</h2><a class="btn-ghost" href="{% url 'section_new' c.pk key %}">Add</a></div><table>
+{% for r in rows %}<tr><td><a href="{% url 'section_edit' c.pk key r.pk %}">{% firstof r.title r.degree r.name %}</a> <span class="muted">{% firstof r.employer r.institution r.issuer r.level r.category %}</span></td><td class="text-right"><span class="badge">{{ r.status }}</span>{% if r.source_document_id %} <span class="badge">imported, confidence {{ r.confidence }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td class="muted">None recorded.</td></tr>{% endfor %}</table></div>{% endfor %}
+{% endblock %}

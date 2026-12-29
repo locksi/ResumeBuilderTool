@@ -1,0 +1,196 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+from pgvector.django import CosineDistance
+
+from apps.accounts.services import current_organization
+from apps.analytics.preparation import interview_pack, skill_gaps
+from apps.applications import cover_letters
+from apps.applications.models import CoverLetter
+from apps.core.net import UnsafeURL
+from apps.jobs import ingest, matching
+from apps.jobs.models import Job, JobMatch, JobSource
+from apps.jobs.sources import RawJob, SourceError, fetch_url
+
+from .common import candidates_for, download, get_candidate, paginate, rate_limited, require_write_role
+from .forms import PasteJobForm, SourceForm
+
+
+def jobs_for(request):
+    return Job.objects.filter(organization__memberships__user=request.user).exclude(organization__memberships__user=request.user, organization__memberships__role="limited")
+
+
+def get_job(request, pk) -> Job:
+    return get_object_or_404(Job.objects.filter(organization__memberships__user=request.user).distinct(), pk=pk)
+
+
+@login_required
+def job_list(request):
+    jobs = jobs_for(request).select_related("source")
+    q = request.GET.get("q", "").strip()
+    if q:
+        jobs = jobs.filter(Q(title__icontains=q) | Q(company__icontains=q) | Q(location__icontains=q))
+    if request.GET.get("remote"):
+        jobs = jobs.filter(is_remote=True)
+    if request.GET.get("saved"):
+        jobs = jobs.filter(saved=True)
+    jobs = jobs.filter(status=request.GET.get("status") or "open")
+    sort = {"title": "title", "company": "company", "new": "-created_at"}.get(request.GET.get("sort"), "-created_at")
+    return render(request, "web/job_list.html", {"page": paginate(request, jobs.order_by(sort)), "q": q, "sources": JobSource.objects.filter(organization__memberships__user=request.user), "source_form": SourceForm(), "paste_form": PasteJobForm()})
+
+
+@login_required
+@require_POST
+def job_import(request):
+    require_write_role(request)
+    org = current_organization(request.user)
+    try:
+        if url := request.POST.get("import_url", "").strip():
+            if rate_limited(f"import:{request.user.pk}", 30):
+                raise SourceError("Too many URL imports; try again later")
+            job, outcome = ingest.upsert(org, fetch_url(url), origin="url")
+        else:
+            form = PasteJobForm(request.POST)
+            if not form.is_valid():
+                raise SourceError("Title and description are required")
+            d = form.cleaned_data
+            job, outcome = ingest.upsert(org, RawJob(external_id="", title=d["title"], company=d["company"], location=d["location"], description=d["description"], url=d["url"], apply_url=d["url"]), origin="paste")
+    except (SourceError, UnsafeURL) as exc:
+        messages.error(request, str(exc))
+        return redirect("jobs")
+    if outcome == "duplicate":
+        messages.info(request, "This vacancy is already saved.")
+    return redirect("job", job.pk)
+
+
+@login_required
+@require_POST
+def source_add(request):
+    require_write_role(request)
+    form = SourceForm(request.POST)
+    if form.is_valid():
+        JobSource.objects.update_or_create(
+            organization=current_organization(request.user), kind=form.cleaned_data["kind"], identifier=form.cleaned_data["identifier"],
+            defaults={k: form.cleaned_data[k] for k in ("company_name", "interval_hours", "enabled", "kill_switch")},
+        )
+    else:
+        messages.error(request, "Invalid source.")
+    return redirect("jobs")
+
+
+@login_required
+@require_POST
+def source_action(request, pk):
+    require_write_role(request)
+    source = get_object_or_404(JobSource.objects.filter(organization__memberships__user=request.user).distinct(), pk=pk)
+    action = request.POST.get("action")
+    if action == "sync":
+        try:
+            counts = ingest.sync_source(source)
+            for candidate in candidates_for(request, write=True).filter(organization=source.organization):
+                matching.match_all(candidate)
+            messages.success(request, f"Synced: {counts}")
+        except SourceError as exc:
+            messages.error(request, str(exc))
+    elif action == "toggle_kill":
+        source.kill_switch = not source.kill_switch
+        source.save(update_fields=["kill_switch", "updated_at"])
+    elif action == "delete":
+        source.delete()
+    return redirect("jobs")
+
+
+@login_required
+def job_detail(request, pk):
+    job = get_job(request, pk)
+    candidates = candidates_for(request).filter(organization=job.organization)
+    matches = [matching.match(c, job) for c in candidates[:20]]
+    similar = Job.objects.filter(organization=job.organization, status="open").exclude(pk=job.pk).exclude(embedding=None)
+    similar = similar.order_by(CosineDistance("embedding", job.embedding))[:5] if job.embedding is not None else []
+    return render(request, "web/job_detail.html", {"job": job, "matches": matches, "similar": similar})
+
+
+@login_required
+@require_POST
+def job_action(request, pk):
+    require_write_role(request)
+    job = get_job(request, pk)
+    action = request.POST.get("action")
+    if action in ("save", "unsave"):
+        job.saved = action == "save"
+    elif action in ("exclude", "include"):
+        job.excluded = action == "exclude"
+    job.save()
+    return redirect("job", pk)
+
+
+@login_required
+def recommended(request):
+    candidates = candidates_for(request)
+    matches = JobMatch.objects.filter(candidate__in=candidates, job__status="open", job__excluded=False).select_related("job", "candidate")
+    if request.GET.get("candidate"):
+        matches = matches.filter(candidate_id=request.GET["candidate"])
+    if not request.GET.get("all"):
+        matches = matches.exclude(action="skip")
+    return render(request, "web/recommended.html", {"page": paginate(request, matches), "candidates": candidates})
+
+
+@login_required
+@require_POST
+def rematch(request, pk):
+    candidate = get_candidate(request, pk)
+    messages.success(request, f"Matched {matching.match_all(candidate)} open jobs.")
+    return redirect("recommended")
+
+
+@login_required
+def interview(request, pk, job):
+    candidate = get_candidate(request, pk)
+    record = get_job(request, job)
+    if record.organization_id != candidate.organization_id:
+        return redirect("jobs")
+    return render(request, "web/interview.html", {"c": candidate, "job": record, "pack": interview_pack(candidate, record)})
+
+
+@login_required
+def preparation(request):
+    candidates = candidates_for(request)
+    rows = [(c, skill_gaps(c), c.matches.select_related("job")[:5]) for c in candidates[:20]]
+    return render(request, "web/preparation.html", {"rows": rows})
+
+
+@login_required
+def letter_list(request):
+    letters = CoverLetter.objects.filter(candidate__in=candidates_for(request)).select_related("job", "candidate").order_by("-created_at")
+    return render(request, "web/letter_list.html", {"page": paginate(request, letters)})
+
+
+@login_required
+def letter_detail(request, pk):
+    letter = get_object_or_404(CoverLetter.objects.filter(candidate__in=candidates_for(request)), pk=pk)
+    candidate = get_candidate(request, letter.candidate_id)
+    if request.method == "POST":
+        style = request.POST.get("style", letter.style)
+        if request.POST.get("regenerate"):
+            new = cover_letters.create(candidate, letter.job, style, request.POST.get("motivation", ""), use_ai=bool(request.POST.get("use_ai")))
+        else:
+            new = CoverLetter.objects.create(candidate=candidate, job=letter.job, style=letter.style, number=CoverLetter.objects.filter(candidate=candidate, job=letter.job).first().number + 1, text=request.POST.get("text", "").strip(), meta={"source": "user_edited"})
+        messages.success(request, "Saved a new version. Prepare the application again to attach it.")
+        return redirect("letter", new.pk)
+    return render(request, "web/letter.html", {"letter": letter, "styles": cover_letters.STYLES})
+
+
+@login_required
+def letter_export(request, pk, fmt):
+    letter = get_object_or_404(CoverLetter.objects.filter(candidate__in=candidates_for(request)), pk=pk)
+    if fmt not in ("pdf", "docx", "txt"):
+        return redirect("letter", pk)
+    from apps.core.storage import save_private
+
+    path, _ = save_private(f"letters/{letter.candidate_id}", fmt, cover_letters.render(letter, fmt))
+    types = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "txt": "text/plain"}
+    return download(path, f"cover_letter.{fmt}", types[fmt])
+
+

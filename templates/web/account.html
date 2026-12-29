@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}<h1>Settings</h1>
+<div class="card fields max-w-xl"><p>{{ user.email }} {% if user.email_verified %}<span class="badge">verified</span>{% else %}<span class="badge">not verified</span>{% endif %}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Save</button></form><p class="mt-3"><a href="{% url 'password_change' %}">Change password</a></p></div>
+<div class="card fields max-w-xl"><h2>Multi-factor authentication</h2>
+<form method="post" action="{% url 'mfa' %}">{% csrf_token %}
+{% if mfa_on %}<p>On.</p><p><input type="password" name="password" placeholder="Password to disable" aria-label="Password"></p><button class="btn-ghost" name="action" value="disable">Disable</button>
+{% elif pending_secret %}<p>Add this key to your authenticator app: <code>{{ pending_secret }}</code></p><p><input name="code" placeholder="6-digit code" aria-label="Code" inputmode="numeric"></p><button class="btn" name="action" value="confirm">Confirm</button>
+{% else %}<button class="btn" name="action" value="start">Set up</button>{% endif %}</form></div>{% endblock %}

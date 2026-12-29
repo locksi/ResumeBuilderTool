@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}<h1>Resume Library</h1>
+<form class="card row" method="post" action="{% url 'resume_create' %}">{% csrf_token %}
+<select name="candidate" required aria-label="Candidate">{% for c in candidates %}<option value="{{ c.pk }}">{{ c.full_name }}</option>{% endfor %}</select>
+<select name="template" aria-label="Template">{% for key, t in templates.items %}<option value="{{ key }}">{{ t.name }}</option>{% endfor %}</select>
+<input name="name" placeholder="Resume name" aria-label="Resume name">
+<button class="btn">Build from profile</button><button class="btn-ghost" name="blank" value="1">Start blank</button></form>
+<div class="card"><table><tr><th>Resume</th><th>Candidate</th><th>Template</th><th>Updated</th></tr>
+{% for r in resumes %}<tr><td><a href="{% url 'resume' r.pk %}">{{ r.name }}</a></td><td>{{ r.candidate }}</td><td>{{ r.template }}</td><td>{{ r.updated_at }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No resumes yet.</td></tr>{% endfor %}</table></div>{% endblock %}

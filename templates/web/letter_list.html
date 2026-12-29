@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block content %}<h1>Cover Letters</h1><div class="card"><table><tr><th>Job</th><th>Candidate</th><th>Version</th><th>Style</th></tr>
+{% for l in page %}<tr><td><a href="{% url 'letter' l.pk %}">{{ l.job }}</a></td><td>{{ l.candidate }}</td><td>{{ l.number }}</td><td>{{ l.style }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Letters are created when you prepare an application.</td></tr>{% endfor %}</table>{% include "web/_pager.html" %}</div>{% endblock %}

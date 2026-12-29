@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<h1>{{ title }}</h1>
+{% if source_text %}<div class="card"><h3>Source evidence</h3><p class="muted">{{ source_text }}</p></div>{% endif %}
+<div class="card fields max-w-2xl"><form method="post">{% csrf_token %}{{ form.as_p }}
+<div class="row"><button class="btn">Save</button>{% if back %}<a class="btn-ghost" href="{% url 'candidate' back.pk %}">Cancel</a>{% endif %}
+{% if deletable %}<button class="btn-danger" name="delete" value="1" formnovalidate>Delete</button>{% endif %}</div></form></div>{% endblock %}

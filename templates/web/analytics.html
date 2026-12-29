@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui %}{% block content %}<h1>Analytics</h1>
+{% if data.includes_demo_data %}<div class="alert">These figures include <b>synthetic demonstration data</b>.</div>{% endif %}
+<form class="card row" method="get">
+<label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label><label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+<label>Group by <select name="group">{% for g in groups %}<option value="{{ g }}" {% if g == group %}selected{% endif %}>{{ g|label }}</option>{% endfor %}</select></label>
+<button class="btn">Apply</button><button class="btn-ghost" name="export" value="csv">CSV</button><button class="btn-ghost" name="export" value="xlsx">XLSX</button></form>
+<div class="card"><table><tr><th>{{ group|label }}</th><th>Applications</th><th>Submitted</th><th>Response</th><th>Interview</th><th>95% interval (interview)</th></tr>
+{% for r in rows %}<tr><td>{{ r.label }}</td><td>{{ r.applications }}</td><td>{{ r.submitted }}</td><td>{% if r.response.of %}{{ r.response.percent }}%{% else %}—{% endif %}</td><td>{% if r.interview.of %}{{ r.interview.percent }}% {% if r.interview.insufficient_sample %}<span class="badge">n&lt;{{ min_sample }}</span>{% endif %}{% else %}—{% endif %}</td><td>{% if r.interview.interval %}{{ r.interview.interval.0 }}–{{ r.interview.interval.1 }}%{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No applications in this range.</td></tr>{% endfor %}</table>
+<p class="muted mt-2">Differences between groups are observations, not proof of cause. Small samples are flagged. No scoring rule changes automatically.</p></div>{% endblock %}

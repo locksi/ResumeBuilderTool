@@ -1,0 +1,10 @@
+{% load ui %}<div class="card"><h2>Estimate: {{ result.overall }}/100</h2><p class="muted">{{ result.disclaimer }}</p>
+<table><tr><th>Category</th><th>Score</th><th>Weight</th></tr>{% for k, w in result.weights.items %}<tr><td>{{ k|label }}</td><td>{% for ck, cv in result.categories.items %}{% if ck == k %}{{ cv|default_if_none:"not applicable" }}{% endif %}{% endfor %}</td><td>{{ w }}</td></tr>{% endfor %}
+<tr><td>Readability (not weighted)</td><td>{{ result.readability }}</td><td>—</td></tr></table>
+{% if result.blocking %}<div class="alert">Blocking: {{ result.blocking|join:"; " }}</div>{% endif %}
+{% if result.integrity_problems %}<div class="alert">Unsupported claims: {{ result.integrity_problems|join:"; " }}</div>{% endif %}
+<p><b>Missing required:</b> {{ result.missing_required|join:", "|default:"none detected" }}</p>
+<p><b>Missing preferred:</b> {{ result.missing_preferred|join:", "|default:"none detected" }}</p>
+<p><b>Matched:</b> {{ result.matched_required|join:", " }} {{ result.matched_preferred|join:", " }}</p>
+{% if result.keyword_stuffing %}<p><b>Keyword stuffing:</b> {{ result.keyword_stuffing|join:"; " }}</p>{% endif %}
+<ul>{% for i in result.issues %}<li><span class="badge">{{ i.severity }}</span> {{ i.message }}</li>{% empty %}<li class="muted">No formatting issues detected.</li>{% endfor %}</ul></div>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ui %}{% block content %}<h1>{{ job.title }}</h1>
+<p>{{ job.company }} · {{ job.location }} {% if job.is_remote %}<span class="badge">remote</span>{% endif %} <span class="badge">{{ job.status }}</span></p>
+<form class="row my-2" method="post" action="{% url 'job_action' job.pk %}">{% csrf_token %}<button class="btn-ghost" name="action" value="{{ job.saved|yesno:'unsave,save' }}">{{ job.saved|yesno:"Unsave,Save" }}</button><button class="btn-ghost" name="action" value="{{ job.excluded|yesno:'include,exclude' }}">{{ job.excluded|yesno:"Include again,Exclude" }}</button>{% if job.url %}<a class="btn-ghost" href="{{ job.url }}" rel="noopener noreferrer" target="_blank">Original posting</a>{% endif %}</form>
+{% if job.risk_reasons %}<div class="alert"><b>{{ job.risk_status }}</b> (indicators, not verified findings): {{ job.risk_reasons|join:"; " }}</div>{% endif %}
+{% for m in matches %}<div class="card"><div class="row justify-between"><h2>{{ m.candidate.full_name }}: {{ m.score }}/100 <span class="badge">{{ m.eligibility }}</span> <span class="badge">{{ m.action|label }}</span></h2>
+<span class="row"><a class="btn-ghost" href="{% url 'interview' m.candidate_id job.pk %}">Interview prep</a><form method="post" action="{% url 'application_create' m.candidate_id job.pk %}">{% csrf_token %}<button class="btn">Prepare application</button></form></span></div>
+<ul>{% for line in m.details.explanation %}<li>{{ line }}</li>{% endfor %}</ul></div>{% empty %}<div class="card muted">No candidate profiles in this workspace.</div>{% endfor %}
+<div class="grid2"><div class="card"><h2>Requirements found</h2><table>{% for r in job.analysis.requirements %}<tr><td>{{ r.term }}</td><td>{{ r.level }}</td><td class="muted">{{ r.evidence }}</td></tr>{% empty %}<tr><td class="muted">None recognised.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Original description</h2><pre class="whitespace-pre-wrap">{{ job.description }}</pre></div></div>
+{% if similar %}<div class="card"><h2>Similar jobs</h2><ul>{% for s in similar %}<li><a href="{% url 'job' s.pk %}">{{ s }}</a></li>{% endfor %}</ul></div>{% endif %}{% endblock %}

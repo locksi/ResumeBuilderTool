@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}<h1>Job Discovery</h1>
+<form class="card row" method="get"><input name="q" value="{{ q }}" placeholder="Search title, company, location" aria-label="Search" class="!w-72">
+<label><input type="checkbox" name="remote" value="1" {% if request.GET.remote %}checked{% endif %}> Remote</label><label><input type="checkbox" name="saved" value="1" {% if request.GET.saved %}checked{% endif %}> Saved</label>
+<select name="status" aria-label="Status" class="!w-32"><option value="open">Open</option><option value="expired" {% if request.GET.status == "expired" %}selected{% endif %}>Expired</option></select>
+<select name="sort" aria-label="Sort" class="!w-32"><option value="new">Newest</option><option value="title">Title</option><option value="company">Company</option></select><button class="btn">Filter</button></form>
+<div class="card"><table><tr><th>Title</th><th>Company</th><th>Location</th><th>Source</th><th>Risk</th></tr>
+{% for j in page %}<tr><td><a href="{% url 'job' j.pk %}">{{ j.title }}</a></td><td>{{ j.company }}</td><td>{{ j.location }}</td><td>{{ j.origin }}</td><td>{% if j.risk_status != "LOW_RISK" %}<span class="badge">{{ j.risk_status }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No jobs. Add a source or paste a vacancy below.</td></tr>{% endfor %}</table>{% include "web/_pager.html" %}</div>
+<div class="grid2">
+<div class="card fields"><h2>Sources</h2><table>{% for s in sources %}<tr><td>{{ s }}<br><span class="muted">{{ s.last_sync_at|default:"never synced" }} {{ s.last_error }}</span></td><td><form method="post" action="{% url 'source_action' s.pk %}" class="row">{% csrf_token %}<button class="btn-ghost" name="action" value="sync">Sync now</button><button class="btn-ghost" name="action" value="toggle_kill">{{ s.kill_switch|yesno:"Resume submissions,Stop submissions" }}</button><button class="btn-ghost" name="action" value="delete">Remove</button></form></td></tr>{% endfor %}</table>
+<form method="post" action="{% url 'source_add' %}">{% csrf_token %}{{ source_form.as_p }}<button class="btn">Add source</button></form></div>
+<div class="card fields"><h2>Add one vacancy</h2><form method="post" action="{% url 'job_import' %}">{% csrf_token %}<p><label for="u">Import from URL</label><input id="u" name="import_url" type="url"></p><button class="btn">Import URL</button></form><hr class="my-4">
+<form method="post" action="{% url 'job_import' %}">{% csrf_token %}{{ paste_form.as_p }}<button class="btn">Save pasted job</button></form></div></div>{% endblock %}

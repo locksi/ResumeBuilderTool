@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<h1>Notifications</h1>{% for n in page %}<div class="card"><h3>{{ n.subject }} <span class="badge">email {{ n.status }}</span></h3><p class="muted">{{ n.created_at }}</p><pre class="whitespace-pre-wrap">{{ n.body }}</pre></div>{% empty %}<div class="card muted">Nothing yet.</div>{% endfor %}{% include "web/_pager.html" %}{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<h1>{% if queue %}Application Queue{% else %}Applications{% endif %}</h1>
+<form class="card row" method="get">{% if queue %}<input type="hidden" name="queue" value="1">{% endif %}<select name="state" aria-label="State" class="!w-64"><option value="">All states</option>{% for s in states %}<option {% if s == request.GET.state %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="card"><table><tr><th>Job</th><th>Candidate</th><th>State</th><th>Match</th><th>ATS est.</th></tr>
+{% for a in page %}<tr><td><a href="{% url 'application' a.pk %}">{{ a.job }}</a></td><td>{{ a.candidate }}</td><td><span class="badge">{{ a.state }}</span></td><td>{{ a.match_score|default_if_none:"—" }}</td><td>{{ a.ats_score|default_if_none:"—" }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Nothing here.</td></tr>{% endfor %}</table>{% include "web/_pager.html" %}</div>{% endblock %}

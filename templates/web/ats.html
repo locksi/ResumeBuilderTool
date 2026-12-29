@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}<h1>ATS Analyzer</h1>
+<form class="card fields" method="post" enctype="multipart/form-data">{% csrf_token %}
+<p><label for="job">Saved job</label><select id="job" name="job"><option value="">— paste a description instead —</option>{% for j in jobs %}<option value="{{ j.pk }}">{{ j }}</option>{% endfor %}</select></p>
+<p><label for="t">Title</label><input id="t" name="title"></p><p><label for="d">Job description</label><textarea id="d" name="description" rows="6"></textarea></p>
+<p><label for="v">Resume version</label><select id="v" name="version"><option value="">—</option>{% for v in versions %}<option value="{{ v.pk }}">{{ v.resume.candidate }} · {{ v.resume.name }} · v{{ v.number }}</option>{% endfor %}</select></p>
+<p><label for="f">…or upload a PDF/DOCX</label><input id="f" type="file" name="file" accept=".pdf,.docx"></p>
+<p><label><input type="checkbox" name="optimise"> Optimise (needs a saved job; saves a new version)</label></p><button class="btn">Analyse</button></form>
+{% if note %}<div class="alert">{{ note }}</div>{% endif %}
+{% if report %}<div class="card"><h2>Before {{ report.original_score }} → after {{ report.optimised_score }}</h2>
+<ul>{% for i in report.improvements %}<li>{{ i }}</li>{% empty %}<li>No safe improvement found.</li>{% endfor %}</ul>
+<p><b>Keywords added:</b> {{ report.keywords_added|join:", "|default:"none" }}</p><p><b>Keywords removed:</b> {{ report.keywords_removed|join:", "|default:"none" }}</p>
+<p><b>Not held (not added):</b> {{ report.missing_qualifications|join:", "|default:"none" }}</p>
+{% if report.rejected %}<h3>Rejected changes</h3><ul>{% for r in report.rejected %}<li>{{ r.change }}: {{ r.reason|join:"; " }}</li>{% endfor %}</ul>{% endif %}
+<p><a href="{% url 'resume' saved.resume_id %}">Open version {{ saved.number }}</a></p></div>{% endif %}
+{% if result %}{% include "web/_ats_result.html" %}{% endif %}{% endblock %}

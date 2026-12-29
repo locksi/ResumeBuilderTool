@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<h1>Screening answers — <a href="{% url 'candidate' c.pk %}">{{ c.full_name }}</a></h1>
+<p class="muted mb-3">Sensitive questions and legal declarations are never filled automatically, even when an answer is stored.</p>
+<div class="card"><table><tr><th>Question</th><th>Answer</th><th>Confirmed</th><th></th></tr>
+{% for a in answers %}<tr><td>{{ a.question }}</td><td>{{ a.answer }}</td><td>{{ a.confirmed_at|date }}{% if not a.approved %} <span class="badge">not approved</span>{% endif %}</td>
+<td><a href="?edit={{ a.pk }}">Edit</a> <form method="post" class="inline">{% csrf_token %}<button name="delete" value="{{ a.pk }}" class="btn-ghost">Delete</button></form></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No stored answers.</td></tr>{% endfor %}</table></div>
+<div class="card fields max-w-2xl"><h2>Add or update</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Save answer</button></form></div>{% endblock %}

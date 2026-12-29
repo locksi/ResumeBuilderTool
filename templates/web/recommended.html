@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load ui %}{% block content %}<h1>Recommended Jobs</h1>
+<form class="card row" method="get"><select name="candidate" aria-label="Candidate" class="!w-64"><option value="">All candidates</option>{% for c in candidates %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}</select><label><input type="checkbox" name="all" value="1"> Include "skip"</label><button class="btn">Filter</button></form>
+<div class="card"><table><tr><th>Job</th><th>Candidate</th><th>Score</th><th>Eligibility</th><th>Suggested</th></tr>
+{% for m in page %}<tr><td><a href="{% url 'job' m.job_id %}">{{ m.job }}</a></td><td>{{ m.candidate }}</td><td>{{ m.score }}</td><td>{{ m.eligibility }}</td><td>{{ m.action|label }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Nothing matched yet. Use "Match open jobs" on a candidate.</td></tr>{% endfor %}</table>{% include "web/_pager.html" %}</div>{% endblock %}

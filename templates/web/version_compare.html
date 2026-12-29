@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}<h1>Version {{ other.number }} → {{ version.number }}</h1><a href="{% url 'resume' version.resume_id %}">Back to editor</a>
+<div class="card"><pre class="whitespace-pre-wrap text-xs">{% for line in lines %}{{ line }}
+{% empty %}No differences.{% endfor %}</pre></div>{% endblock %}

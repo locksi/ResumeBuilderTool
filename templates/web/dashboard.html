@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load static ui %}{% block scripts %}<script src="{% static 'vendor/chart.umd.js' %}" defer></script>{% endblock %}
+{% block content %}<h1>Dashboard</h1>
+{% if data.includes_demo_data %}<div class="alert">These figures include <b>synthetic demonstration data</b>.</div>{% endif %}
+{% if not candidates %}<div class="card">No candidate profiles yet. <a href="{% url 'candidate_create' %}">Create one</a> to begin.</div>{% endif %}
+<div class="stats">{% for key, value in data.counts.items %}<div class="stat"><span class="muted">{{ key|label }}</span><b>{{ value }}</b></div>{% endfor %}</div>
+<div class="grid2">
+<div class="card"><h2>Outcomes</h2><table>
+<tr><th>Measure</th><th>Value</th></tr>
+{% with c=data.conversion %}
+<tr><td>Response rate</td><td>{% if c.response.of %}{{ c.response.percent }}% ({{ c.response.count }}/{{ c.response.of }}){% if c.response.insufficient_sample %} <span class="badge">too few to judge</span>{% endif %}{% else %}No data yet{% endif %}</td></tr>
+<tr><td>Interview rate</td><td>{% if c.interview.of %}{{ c.interview.percent }}% ({{ c.interview.count }}/{{ c.interview.of }}){% if c.interview.insufficient_sample %} <span class="badge">too few to judge</span>{% endif %}{% else %}No data yet{% endif %}</td></tr>
+<tr><td>Too recent to judge</td><td>{{ c.too_recent_to_judge }}</td></tr>{% endwith %}
+<tr><td>Average ATS estimate</td><td>{{ data.average_ats|floatformat:1|default:"No data" }}</td></tr>
+<tr><td>AI usage</td><td>{{ data.ai.tokens }} tokens, ${{ data.ai.cost_usd|floatformat:4 }}</td></tr></table></div>
+<div class="card"><h2>Applications by month</h2>{% if data.by_month %}{{ data.by_month|json_script:"months" }}<canvas data-chart="months" data-label="Applications" aria-label="Applications by month" role="img"></canvas>{% else %}<p class="muted">No applications yet.</p>{% endif %}</div>
+</div>{% endblock %}
