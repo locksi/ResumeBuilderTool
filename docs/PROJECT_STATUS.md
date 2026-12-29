@@ -21,6 +21,8 @@ As of 2026-12-29. Branch `claude/stoic-franklin-n3e3uj`. No release tag yet.
 ## Test results
 See [TESTING.md](TESTING.md). Benchmark: [ATS_ENGINE.md](ATS_ENGINE.md).
 
+GitHub Actions passed on `218b95d` (checks with coverage floor and dependency audit, secret scan, image build).
+
 ## Defects found by testing and fixed
 - Chromium resent a POST after a dropped connection, so one click could file two applications.
 - Re-issuing requests to fix that lost uploaded file bytes; restored and verified by hash.
@@ -43,7 +45,7 @@ See [TESTING.md](TESTING.md). Benchmark: [ATS_ENGINE.md](ATS_ENGINE.md).
 - Hosting, domain and TLS choices before deployment.
 
 ## Next actions
-1. Confirm the CI workflow passes on GitHub.
+1. Speed up the test suite.
 2. Try real (your own) resumes through import and record parsing errors.
 3. Mailbox monitoring over IMAP; MFA recovery codes; retention settings.
 4. Independent security review before storing other people's data.

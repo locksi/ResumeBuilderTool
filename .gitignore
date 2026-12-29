@@ -17,3 +17,4 @@ node_modules/
 browser-state/
 .frontend/
 backups/
+dump.rdb

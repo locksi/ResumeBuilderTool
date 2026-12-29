@@ -23,4 +23,3 @@
 - Browser interception re-sends request bodies; unusual uploads that cannot be reproduced are blocked.
 - ATS benchmark labels are generator-derived; no real-world accuracy figure exists.
 - No load, accessibility or independent security testing. UI checked by HTTP tests, not by a person across browsers.
-- The CI workflow has not run on GitHub yet unless the status file says otherwise.
