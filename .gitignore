@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+/media/
+/private/
+/staticfiles/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+*.sqlite3
+/backups/
+/evidence/
+browser-state/

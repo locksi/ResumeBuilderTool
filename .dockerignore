@@ -1,0 +1,10 @@
+.venv
+.git
+media
+private
+staticfiles
+.env
+backups
+evidence
+node_modules
+__pycache__

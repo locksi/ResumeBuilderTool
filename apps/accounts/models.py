@@ -1,0 +1,68 @@
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+
+from apps.core.models import BaseModel
+
+
+class UserManager(BaseUserManager):
+    use_in_migrations = True
+
+    def create_user(self, email, password=None, **extra):
+        if not email:
+            raise ValueError("Email is required")
+        user = self.model(email=self.normalize_email(email).lower(), **extra)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, password=None, **extra):
+        extra.update(is_staff=True, is_superuser=True, email_verified=True)
+        return self.create_user(email, password, **extra)
+
+    def get_by_natural_key(self, email):
+        return self.get(email=(email or "").lower())
+
+
+class User(AbstractUser):
+    username = None
+    email = models.EmailField(unique=True)
+    timezone = models.CharField(max_length=64, default="UTC")
+    email_verified = models.BooleanField(default=False)
+    totp_secret_encrypted = models.TextField(blank=True)
+    notify_application_submitted = models.BooleanField(default=True)
+    notify_review_required = models.BooleanField(default=True)
+    notify_daily_summary = models.BooleanField(default=False)
+    attach_documents_to_email = models.BooleanField(default=False)
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS: list[str] = []
+    objects = UserManager()
+
+    def __str__(self):
+        return self.email
+
+
+class Organization(BaseModel):
+    name = models.CharField(max_length=160)
+
+    def __str__(self):
+        return self.name
+
+
+class Membership(BaseModel):
+    class Role(models.TextChoices):
+        OWNER = "owner"
+        ADMIN = "admin"
+        MEMBER = "member"
+        LIMITED = "limited", "Limited (only granted candidates)"
+        VIEWER = "viewer", "Viewer (read only)"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="memberships")
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="memberships")
+    role = models.CharField(max_length=10, choices=Role.choices, default=Role.MEMBER)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "organization"], name="uniq_membership")]
+
+    def __str__(self):
+        return f"{self.user} in {self.organization} ({self.role})"
