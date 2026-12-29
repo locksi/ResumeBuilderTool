@@ -12,7 +12,7 @@ def month(value) -> str:
 
 def profile_header(candidate, headline: str = "") -> Header:
     return Header(
-        name=candidate.preferred_name and f"{candidate.full_name}" or candidate.full_name,
+        name=candidate.full_name,
         headline=headline or candidate.headline,
         email=candidate.email,
         phone=candidate.phone,

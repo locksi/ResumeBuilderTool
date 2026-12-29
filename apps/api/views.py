@@ -72,6 +72,9 @@ class CandidateViewSet(CandidateScoped, viewsets.ModelViewSet):
             raise PermissionDenied()
         serializer.save(organization=current_organization(self.request.user))
 
+    def perform_update(self, serializer):
+        serializer.save().touch_profile()
+
     def perform_destroy(self, instance):
         from apps.candidates.services import delete_candidate
 

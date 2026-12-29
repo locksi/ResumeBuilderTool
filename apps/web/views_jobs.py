@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from pgvector.django import CosineDistance
@@ -14,16 +15,17 @@ from apps.jobs import ingest, matching
 from apps.jobs.models import Job, JobMatch, JobSource
 from apps.jobs.sources import RawJob, SourceError, fetch_url
 
-from .common import candidates_for, download, get_candidate, paginate, rate_limited, require_write_role
+from .common import candidates_for, get_candidate, paginate, rate_limited, require_write_role
 from .forms import PasteJobForm, SourceForm
 
 
 def jobs_for(request):
-    return Job.objects.filter(organization__memberships__user=request.user).exclude(organization__memberships__user=request.user, organization__memberships__role="limited")
+    """Vacancies are shared by everyone in the workspace."""
+    return Job.objects.filter(organization__memberships__user=request.user).distinct()
 
 
 def get_job(request, pk) -> Job:
-    return get_object_or_404(Job.objects.filter(organization__memberships__user=request.user).distinct(), pk=pk)
+    return get_object_or_404(jobs_for(request), pk=pk)
 
 
 @login_required
@@ -187,10 +189,10 @@ def letter_export(request, pk, fmt):
     letter = get_object_or_404(CoverLetter.objects.filter(candidate__in=candidates_for(request)), pk=pk)
     if fmt not in ("pdf", "docx", "txt"):
         return redirect("letter", pk)
-    from apps.core.storage import save_private
-
-    path, _ = save_private(f"letters/{letter.candidate_id}", fmt, cover_letters.render(letter, fmt))
     types = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "txt": "text/plain"}
-    return download(path, f"cover_letter.{fmt}", types[fmt])
+    response = HttpResponse(cover_letters.render(letter, fmt), content_type=types[fmt])
+    response["Content-Disposition"] = f'attachment; filename="cover_letter.{fmt}"'
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 

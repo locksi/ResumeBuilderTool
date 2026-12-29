@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from django.views.generic import RedirectView
 from django.urls import include, path
 
 from apps.core import views as core
@@ -13,6 +14,8 @@ urlpatterns = [
     path("health/", core.health),
     path("ready/", core.ready),
     path("metrics", core.metrics),
+    # The stock admin login would skip MFA and rate limiting; use the application's sign-in.
+    path("admin/login/", RedirectView.as_view(url="/accounts/login/?next=/admin/", permanent=False)),
     path("admin/", admin.site.urls),
     path("api/v1/", include("apps.api.urls")),
     path("accounts/register/", acc.register, name="register"),
@@ -20,7 +23,7 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("accounts/verify/<str:token>/", acc.verify_email, name="verify_email"),
     path("accounts/password/", auth_views.PasswordChangeView.as_view(success_url="/settings/"), name="password_change"),
-    path("accounts/reset/", auth_views.PasswordResetView.as_view(), name="password_reset"),
+    path("accounts/reset/", acc.PasswordReset.as_view(), name="password_reset"),
     path("accounts/reset/sent/", auth_views.PasswordResetDoneView.as_view(), name="password_reset_done"),
     path("accounts/reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
     path("accounts/reset/done/", auth_views.PasswordResetCompleteView.as_view(), name="password_reset_complete"),

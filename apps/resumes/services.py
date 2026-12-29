@@ -7,7 +7,7 @@ from apps.core.storage import save_private
 
 from .builder import from_profile
 from .models import Resume, ResumeExport, ResumeVersion
-from .render import render, validate_export
+from .render import fit_to_pages, render, validate_export
 from .schema import ResumeContent
 from .templates_catalog import clean_settings, default_settings
 
@@ -55,6 +55,8 @@ def export_version(version: ResumeVersion, fmt: str) -> ResumeExport:
     if existing:
         return existing
     content = ResumeContent.model_validate(version.content)
-    data = render(content, fmt, version.template, clean_settings(version.settings))
+    layout = clean_settings(version.settings)
+    content, trimmed = fit_to_pages(content, version.template, layout)
+    data = render(content, fmt, version.template, layout)
     path, digest = save_private(f"exports/{version.resume.candidate_id}", fmt, data)
-    return ResumeExport.objects.create(version=version, format=fmt, path=path, sha256=digest, validation=validate_export(content, fmt, data))
+    return ResumeExport.objects.create(version=version, format=fmt, path=path, sha256=digest, validation={**validate_export(content, fmt, data), "trimmed": trimmed})

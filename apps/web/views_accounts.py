@@ -2,6 +2,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import PasswordResetView
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -12,6 +14,16 @@ from apps.notifications import service as notifications
 
 from .common import rate_limited
 from .forms import AccountForm, LoginForm, RegisterForm
+
+
+class PasswordReset(PasswordResetView):
+    """Same delivery gate as all other mail, plus a rate limit. The response never reveals accounts."""
+
+    def form_valid(self, form):
+        limited = rate_limited(f"reset-ip:{self.request.META.get('REMOTE_ADDR')}", 5, 3600)
+        if limited or not notifications.delivery_allowed():
+            return HttpResponseRedirect(self.get_success_url())
+        return super().form_valid(form)
 
 
 def register(request):
