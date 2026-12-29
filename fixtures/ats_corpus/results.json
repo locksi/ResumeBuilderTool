@@ -1,0 +1,51 @@
+{
+  "corpus": {
+    "resumes": 32,
+    "jobs": 36,
+    "labels": "generator-derived, not independently annotated"
+  },
+  "requirement_extraction": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "true_positive": 222,
+    "false_positive": 0,
+    "false_negative": 0,
+    "level_accuracy": 1.0
+  },
+  "skill_matching": {
+    "precision": 0.985,
+    "recall": 1.0,
+    "true_positive": 1133,
+    "false_positive": 17,
+    "false_negative": 0,
+    "pairs": 1152
+  },
+  "resume_parsing": {
+    "name": 1.0,
+    "email": 1.0,
+    "employers": 1.0,
+    "titles": 1.0,
+    "start_dates": 1.0,
+    "skills": 0.989
+  },
+  "layout_defects": {
+    "codes_reported": {
+      "columns": [
+        "columns"
+      ],
+      "hidden_text": [
+        "hidden_text"
+      ],
+      "tiny_text": [
+        "columns",
+        "hidden_text"
+      ],
+      "image_only": [
+        "no_text"
+      ]
+    },
+    "clean_documents": 8,
+    "clean_documents_flagged": 0
+  },
+  "seconds": 15.1
+}

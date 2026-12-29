@@ -1,0 +1,584 @@
+[
+ {
+  "id": "j00",
+  "family": "infrastructure",
+  "title": "Infrastructure Engineer",
+  "description": "Company 0 is hiring.\nRequirements\n- Python\n- Docker\n- Linux\n- Networking\nPreferred\n- AD\n- VMware\nResponsibilities\n- Deliver day to day infrastructure work.\nKubernetes is not required for this role.",
+  "required": [
+   "Python",
+   "Docker",
+   "Linux",
+   "Networking"
+  ],
+  "preferred": [
+   "Active Directory",
+   "VMware"
+  ]
+ },
+ {
+  "id": "j01",
+  "family": "software",
+  "title": "Backend Engineer",
+  "description": "Company 1 is hiring.\nRequired skills\n- Docker\n- Python\n- JS\n- AWS\nPreferred\n- React\n- Git\nResponsibilities\n- Deliver day to day software work.\nYou must also be confident with REST APIs.",
+  "required": [
+   "Docker",
+   "Python",
+   "JavaScript",
+   "AWS",
+   "REST APIs"
+  ],
+  "preferred": [
+   "React",
+   "Git"
+  ]
+ },
+ {
+  "id": "j02",
+  "family": "operations",
+  "title": "Warehouse Manager",
+  "description": "Company 2 is hiring.\nMust have\n- Fleet Management\n- Operations Management\n- Inventory Management\n- Project Management\nPreferred\n- Security Operations\n- Team Supervision\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Fleet Management",
+   "Operations Management",
+   "Inventory Management",
+   "Project Management"
+  ],
+  "preferred": [
+   "Security Operations",
+   "Team Supervision"
+  ]
+ },
+ {
+  "id": "j03",
+  "family": "office",
+  "title": "Office Coordinator",
+  "description": "Company 3 is hiring.\nRequirements\n- Microsoft Office\n- Customer Service\n- Typing\n- Scheduling\nNice to have\n- Bookkeeping\n- Excel\nResponsibilities\n- Deliver day to day office work.",
+  "required": [
+   "Microsoft Office",
+   "Customer Service",
+   "Typing",
+   "Scheduling"
+  ],
+  "preferred": [
+   "Bookkeeping",
+   "Microsoft Excel"
+  ]
+ },
+ {
+  "id": "j04",
+  "family": "infrastructure",
+  "title": "Infrastructure Engineer",
+  "description": "Company 4 is hiring.\nRequired skills\n- Python\n- Terraform\n- Bash\n- Docker\nNice to have\n- Grafana\n- Ansible\nResponsibilities\n- Deliver day to day infrastructure work.\nNetworking is not required for this role.",
+  "required": [
+   "Python",
+   "Terraform",
+   "Bash",
+   "Docker"
+  ],
+  "preferred": [
+   "Grafana",
+   "Ansible"
+  ]
+ },
+ {
+  "id": "j05",
+  "family": "software",
+  "title": "Web Developer",
+  "description": "Company 5 is hiring.\nMust have\n- Docker\n- Git\n- React\n- PostgreSQL\nNice to have\n- AWS\n- Django\nResponsibilities\n- Deliver day to day software work.",
+  "required": [
+   "Docker",
+   "Git",
+   "React",
+   "PostgreSQL"
+  ],
+  "preferred": [
+   "AWS",
+   "Django"
+  ]
+ },
+ {
+  "id": "j06",
+  "family": "operations",
+  "title": "Operations Supervisor",
+  "description": "Company 6 is hiring.\nRequirements\n- Logistics\n- Inventory Management\n- Security Operations\n- Project Management\nDesirable\n- Training\n- Fleet Management\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Logistics",
+   "Inventory Management",
+   "Security Operations",
+   "Project Management"
+  ],
+  "preferred": [
+   "Training",
+   "Fleet Management"
+  ]
+ },
+ {
+  "id": "j07",
+  "family": "office",
+  "title": "Data Entry Clerk",
+  "description": "Company 7 is hiring.\nRequired skills\n- Data Entry\n- Bookkeeping\n- Microsoft Office\n- Microsoft Excel\nDesirable\n- Customer Service\n- Scheduling\nResponsibilities\n- Deliver day to day office work.\nYou must also be confident with Filing.",
+  "required": [
+   "Data Entry",
+   "Bookkeeping",
+   "Microsoft Office",
+   "Microsoft Excel",
+   "Filing"
+  ],
+  "preferred": [
+   "Customer Service",
+   "Scheduling"
+  ]
+ },
+ {
+  "id": "j08",
+  "family": "infrastructure",
+  "title": "Infrastructure Engineer",
+  "description": "Company 8 is hiring.\nMust have\n- Ansible\n- Linux\n- DNS\n- Bash\nDesirable\n- AD\n- Terraform\nResponsibilities\n- Deliver day to day infrastructure work.\nDocker is not required for this role.",
+  "required": [
+   "Ansible",
+   "Linux",
+   "DNS",
+   "Bash"
+  ],
+  "preferred": [
+   "Active Directory",
+   "Terraform"
+  ]
+ },
+ {
+  "id": "j09",
+  "family": "software",
+  "title": "Backend Engineer",
+  "description": "Company 9 is hiring.\nRequirements\n- Java\n- AWS\n- Python\n- Django\nPreferred\n- SQL\n- REST APIs\nResponsibilities\n- Deliver day to day software work.",
+  "required": [
+   "Java",
+   "AWS",
+   "Python",
+   "Django"
+  ],
+  "preferred": [
+   "SQL",
+   "REST APIs"
+  ]
+ },
+ {
+  "id": "j10",
+  "family": "operations",
+  "title": "Operations Supervisor",
+  "description": "Company 10 is hiring.\nRequired skills\n- Inventory Management\n- Project Management\n- Operations Management\n- Team Supervision\nPreferred\n- Training\n- Fleet Management\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Inventory Management",
+   "Project Management",
+   "Operations Management",
+   "Team Supervision"
+  ],
+  "preferred": [
+   "Training",
+   "Fleet Management"
+  ]
+ },
+ {
+  "id": "j11",
+  "family": "office",
+  "title": "Administrative Assistant",
+  "description": "Company 11 is hiring.\nMust have\n- Data Entry\n- Customer Service\n- Filing\n- Excel\nPreferred\n- Scheduling\n- Bookkeeping\nResponsibilities\n- Deliver day to day office work.",
+  "required": [
+   "Data Entry",
+   "Customer Service",
+   "Filing",
+   "Microsoft Excel"
+  ],
+  "preferred": [
+   "Scheduling",
+   "Bookkeeping"
+  ]
+ },
+ {
+  "id": "j12",
+  "family": "infrastructure",
+  "title": "Systems Administrator",
+  "description": "Company 12 is hiring.\nRequirements\n- Linux\n- DNS\n- AD\n- Networking\nNice to have\n- Grafana\n- Python\nResponsibilities\n- Deliver day to day infrastructure work.\nVMware is not required for this role.",
+  "required": [
+   "Linux",
+   "DNS",
+   "Active Directory",
+   "Networking"
+  ],
+  "preferred": [
+   "Grafana",
+   "Python"
+  ]
+ },
+ {
+  "id": "j13",
+  "family": "software",
+  "title": "Software Developer",
+  "description": "Company 13 is hiring.\nRequired skills\n- REST APIs\n- Python\n- SQL\n- Docker\nNice to have\n- AWS\n- Django\nResponsibilities\n- Deliver day to day software work.\nYou must also be confident with Postgres.",
+  "required": [
+   "REST APIs",
+   "Python",
+   "SQL",
+   "Docker",
+   "PostgreSQL"
+  ],
+  "preferred": [
+   "AWS",
+   "Django"
+  ]
+ },
+ {
+  "id": "j14",
+  "family": "operations",
+  "title": "Operations Supervisor",
+  "description": "Company 14 is hiring.\nMust have\n- Project Management\n- Logistics\n- Fleet Management\n- Operations Management\nNice to have\n- Team Supervision\n- Security Operations\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Project Management",
+   "Logistics",
+   "Fleet Management",
+   "Operations Management"
+  ],
+  "preferred": [
+   "Team Supervision",
+   "Security Operations"
+  ]
+ },
+ {
+  "id": "j15",
+  "family": "office",
+  "title": "Administrative Assistant",
+  "description": "Company 15 is hiring.\nRequirements\n- Scheduling\n- Customer Service\n- Microsoft Office\n- Bookkeeping\nDesirable\n- Typing\n- Filing\nResponsibilities\n- Deliver day to day office work.",
+  "required": [
+   "Scheduling",
+   "Customer Service",
+   "Microsoft Office",
+   "Bookkeeping"
+  ],
+  "preferred": [
+   "Typing",
+   "Filing"
+  ]
+ },
+ {
+  "id": "j16",
+  "family": "infrastructure",
+  "title": "Systems Administrator",
+  "description": "Company 16 is hiring.\nRequired skills\n- Docker\n- Ansible\n- Linux\n- Grafana\nDesirable\n- Kubernetes\n- Bash\nResponsibilities\n- Deliver day to day infrastructure work.\nDNS is not required for this role.",
+  "required": [
+   "Docker",
+   "Ansible",
+   "Linux",
+   "Grafana"
+  ],
+  "preferred": [
+   "Kubernetes",
+   "Bash"
+  ]
+ },
+ {
+  "id": "j17",
+  "family": "software",
+  "title": "Backend Engineer",
+  "description": "Company 17 is hiring.\nMust have\n- React\n- JS\n- Postgres\n- Git\nDesirable\n- Java\n- Docker\nResponsibilities\n- Deliver day to day software work.",
+  "required": [
+   "React",
+   "JavaScript",
+   "PostgreSQL",
+   "Git"
+  ],
+  "preferred": [
+   "Java",
+   "Docker"
+  ]
+ },
+ {
+  "id": "j18",
+  "family": "operations",
+  "title": "Logistics Coordinator",
+  "description": "Company 18 is hiring.\nRequirements\n- Fleet Management\n- Project Management\n- Team Supervision\n- Security Operations\nPreferred\n- Logistics\n- Inventory Management\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Fleet Management",
+   "Project Management",
+   "Team Supervision",
+   "Security Operations"
+  ],
+  "preferred": [
+   "Logistics",
+   "Inventory Management"
+  ]
+ },
+ {
+  "id": "j19",
+  "family": "office",
+  "title": "Data Entry Clerk",
+  "description": "Company 19 is hiring.\nRequired skills\n- Data Entry\n- Bookkeeping\n- Microsoft Office\n- Microsoft Excel\nPreferred\n- Scheduling\n- Typing\nResponsibilities\n- Deliver day to day office work.\nYou must also be confident with Customer Service.",
+  "required": [
+   "Data Entry",
+   "Bookkeeping",
+   "Microsoft Office",
+   "Microsoft Excel",
+   "Customer Service"
+  ],
+  "preferred": [
+   "Scheduling",
+   "Typing"
+  ]
+ },
+ {
+  "id": "j20",
+  "family": "infrastructure",
+  "title": "Network Technician",
+  "description": "Company 20 is hiring.\nMust have\n- Bash\n- Terraform\n- DNS\n- Linux\nPreferred\n- Active Directory\n- Grafana\nResponsibilities\n- Deliver day to day infrastructure work.\nPython is not required for this role.",
+  "required": [
+   "Bash",
+   "Terraform",
+   "DNS",
+   "Linux"
+  ],
+  "preferred": [
+   "Active Directory",
+   "Grafana"
+  ]
+ },
+ {
+  "id": "j21",
+  "family": "software",
+  "title": "Backend Engineer",
+  "description": "Company 21 is hiring.\nRequirements\n- SQL\n- REST APIs\n- Django\n- Python\nNice to have\n- React\n- Docker\nResponsibilities\n- Deliver day to day software work.",
+  "required": [
+   "SQL",
+   "REST APIs",
+   "Django",
+   "Python"
+  ],
+  "preferred": [
+   "React",
+   "Docker"
+  ]
+ },
+ {
+  "id": "j22",
+  "family": "operations",
+  "title": "Logistics Coordinator",
+  "description": "Company 22 is hiring.\nRequired skills\n- Project Management\n- Operations Management\n- Logistics\n- Training\nNice to have\n- Team Supervision\n- Inventory Management\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Project Management",
+   "Operations Management",
+   "Logistics",
+   "Training"
+  ],
+  "preferred": [
+   "Team Supervision",
+   "Inventory Management"
+  ]
+ },
+ {
+  "id": "j23",
+  "family": "office",
+  "title": "Office Coordinator",
+  "description": "Company 23 is hiring.\nMust have\n- Scheduling\n- Filing\n- Microsoft Office\n- Microsoft Excel\nNice to have\n- Bookkeeping\n- Typing\nResponsibilities\n- Deliver day to day office work.",
+  "required": [
+   "Scheduling",
+   "Filing",
+   "Microsoft Office",
+   "Microsoft Excel"
+  ],
+  "preferred": [
+   "Bookkeeping",
+   "Typing"
+  ]
+ },
+ {
+  "id": "j24",
+  "family": "infrastructure",
+  "title": "Systems Administrator",
+  "description": "Company 24 is hiring.\nRequirements\n- Docker\n- Python\n- Grafana\n- Networking\nDesirable\n- K8s\n- AD\nResponsibilities\n- Deliver day to day infrastructure work.\nLinux is not required for this role.",
+  "required": [
+   "Docker",
+   "Python",
+   "Grafana",
+   "Networking"
+  ],
+  "preferred": [
+   "Kubernetes",
+   "Active Directory"
+  ]
+ },
+ {
+  "id": "j25",
+  "family": "software",
+  "title": "Software Developer",
+  "description": "Company 25 is hiring.\nRequired skills\n- SQL\n- JavaScript\n- Postgres\n- AWS\nDesirable\n- REST APIs\n- Java\nResponsibilities\n- Deliver day to day software work.\nYou must also be confident with Git.",
+  "required": [
+   "SQL",
+   "JavaScript",
+   "PostgreSQL",
+   "AWS",
+   "Git"
+  ],
+  "preferred": [
+   "REST APIs",
+   "Java"
+  ]
+ },
+ {
+  "id": "j26",
+  "family": "operations",
+  "title": "Warehouse Manager",
+  "description": "Company 26 is hiring.\nMust have\n- Logistics\n- Inventory Management\n- Security Operations\n- Project Management\nDesirable\n- Fleet Management\n- Team Supervision\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Logistics",
+   "Inventory Management",
+   "Security Operations",
+   "Project Management"
+  ],
+  "preferred": [
+   "Fleet Management",
+   "Team Supervision"
+  ]
+ },
+ {
+  "id": "j27",
+  "family": "office",
+  "title": "Office Coordinator",
+  "description": "Company 27 is hiring.\nRequirements\n- Data Entry\n- Typing\n- Customer Service\n- Filing\nPreferred\n- Microsoft Office\n- Bookkeeping\nResponsibilities\n- Deliver day to day office work.",
+  "required": [
+   "Data Entry",
+   "Typing",
+   "Customer Service",
+   "Filing"
+  ],
+  "preferred": [
+   "Microsoft Office",
+   "Bookkeeping"
+  ]
+ },
+ {
+  "id": "j28",
+  "family": "infrastructure",
+  "title": "Infrastructure Engineer",
+  "description": "Company 28 is hiring.\nRequired skills\n- Grafana\n- Kubernetes\n- Terraform\n- VMware\nPreferred\n- Docker\n- Ansible\nResponsibilities\n- Deliver day to day infrastructure work.\nBash is not required for this role.",
+  "required": [
+   "Grafana",
+   "Kubernetes",
+   "Terraform",
+   "VMware"
+  ],
+  "preferred": [
+   "Docker",
+   "Ansible"
+  ]
+ },
+ {
+  "id": "j29",
+  "family": "software",
+  "title": "Web Developer",
+  "description": "Company 29 is hiring.\nMust have\n- AWS\n- REST APIs\n- React\n- JavaScript\nPreferred\n- SQL\n- Docker\nResponsibilities\n- Deliver day to day software work.",
+  "required": [
+   "AWS",
+   "REST APIs",
+   "React",
+   "JavaScript"
+  ],
+  "preferred": [
+   "SQL",
+   "Docker"
+  ]
+ },
+ {
+  "id": "j30",
+  "family": "operations",
+  "title": "Operations Supervisor",
+  "description": "Company 30 is hiring.\nRequirements\n- Logistics\n- Operations Management\n- Security Operations\n- Project Management\nNice to have\n- Inventory Management\n- Fleet Management\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Logistics",
+   "Operations Management",
+   "Security Operations",
+   "Project Management"
+  ],
+  "preferred": [
+   "Inventory Management",
+   "Fleet Management"
+  ]
+ },
+ {
+  "id": "j31",
+  "family": "office",
+  "title": "Data Entry Clerk",
+  "description": "Company 31 is hiring.\nRequired skills\n- Scheduling\n- Microsoft Office\n- Filing\n- Customer Service\nNice to have\n- Microsoft Excel\n- Typing\nResponsibilities\n- Deliver day to day office work.\nYou must also be confident with Bookkeeping.",
+  "required": [
+   "Scheduling",
+   "Microsoft Office",
+   "Filing",
+   "Customer Service",
+   "Bookkeeping"
+  ],
+  "preferred": [
+   "Microsoft Excel",
+   "Typing"
+  ]
+ },
+ {
+  "id": "j32",
+  "family": "infrastructure",
+  "title": "Systems Administrator",
+  "description": "Company 32 is hiring.\nMust have\n- Grafana\n- Linux\n- Ansible\n- Docker\nNice to have\n- Networking\n- DNS\nResponsibilities\n- Deliver day to day infrastructure work.\nTerraform is not required for this role.",
+  "required": [
+   "Grafana",
+   "Linux",
+   "Ansible",
+   "Docker"
+  ],
+  "preferred": [
+   "Networking",
+   "DNS"
+  ]
+ },
+ {
+  "id": "j33",
+  "family": "software",
+  "title": "Web Developer",
+  "description": "Company 33 is hiring.\nRequirements\n- AWS\n- Django\n- SQL\n- REST APIs\nDesirable\n- React\n- Docker\nResponsibilities\n- Deliver day to day software work.",
+  "required": [
+   "AWS",
+   "Django",
+   "SQL",
+   "REST APIs"
+  ],
+  "preferred": [
+   "React",
+   "Docker"
+  ]
+ },
+ {
+  "id": "j34",
+  "family": "operations",
+  "title": "Logistics Coordinator",
+  "description": "Company 34 is hiring.\nRequired skills\n- Inventory Management\n- Team Supervision\n- Security Operations\n- Fleet Management\nDesirable\n- Logistics\n- Project Management\nResponsibilities\n- Deliver day to day operations work.",
+  "required": [
+   "Inventory Management",
+   "Team Supervision",
+   "Security Operations",
+   "Fleet Management"
+  ],
+  "preferred": [
+   "Logistics",
+   "Project Management"
+  ]
+ },
+ {
+  "id": "j35",
+  "family": "office",
+  "title": "Data Entry Clerk",
+  "description": "Company 35 is hiring.\nMust have\n- Microsoft Excel\n- Scheduling\n- Data Entry\n- Typing\nDesirable\n- Microsoft Office\n- Customer Service\nResponsibilities\n- Deliver day to day office work.",
+  "required": [
+   "Microsoft Excel",
+   "Scheduling",
+   "Data Entry",
+   "Typing"
+  ],
+  "preferred": [
+   "Microsoft Office",
+   "Customer Service"
+  ]
+ }
+]

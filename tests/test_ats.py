@@ -37,6 +37,22 @@ def test_synonyms_but_not_related_technologies():
     assert "Active Directory" not in find_terms("an ad campaign")
 
 
+def test_negated_skills_are_not_requirements():
+    result = analyze_job("X", "Requirements\n- Linux\nJava is not required for this role. No Python experience needed.")
+    assert [r["term"] for r in result["requirements"]] == ["Linux"]
+
+
+def test_synthetic_corpus_benchmark_does_not_regress():
+    from scripts import benchmark_ats
+
+    assert len(benchmark_ats.load("resumes")) >= 30 and len(benchmark_ats.load("jobs")) >= 30
+    results = benchmark_ats.run()
+    assert results["requirement_extraction"]["precision"] >= 0.98 and results["requirement_extraction"]["recall"] >= 0.98
+    assert results["skill_matching"]["precision"] >= 0.98 and results["skill_matching"]["recall"] >= 0.98
+    assert all(value >= 0.95 for value in results["resume_parsing"].values())
+    assert results["layout_defects"]["clean_documents_flagged"] == 0
+
+
 def test_job_requirements_are_classified_with_evidence():
     result = analyze_job("Senior Linux Administrator", JD)
     levels = {r["term"]: r["level"] for r in result["requirements"]}

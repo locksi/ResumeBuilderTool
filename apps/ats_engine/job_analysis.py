@@ -52,6 +52,14 @@ def _heading(line: str) -> str | None:
     return None
 
 
+def _negated(sentence: str, surface: str) -> bool:
+    """'Java is not required' and 'no Java experience needed' must not create a requirement."""
+    term = re.escape(surface)
+    after = rf"{term}[^,;.]{{0,40}}\bnot (required|necessary|needed|essential)"
+    before = rf"\bno {term}\b[^,;.]{{0,30}}(required|needed|necessary)"
+    return bool(re.search(f"{after}|{before}", sentence, re.I))
+
+
 def analyze_job(title: str, description: str) -> dict:
     section = "unclear"
     requirements: list[dict] = []
@@ -81,7 +89,9 @@ def analyze_job(title: str, description: str) -> dict:
                 level = "unclear"
             if section == "responsibility":
                 responsibilities.append(sentence)
-            for term in find_terms(sentence):
+            for term, surface in find_terms(sentence).items():
+                if _negated(sentence, surface):
+                    continue
                 entry = {"term": term, "level": level, "evidence": sentence[:300], "kind": "certification" if term in CERTIFICATIONS else "skill"}
                 if term not in seen or rank[level] > rank[seen[term]["level"]]:
                     seen[term] = entry
