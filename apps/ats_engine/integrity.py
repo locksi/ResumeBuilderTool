@@ -54,6 +54,24 @@ def rewrite_problems(original: str, rewritten: str) -> list[str]:
     return problems
 
 
+# Words that assert a qualification or standing.
+CREDENTIALS = re.compile(
+    r"\b(certified|certification|licensed|licen[cs]e|registered|chartered|degree|bachelor|master'?s?|mba|phd|doctorate|diploma|fluent)\b",
+    re.I,
+)
+
+
+def overclaims(text: str, evidence: "Evidence") -> list[str]:
+    """Qualifications, results or authority that no profile line mentions."""
+    known = set(tokens(evidence.text))
+    found = [m[0] for pattern in (CREDENTIALS, CLAIMS) for m in pattern.finditer(text) if not set(tokens(m[0])) & known]
+    return [f"Unsupported claim: {word}" for word in dict.fromkeys(found)]
+
+
+def statement_problems(text: str, evidence: "Evidence", context: str = "") -> list[str]:
+    return unsupported_in_text(text, evidence, context) + overclaims(text, evidence)
+
+
 class Evidence:
     """Snapshot of what may legitimately be claimed for a candidate."""
 
@@ -115,7 +133,7 @@ def check(content: ResumeContent, candidate, evidence: Evidence | None = None) -
     jobs = {(j.title.lower(), j.employer.lower()): j for j in evidence.jobs}
     for section in content.sections:
         if section.text:
-            problems += unsupported_in_text(section.text, evidence, section.title)
+            problems += statement_problems(section.text, evidence, section.title)
         for keyword in section.keywords:
             if section.type == "languages":
                 if keyword.split(" (")[0] not in evidence.languages:
@@ -147,5 +165,5 @@ def check(content: ResumeContent, candidate, evidence: Evidence | None = None) -
             elif section.type == "custom" and item.title.lower() not in evidence.text.lower():
                 problems.append(f"Unverified custom entry: {item.title}")
             for bullet in item.bullets:
-                problems += unsupported_in_text(bullet, evidence, item.title)
+                problems += statement_problems(bullet, evidence, item.title)
     return list(dict.fromkeys(problems))

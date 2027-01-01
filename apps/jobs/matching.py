@@ -1,7 +1,8 @@
 """Hybrid match score. The thresholds are engineering defaults, not hiring probabilities."""
 
 from apps.ats_engine.integrity import Evidence
-from apps.ats_engine.similarity import cosine
+from apps.ats_engine.requirements import met
+from apps.ats_engine.similarity import cosine, tokens
 from apps.candidates.models import CandidatePreference
 
 from . import eligibility
@@ -29,8 +30,9 @@ def action_for(score: float, status: str) -> str:
     return "low_priority" if score >= 60 else "skip"
 
 
-def _share(requirements, terms):
-    return 100 * sum(r["term"] in terms for r in requirements) / len(requirements) if requirements else None
+def _share(requirements, evidence):
+    stems = set(tokens(evidence.text))
+    return 100 * sum(met(r, evidence.terms, stems) for r in requirements) / len(requirements) if requirements else None
 
 
 def compute(candidate, job, evidence: Evidence | None = None, weights: dict | None = None) -> dict:
@@ -79,26 +81,30 @@ def compute(candidate, job, evidence: Evidence | None = None, weights: dict | No
         preference_parts.append(100 - ranking.index(job.country) * 100 // (len(ranking) + 1) if job.country in ranking else 30)
 
     categories = {
-        "skills": _share(core, evidence.terms),
+        "skills": _share(core, evidence),
         "experience": sum(experience_parts) / len(experience_parts) if experience_parts else None,
         "education": education_score,
         "location": ELIGIBILITY_VALUE[elig["status"]],
         "preferences": sum(preference_parts) / len(preference_parts) if preference_parts else None,
-        "preferred": _share(preferred, evidence.terms),
+        "preferred": _share(preferred, evidence),
     }
     applicable = {k: v for k, v in categories.items() if v is not None}
     score = round(sum(v * weights[k] for k, v in applicable.items()) / sum(weights[k] for k in applicable), 1)
     # A posting that names no recognisable skills gives little basis for a high score.
     if categories["skills"] is None:
         score = min(score, 75.0)
-    missing = [r for r in requirements if r["term"] not in evidence.terms]
+    stems = set(tokens(evidence.text))
+    held = {r["term"] for r in requirements if met(r, evidence.terms, stems)}
+    missing = [r for r in requirements if r["term"] not in held]
     return {
         "score": score,
         "eligibility": elig,
         "action": action_for(score, elig["status"]),
         "categories": {k: (round(v, 1) if v is not None else None) for k, v in categories.items()},
         "missing_requirements": [{"term": r["term"], "level": r["level"]} for r in missing],
-        "supporting_evidence": {r["term"]: evidence.terms_detail(r["term"]) for r in requirements if r["term"] in evidence.terms},
+        "supporting_evidence": {
+            r["term"]: evidence.terms_detail(r["term"]) or "Wording found in the profile" for r in requirements if r["term"] in held
+        },
         "explanation": _explain(score, categories, elig, core, evidence),
     }
 
@@ -106,7 +112,8 @@ def compute(candidate, job, evidence: Evidence | None = None, weights: dict | No
 def _explain(score, categories, elig, core, evidence) -> list[str]:
     lines = [f"Overall match {score}/100; eligibility: {elig['status']}."]
     if core:
-        have = sum(r["term"] in evidence.terms for r in core)
+        stems = set(tokens(evidence.text))
+        have = sum(met(r, evidence.terms, stems) for r in core)
         lines.append(f"{have} of {len(core)} core skills or certifications are evidenced in the profile.")
     else:
         lines.append("The posting names no recognised skills, so the score is capped.")

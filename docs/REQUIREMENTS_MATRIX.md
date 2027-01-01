@@ -264,6 +264,12 @@ These are places where the product behaves differently from what its interface o
 | Performance and cost rules (§38) | filtering, caching, budgets | `ats` | PART | No embedding cache, batch or per-candidate budget |
 | Milestone SaaS (M10) | plans/billing absent | none | DEF | No payments authorised |
 
+## M13 update
+
+The ATS and parsing rows above were written before the evaluation in [ATS_EVALUATION.md](ATS_EVALUATION.md), which adds:
+column-aware PDF reading, overlap detection, unrecognised requirement phrases, unsupported-qualification checks,
+and per-category before-and-after reports (tests: `tests/test_ats_evaluation.py`).
+
 ## Baseline (before any Phase 2 code change)
 
 Run on 2027-01-01 against commit `8629c3c`, PostgreSQL and Redis on localhost, Chromium installed.

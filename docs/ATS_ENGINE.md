@@ -2,7 +2,10 @@
 
 Deterministic analysis. The number it produces is an **internal estimate**, not any employer's score.
 
-## Scoring (version 2026.1)
+## Scoring (version 2026.1; vacancy analysis 2027.1)
+
+Requirement lines that name nothing in the skill list are kept word for word and count as met when most of their
+words appear in the document.
 
 | Category | Weight |
 |---|---|
@@ -22,7 +25,10 @@ sentence and a labelled target-role headline, then an optional AI wording pass. 
 integrity check, lowers the score, worsens parsing or adds keyword stuffing. Missing qualifications are reported,
 never added. Hidden text is detected as a defect and never produced.
 
-## Benchmark
+## Independent evaluation
+See [ATS_EVALUATION.md](ATS_EVALUATION.md). It supersedes the synthetic benchmark below as a measure of accuracy.
+
+## Synthetic benchmark (regression check)
 `scripts/benchmark_ats.py` over 32 synthetic resumes and 36 synthetic job ads (`fixtures/ats_corpus`).
 
 | Measure | Precision | Recall |

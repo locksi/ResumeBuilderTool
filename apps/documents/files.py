@@ -103,6 +103,37 @@ def docx_text(data: bytes) -> str:
     return "\n".join(lines)
 
 
+def _gutter(words: list[dict], width: float) -> tuple[float, float] | None:
+    """(x, top) of a vertical gap that separates two columns of text, if the page has one."""
+    best = None
+    for percent in range(25, 72, 2):
+        x = width * percent / 100
+        crossing = [w["bottom"] for w in words if w["x0"] < x - 5 and w["x1"] > x + 5]
+        top = max(crossing, default=0)
+        body = [w for w in words if w["top"] >= top]
+        left = [w for w in body if w["x1"] <= x]
+        right = [w for w in body if w["x0"] >= x]
+        if len(left) + len(right) < 40 or min(len(left), len(right)) < 0.15 * len(body):
+            continue
+        aligned: dict[int, int] = {}
+        for w in right:
+            aligned[round(w["x0"] / 4)] = aligned.get(round(w["x0"] / 4), 0) + 1
+        if min(len({round(w["top"]) for w in side}) for side in (left, right)) < 8 or max(aligned.values()) < 8:
+            continue
+        if best is None or top < best[1]:
+            best = (x, top)
+    return best
+
+
+def _page_text(page) -> str:
+    split = _gutter(page.extract_words(), page.width)
+    if split is None or split[1] > page.height * 0.4:
+        return page.extract_text() or ""
+    x, top = split
+    boxes = [(0, 0, page.width, top), (0, top, x, page.height), (x, top, page.width, page.height)]
+    return "\n".join(page.crop(box).extract_text() or "" for box in boxes if box[3] > box[1])
+
+
 def extract_text(extension: str, data: bytes) -> tuple[str, bool]:
     """Return (text, ocr_used)."""
     try:
@@ -115,7 +146,7 @@ def extract_text(extension: str, data: bytes) -> tuple[str, bool]:
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             if len(pdf.pages) > MAX_PAGES:
                 raise InvalidDocument(f"PDF has more than {MAX_PAGES} pages.")
-            pages = [page.extract_text() or "" for page in pdf.pages]
+            pages = [_page_text(page) for page in pdf.pages]
         if all(len(p.strip()) >= 30 for p in pages):
             return "\n".join(pages), False
         rendered = pypdfium2.PdfDocument(data)

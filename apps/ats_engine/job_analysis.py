@@ -4,7 +4,23 @@ import re
 
 from .taxonomy import CERTIFICATIONS, find_terms
 
-ANALYSIS_VERSION = "2026.1"
+ANALYSIS_VERSION = "2027.1"
+MAX_PHRASES = 20
+# Wording that introduces or closes a requirement without being part of it.
+LEAD_IN = re.compile(
+    r"^(?:requirements?|required|preferred|essential|desirable|advantageous|nice to have|bonus(?: points)?|bring|"
+    r"(?:you|applicants|candidates)(?: will)? (?:need|have|bring|must(?: have| be)?)|must(?: have| be| know| hold)?|"
+    r"we (?:want|need)|experience (?:in|with|of)|knowledge of|working knowledge of|familiarity with|exposure to|interest in|"
+    r"able to(?: do)?|ability to|confident (?:in|with|administering)|comfortable (?:with|in)|competent in|skilled in|hands-on|"
+    r"strong|good|solid|proven|careful|excellent|basic|some|accurate|strict|an?|the|with|and|or|also|both|deep|senior)\b[\s:,-]*",
+    re.I,
+)
+TAIL = re.compile(
+    r"\s*\b(?:(?:is|are) (?:strongly )?(?:required|preferred|desirable|essential|a plus|an? (?:advantage|asset|bonus)|nice to have)|"
+    r"experience|skills?|knowledge|helps?|preferred|desirable|required)\b.*$",
+    re.I,
+)
+GENERIC = {"experience", "years", "ability", "skill", "skills", "work", "job", "role", "candidate", "able", "people"}
 HEADINGS = [
     (
         "mandatory",
@@ -125,11 +141,29 @@ def _negated(sentence: str, surface: str) -> bool:
     return bool(re.search(f"{after}|{before}", sentence, re.I))
 
 
+def requirement_phrases(sentence: str) -> list[str]:
+    """Wording in a requirement line that the skill list does not know. Kept verbatim so a person can judge it."""
+    phrases = []
+    for part in re.split(r"[;,:]| and | as well as | plus ", sentence.strip(" .")):
+        text = part.strip(" .()")
+        while (shorter := LEAD_IN.sub("", text, count=1)) != text:
+            text = shorter
+        text = TAIL.sub("", text).strip(" .()-")
+        words = text.split()
+        if not 1 <= len(words) <= 6 or re.search(r"\d|\byou\b|\bwe\b|\bno\b|\bnot\b", text, re.I):
+            continue
+        meaningful = [w for w in words if len(w) > 2 and w.lower() not in GENERIC]
+        if meaningful and not find_terms(text):
+            phrases.append(text)
+    return phrases
+
+
 def analyze_job(title: str, description: str) -> dict:
     section = "unclear"
     requirements: list[dict] = []
     responsibilities: list[str] = []
     seen: dict[str, dict] = {}
+    phrases: dict[str, dict] = {}
     rank = {"mandatory": 3, "preferred": 2, "desirable": 1, "unclear": 0}
     years = degree = None
     degree_text = years_text = ""
@@ -154,6 +188,10 @@ def analyze_job(title: str, description: str) -> dict:
                 level = "unclear"
             if section == "responsibility":
                 responsibilities.append(sentence)
+            elif level != "unclear":
+                for phrase in requirement_phrases(sentence):
+                    if len(phrases) < MAX_PHRASES and phrase.lower() not in phrases:
+                        phrases[phrase.lower()] = {"term": phrase, "level": level, "evidence": sentence[:300], "kind": "phrase"}
             for term, surface in find_terms(sentence).items():
                 if _negated(sentence, surface):
                     continue
@@ -175,7 +213,7 @@ def analyze_job(title: str, description: str) -> dict:
                     degree, degree_text = rank_level, sentence[:300]
                     degree_mandatory = level == "mandatory" and not equivalent
                     break
-    requirements = list(seen.values())
+    requirements = [*seen.values(), *phrases.values()]
     full = f"{title}\n{description}"
 
     def evidence(pattern):

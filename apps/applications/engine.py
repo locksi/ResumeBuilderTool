@@ -100,7 +100,16 @@ def prepare(application: Application, actor=None, template: str = "ats_standard"
     application.answers = [screening.answer(q, candidate, evidence) for q in job.analysis.get("screening_questions", [])]
     application.report = {
         k: report[k]
-        for k in ("original_score", "optimised_score", "improvements", "keywords_added", "missing_qualifications", "rejected", "ai")
+        for k in (
+            "original_score",
+            "optimised_score",
+            "comparison",
+            "improvements",
+            "keywords_added",
+            "missing_qualifications",
+            "rejected",
+            "ai",
+        )
     }
     application.save()
     transition(application, "PACKAGE_READY", "prepare", actor)

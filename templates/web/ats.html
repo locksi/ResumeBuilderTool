@@ -6,7 +6,7 @@
 <p><label for="f">…or upload a PDF/DOCX</label><input id="f" type="file" name="file" accept=".pdf,.docx"></p>
 <p><label><input type="checkbox" name="optimise"> Optimise (needs a saved job; saves a new version)</label></p><button class="btn">Analyse</button></form>
 {% if note %}<div class="alert">{{ note }}</div>{% endif %}
-{% if report %}<div class="card"><h2>Before {{ report.original_score }} → after {{ report.optimised_score }}</h2>{% if report.ai|ai_source %}<p><span class="badge">{{ report.ai|ai_source }}</span></p>{% endif %}
+{% if report %}<div class="card"><h2>Before {{ report.original_score }} → after {{ report.optimised_score }}</h2><table><tr><th>Category</th><th>Before</th><th>After</th></tr>{% for row in report.comparison %}<tr><td>{{ row.category|label }}</td><td>{{ row.before|default_if_none:"not applicable" }}</td><td>{{ row.after|default_if_none:"not applicable" }}</td></tr>{% endfor %}</table>{% if report.ai|ai_source %}<p><span class="badge">{{ report.ai|ai_source }}</span></p>{% endif %}
 <ul>{% for i in report.improvements %}<li>{{ i }}</li>{% empty %}<li>No safe improvement found.</li>{% endfor %}</ul>
 <p><b>Keywords added:</b> {{ report.keywords_added|join:", "|default:"none" }}</p><p><b>Keywords removed:</b> {{ report.keywords_removed|join:", "|default:"none" }}</p>
 <p><b>Not held (not added):</b> {{ report.missing_qualifications|join:", "|default:"none" }}</p>

@@ -1,0 +1,1010 @@
+# Development split. Hand-written for evaluation; all people and organisations are fictional.
+# See README.md for the format. Engine changes may be informed by failures in this file only.
+
+F|it_support|technology
+
+R|Tanisha Grant|entry
+S|Recent college leaver who enjoys fixing computers and explaining things patiently.
+W|IT Intern|Portmore Municipal Library|2025-06|2025-09
+-Helped visitors connect laptops to the public wireless network
+-Replaced faulty keyboards and logged each repair in a spreadsheet
+E|Associate Degree in Information Technology|Portmore Community College|2025
+K|Windows 11, hardware troubleshooting, printers, Excel
+OK|Helped library visitors get onto the wireless network.
+NO|Administered Active Directory for 300 library staff.
+
+R|Omar Bailey|mid
+S|Service desk technician with four years in banking support.
+W|Service Desk Analyst|Harbour Trust Bank|2023-02|present
+-Resolve about 25 tickets a day for branch staff
+-Create and disable user accounts in Active Directory
+-Image and deploy replacement laptops
+W|Help Desk Assistant|Caribe Logistics|2021-01|2023-01
+-Answered first-line calls and escalated network faults
+E|Diploma in Computer Studies|HEART Institute|2020
+C|aplus|CompTIA A+|CompTIA|2021
+K|Active Directory, Office 365, VPN, Windows 10, ticketing systems
+OK|Manages Active Directory accounts for branch staff.
+NO|Cut ticket resolution time by 45% after rebuilding the service desk.
+
+R|Wei Chen|senior
+S|Support team lead focused on calm escalation handling and clear documentation.
+W|IT Support Team Lead|Lakeshore School District|2021-08|present
+-Supervise five technicians across twelve school sites
+-Wrote the district's onboarding checklist for new devices
+-Negotiate warranty repairs with hardware suppliers
+W|Desktop Technician|Lakeshore School District|2017-03|2021-08
+-Maintained 900 student Chromebooks
+E|Bachelor of Science in Information Systems|Brampton Valley University|2016
+C|itil|ITIL Foundation|AXELOS|2022
+K|staff supervision, Google Workspace, asset management, networking, PowerShell
+OK|Supervises five technicians across twelve sites.
+NO|Holds the Project Management Professional certification.
+
+R|Andre Facey|career_change
+S|Former retail cashier moving into technical support.
+W|Cashier|Sunny Mart|2022-04|2025-11
+-Handled cash and card payments
+-Reset the point of sale terminal when it froze
+W|Volunteer Computer Tutor|St. Ann's Youth Club|2024-01|present
+-Teach basic typing and internet safety on Saturdays
+E|CSEC|Brown's Town High School|2021
+C|netplus|CompTIA Network+|CompTIA|2026
+K|customer service, TCP/IP, DNS, Windows installation
+OK|Teaches basic typing and internet safety to young people.
+NO|Three years of professional help desk experience.
+
+R|Priya Ramdeen|mid
+S|Desktop support technician used to hospital shift work.
+W|Desktop Support Technician|Queen's Park Medical Centre|2022-05|present
+-Keep ward computers and label printers working around the clock
+-Patch machines monthly and report failures
+W|IT Assistant|Arima Printing House|2023-01|2023-12
+-Set up email on staff phones
+E|Diploma in Network Administration|Southern Technical Institute|2021
+K|Microsoft 365, printers, remote desktop, antivirus
+P|overlap
+OK|Patches ward machines every month.
+NO|Designed the hospital's disaster recovery plan.
+
+J|IT Support Technician|Blue Mountain Credit Union|Kingston, Jamaica|entry
+We are looking for someone to be the first point of contact for staff computer problems.
+What you will need
+- An [[associate degree or diploma in information technology]]
+- Working knowledge of [[Windows 10 and Windows 11]]
+- [[Good customer service]] and a patient telephone manner
+- {{CompTIA A+}} is nice to have
+Duties
+- Log and resolve support tickets
+- Set up new starters' laptops
+
+J|Service Desk Analyst|Northwind Insurance|Remote - Caribbean|mid
+Requirements
+- At least 3 years of experience on a [[service desk]]
+- Confident administering [[Active Directory]] and [[Microsoft 365]]
+- [[!itil|ITIL Foundation certificate]]
+Bonus points
+- {{PowerShell scripting}}
+- Experience supporting a {{VPN}}
+Responsibilities
+- Triage incidents and meet response targets
+- Keep the knowledge base current
+
+J|IT Support Team Lead|Fairview Academy Trust|Mississauga, Ontario|senior
+You will lead a small team supporting several schools.
+Required: 5 years of IT support experience, including [[supervising technicians]].
+Required: [[Google Workspace]] administration and [[hardware asset management]].
+Preferred: {{ITIL}} and {{budget management}}.
+The role: plan device rollouts, mentor technicians, and manage supplier repairs.
+
+J|Desktop Support Technician|Carib General Hospital|Bridgetown, Barbados|mid
+Essential
+- [[Hardware troubleshooting]] on PCs and [[printers]]
+- [[Patch management]]
+- Able to work [[rotating shifts]]
+Desirable
+- {{Healthcare environment experience}}
+- {{!netplus|CompTIA Network+}}
+
+J|Junior Network Support Officer|Island Telecom|Montego Bay, Jamaica|entry
+Applicants must understand [[TCP/IP]], [[DNS]] and [[DHCP]], and hold [[!netplus|CompTIA Network+ or equivalent]].
+Cabling and {{switch configuration}} experience is an advantage. You will test faulty lines and record outages.
+
+F|ward_nursing|healthcare
+
+R|Keisha Brown|entry
+S|Enrolled nursing assistant who likes night shifts and older patients.
+W|Patient Care Assistant|Mandeville Regional Clinic|2024-03|present
+-Take vital signs every four hours and record them on the chart
+-Assist patients with bathing, feeding and moving safely
+E|Certificate in Nursing Assistance|Excelsior Community College|2023
+C|cpr|CPR and First Aid|Jamaica Red Cross|2025
+K|vital signs, infection control, patient care, record keeping
+OK|Records patients' vital signs on the ward chart.
+NO|Administers intravenous medication independently.
+
+R|Sharon McKenzie|mid
+S|Registered nurse with medical ward and triage experience.
+W|Staff Nurse|St. Joseph's Hospital|2021-07|present
+-Care for up to eight medical patients per shift
+-Give oral and intravenous medications and monitor reactions
+-Mentor student nurses during clinical placements
+W|Staff Nurse|Kingston Public Health Centre|2019-08|2021-06
+-Triaged walk-in patients
+E|Bachelor of Science in Nursing|University of the Blue Hills|2019
+C|rn|Registered Nurse licence|Nursing Council of Jamaica|2019
+C|cpr|Basic Life Support and CPR|Heart Foundation|2026
+K|triage, medication administration, wound care, patient education
+OK|Mentors student nurses on clinical placement.
+NO|Reduced patient falls by 60% on the medical ward.
+
+R|Grace Okafor|senior
+S|Charge nurse experienced in rostering and quality audits.
+W|Charge Nurse|Westbrook General|2020-01|present
+-Lead a team of 14 nurses and care assistants
+-Prepare the monthly roster and approve leave
+-Run hand hygiene audits and follow up on gaps
+W|Registered Nurse|Westbrook General|2013-05|2019-12
+-Worked in the surgical recovery unit
+E|Master of Science in Nursing|Thornfield University|2019
+C|rn|Registered Nurse|College of Nurses of Ontario|2013
+K|team leadership, rostering, clinical audit, incident reporting
+OK|Leads a team of 14 nursing staff.
+NO|Certified in critical care nursing.
+
+R|Devon Clarke|junior
+S|Newly licensed nurse seeking a first hospital post.
+W|Nurse Intern|Spanish Town Hospital|2025-07|2026-06
+-Rotated through paediatrics, maternity and emergency
+-Dressed wounds under supervision
+E|Diploma in General Nursing|Western Nursing School|2025
+C|rn|Registered Nurse|Nursing Council of Jamaica|2026
+K|wound dressing, vital signs, patient observation
+OK|Completed rotations in paediatrics, maternity and emergency.
+NO|Managed the emergency department night shift.
+
+R|Yolanda Perez|career_change
+S|Home carer returning to clinical work after a family break.
+W|Home Care Aide|Comfort at Home Agency|2022-09|present
+-Support two elderly clients with meals, hygiene and medication reminders
+W|Nursing Assistant|Sunrise Residential Home|2019-03|2018-11
+-Helped residents with daily living
+E|High School Diploma|Liguanea Secondary|2017
+K|companionship, dementia care, meal preparation
+P|reversed
+OK|Supports elderly clients with meals and hygiene.
+NO|Holds a current Registered Nurse licence.
+
+J|Registered Nurse - Medical Ward|Harbour View Hospital|Kingston, Jamaica|mid
+Requirements
+- A current [[!rn|Registered Nurse licence]]
+- [[!cpr|CPR certification]]
+- Two years of experience in [[medication administration]] and [[wound care]]
+Preferred
+- {{Triage}} experience
+Duties
+- Assess and monitor assigned patients
+- Educate patients and families before discharge
+
+J|Nurse Manager|Maple Ridge Care Centre|Hamilton, Ontario|senior
+Must have: [[!rn|registration as a nurse]], 5 years of nursing experience, and proven [[team leadership]].
+Must have: experience preparing [[staff rosters]] and running [[clinical audits]].
+Nice to have: a {{master's degree}} and {{budgeting}}.
+
+J|Patient Care Assistant|Seaview Nursing Home|Ocho Rios, Jamaica|entry
+We need caring people for our residents.
+You should be able to take [[vital signs]], follow [[infection control]] rules and help with [[bathing and feeding]].
+{{!cpr|A first aid certificate}} would be an advantage.
+
+J|Community Health Nurse|Parish Health Department|St. Elizabeth, Jamaica|mid
+What you bring
+- [[!rn|Registered Nurse licence]]
+- [[Patient education]] and home visiting
+- A [[valid driver's licence]]
+What you'll do
+- Run immunisation clinics
+- Follow up patients with chronic illness
+
+J|Home Care Worker|Evergreen Homecare|Toronto, Ontario|entry
+Looking for a dependable aide. Required: patience, [[meal preparation]], [[personal hygiene support]].
+Preferred: {{dementia care}} experience. Duties include medication reminders and light housekeeping.
+
+F|warehouse|logistics
+
+R|Marlon Reid|entry
+S|Hard-working loader looking to become a storeroom clerk.
+W|General Labourer|Port Royal Freight|2024-01|present
+-Unload containers and stack cartons on pallets
+-Count incoming goods against the delivery note
+E|CSEC|Kingston Technical High School|2023
+C|forklift|Forklift Operator Certificate|HEART Institute|2025
+K|forklift, manual handling, counting
+OK|Checks incoming goods against delivery notes.
+NO|Manages a fleet of six delivery trucks.
+
+R|Natalie Henry|mid
+S|Inventory clerk with strong spreadsheet habits.
+W|Inventory Clerk|Island Wholesale Distributors|2022-03|present
+-Run weekly cycle counts across 4,000 stock lines
+-Investigate variances and adjust the ERP
+-Raise purchase requests when stock falls below reorder level
+W|Stores Assistant|Island Wholesale Distributors|2020-02|2022-02
+-Picked and packed retail orders
+E|Diploma in Supply Chain Management|Management Institute of Kingston|2021
+K|stock control, Microsoft Excel, ERP systems, cycle counting, reorder planning
+OK|Performs weekly cycle counts of about 4,000 stock lines.
+NO|Reduced stock shrinkage by 30% in one year.
+
+R|Rajiv Maharaj|senior
+S|Warehouse manager who has run two shifts and a relocation.
+W|Warehouse Manager|Chaguanas Foods|2019-06|present
+-Direct 22 staff over two shifts
+-Own the safety programme and incident reporting
+-Planned the move to a new 3,000 square metre site
+W|Dispatch Supervisor|Chaguanas Foods|2015-01|2019-05
+-Scheduled drivers and delivery routes
+E|Bachelor of Science in Operations Management|Central Caribbean University|2014
+K|warehouse management, health and safety, budgeting, route planning, team supervision
+OK|Directs 22 warehouse staff over two shifts.
+NO|Implemented an automated robotic picking system.
+
+R|Latoya Gordon|junior
+S|Picker-packer with an eye for accuracy.
+W|Order Picker|QuickShip Jamaica|2023-08|present
+-Pick about 120 order lines a shift using a handheld scanner
+-Label parcels and prepare courier manifests
+E|CXC|Ardenne Secondary|2022
+K|barcode scanners, packing, attention to detail
+OK|Uses a handheld scanner to pick orders.
+NO|Forklift certified.
+
+R|Colin Wright|career_change
+S|Army quartermaster moving to civilian logistics.
+W|Quartermaster Sergeant|Defence Force Logistics Unit|2014-04|2026-03
+-Accounted for equipment valued in the millions
+-Trained junior soldiers in stores procedures
+-Arranged transport for field exercises
+E|Certificate in Military Logistics|Defence Staff College|2015
+C|driver|Class C Driver's Licence|Island Traffic Authority|2013
+K|logistics, asset accounting, training, transport coordination
+OK|Trained junior soldiers in stores procedures.
+NO|Holds a bachelor's degree in logistics.
+
+J|Stores Clerk|Caribbean Cement Supplies|Kingston, Jamaica|entry
+Duties: receive goods, count stock and keep the stores tidy.
+Requirements: [[CSEC passes]], [[basic computer skills]] and care with [[counting]].
+{{!forklift|Forklift certification}} is desirable.
+
+J|Inventory Controller|Northern Medical Distributors|Brampton, Ontario|mid
+We hold sensitive medical stock and accuracy matters.
+Minimum qualifications
+- 3 years in [[inventory control]]
+- Advanced [[Excel]]
+- Experience with an [[ERP system]] such as SAP
+Preferred
+- A {{diploma in supply chain management}}
+- {{Cycle counting}}
+
+J|Warehouse Supervisor|Rapid Retail Group|Portmore, Jamaica|senior
+Required: [[warehouse operations]] experience, [[staff supervision]] and [[health and safety]] knowledge.
+Required: 4 years of experience.
+Preferred: {{budgeting}}.
+Responsibilities: plan shifts, control loss, report incidents.
+
+J|Forklift Operator|Bay Area Cold Storage|Montego Bay, Jamaica|entry
+Must hold a [[!forklift|forklift operator certificate]]. Must be able to do [[manual handling]] in a chilled room.
+Experience with {{barcode scanners}} helps.
+
+J|Logistics Coordinator|Transcarib Movers|Port of Spain, Trinidad|mid
+You have
+- [[Transport coordination]] or dispatch experience
+- [[Route planning]]
+- A [[!driver|valid driver's licence]]
+Nice to have
+- {{Customs documentation}}
+
+F|bookkeeping|finance
+
+R|Simone Dacres|entry
+S|Accounts graduate wanting practical experience.
+W|Accounts Intern|Dacres & Partners|2025-05|2025-08
+-Matched supplier invoices to purchase orders
+-Filed receipts and updated a petty cash log
+E|Associate Degree in Accounting|University College of the Caribbean|2025
+K|accounts payable, Excel, data entry, petty cash
+OK|Matched supplier invoices to purchase orders during an internship.
+NO|Prepares audited financial statements.
+
+R|Kevin Thompson|mid
+S|Bookkeeper serving small retail and service businesses.
+W|Bookkeeper|Thompson Business Services|2021-09|present
+-Keep books for nine small clients in QuickBooks
+-Reconcile bank accounts monthly
+-File GCT returns before the deadline
+W|Accounts Clerk|Liguanea Motors|2018-06|2021-08
+-Processed fortnightly payroll for 45 staff
+E|Diploma in Accounting|Management Institute of Kingston|2018
+K|QuickBooks, bank reconciliation, payroll, tax returns
+OK|Reconciles client bank accounts every month.
+NO|Saved clients over $2 million in taxes.
+
+R|Anika Singh|senior
+S|Chartered accountant with month-end close ownership.
+W|Finance Manager|Sutherland Manufacturing|2020-03|present
+-Own the month-end close and management accounts
+-Build the annual budget with department heads
+-Supervise three accounting staff
+W|Senior Auditor|Hale & Moore Assurance|2015-09|2020-02
+-Led audit fieldwork for distribution companies
+E|Bachelor of Science in Accounting|St. Augustine School of Business|2015
+C|acca|ACCA|Association of Chartered Certified Accountants|2018
+K|financial reporting, budgeting, IFRS, audit, ERP
+OK|Supervises three accounting staff.
+NO|Led a successful public share offering.
+
+R|Patrice Lewis|junior
+S|Payroll assistant with careful attention to deadlines.
+W|Payroll Assistant|Coastal Hotels|2023-01|present
+-Enter timesheets for 200 employees
+-Answer pay queries and correct errors
+E|CAPE Accounting|Wolmer's High School|2022
+K|payroll, data entry, confidentiality, Excel
+OK|Enters timesheets for about 200 employees.
+NO|Certified QuickBooks ProAdvisor.
+
+R|Michael Francis|mid
+S|Collections officer who moved into general accounts.
+W|Accounts Receivable Officer|Metro Utilities|2022-02|present
+-Chase overdue balances and agree payment plans
+-Post receipts and reconcile customer ledgers
+W|Customer Service Clerk|Metro Utilities|2022-01|2024-06
+-Handled billing complaints
+E|Associate Degree in Business Administration|Excelsior Community College|2021
+K|accounts receivable, reconciliation, negotiation, SAP
+P|overlap
+OK|Reconciles customer ledgers.
+NO|Manages a team of collectors.
+
+J|Accounts Payable Clerk|Grace Harbour Foods|Kingston, Jamaica|entry
+Requirements
+- [[Accounts payable]] or invoice processing exposure
+- Accurate [[data entry]]
+- Comfortable with [[Excel]]
+- An {{associate degree in accounting}}
+
+J|Bookkeeper|Rivertown Dental Group|Remote - Caribbean|mid
+Our ideal bookkeeper works independently.
+Must have [[QuickBooks]], [[bank reconciliation]] and [[payroll processing]] experience.
+{{Tax return}} preparation is a plus.
+You will close the books monthly and report to the owner.
+
+J|Financial Accountant|Pinnacle Breweries|Port of Spain, Trinidad|senior
+Essential criteria
+- [[!acca|ACCA or CPA qualification]]
+- 5 years of experience in [[financial reporting]]
+- Working knowledge of [[IFRS]]
+Desirable
+- {{ERP}} experience
+- {{Budget preparation}}
+
+J|Payroll Officer|Sunrise Security Services|Montego Bay, Jamaica|mid
+You will run weekly pay for guards across several sites.
+Required: [[payroll]] experience, strict [[confidentiality]] and strong [[Excel]].
+Preferred: knowledge of {{statutory deductions}}.
+
+J|Credit Control Officer|Island Building Supplies|Spanish Town, Jamaica|mid
+Duties include calling late payers and agreeing arrangements.
+Required: [[accounts receivable]], [[negotiation]] and [[account reconciliation]].
+Preferred: {{SAP}}.
+
+F|software_backend|technology
+
+R|Jordan Campbell|entry
+S|Computer science graduate with a few web projects.
+W|Student Developer|Campus Innovation Lab|2025-01|2025-12
+-Built a room booking page with Django
+-Wrote unit tests for the booking rules
+E|Bachelor of Science in Computer Science|Northern Caribbean University|2025
+K|Python, Django, HTML, CSS, Git
+OK|Wrote unit tests for a room booking application.
+NO|Deployed services to Kubernetes in production.
+
+R|Aaliyah Mohammed|mid
+S|Backend developer who cares about readable code.
+W|Software Developer|PayLink Caribbean|2022-04|present
+-Build REST APIs in Python for merchant settlements
+-Tune PostgreSQL queries that back the reporting screens
+-Review pull requests from two junior developers
+W|Junior Developer|Brightpath Software|2020-07|2022-03
+-Maintained a PHP billing system
+E|Bachelor of Science in Software Engineering|Trinity Technical University|2020
+K|Python, PostgreSQL, REST APIs, Docker, Redis, Git
+OK|Builds REST APIs in Python for merchant settlements.
+NO|Architected a platform handling 10 million requests a day.
+
+R|Marcus Hall|senior
+S|Senior engineer with cloud migration experience.
+W|Senior Software Engineer|Cedar Health Systems|2019-10|present
+-Designed the move of appointment services to AWS
+-Introduced continuous integration with GitHub Actions
+-Mentor four engineers
+W|Software Engineer|Cedar Health Systems|2016-02|2019-09
+-Developed Java services for patient records
+E|Bachelor of Engineering|Waterloo Lake University|2015
+C|aws|AWS Certified Solutions Architect|Amazon Web Services|2023
+K|Java, Python, AWS, Terraform, microservices, mentoring
+OK|Mentors four software engineers.
+NO|Fluent in Kotlin and Scala.
+
+R|Shanice Brown|junior
+S|Front-end leaning developer learning the server side.
+W|Web Developer|Creative Pixel Studio|2023-06|present
+-Build client sites with JavaScript and React
+-Connect forms to a Node.js service
+E|Diploma in Software Development|Mona Skills Centre|2023
+K|JavaScript, React, Node.js, CSS, Figma
+OK|Builds client websites using React.
+NO|Four years of Django experience.
+
+R|Daniel Levy|career_change
+S|Mathematics teacher now programming full time.
+W|Junior Python Developer|Harvest Analytics|2025-03|present
+-Write data import scripts and fix reported bugs
+W|Mathematics Teacher|Portland Comprehensive|2018-09|2025-02
+-Taught grades 10 and 11
+E|Bachelor of Education in Mathematics|Teachers College of Jamaica|2018
+K|Python, SQL, pandas, Git, teaching
+OK|Writes data import scripts in Python.
+NO|Holds a degree in computer science.
+
+J|Junior Developer|Greenleaf Apps|Remote - Worldwide|entry
+We welcome graduates.
+You have
+- Some [[Python]] or [[JavaScript]]
+- Familiarity with [[Git]]
+Nice to have
+- {{Django}}
+- {{Writing automated tests}}
+
+J|Backend Engineer|Meridian Payments|Remote - Caribbean and Latin America|mid
+Requirements
+- 3+ years of professional experience with [[Python]]
+- Strong [[PostgreSQL]] and [[REST API]] design
+- [[Docker]]
+Preferred
+- {{Redis}}
+- {{Experience in payments}}
+Responsibilities
+- Build and operate settlement services
+- Review code
+
+J|Senior Software Engineer|Polar Health|Vancouver, British Columbia|senior
+Required: 6 years of software engineering experience, production [[AWS]], [[infrastructure as code]] and [[CI/CD]].
+Required: [[mentoring]] other engineers.
+Preferred: {{!aws|an AWS certification}}, {{Java}}.
+
+J|React Developer|Coral Reef Media|Kingston, Jamaica|junior
+Must be comfortable with [[React]], [[JavaScript]] and [[CSS]]. [[TypeScript]] is required for new projects.
+Bonus: {{Node.js}} and {{Figma}}.
+
+J|Data Engineer|Orchard Insights|Remote - Americas|mid
+What you'll need
+- [[SQL]] and [[Python]]
+- Experience building [[data pipelines]]
+- Knowledge of [[Airflow]]
+Pluses
+- {{pandas}}
+- {{Cloud data warehouses}}
+
+F|primary_teaching|education
+
+R|Nadine Forbes|entry
+S|Enthusiastic new teacher with a love of reading.
+W|Student Teacher|Half Way Tree Primary|2025-09|2025-12
+-Planned phonics lessons for a grade 2 class
+-Kept attendance and reading records
+E|Diploma in Primary Education|Shortwood College|2026
+K|lesson planning, phonics, classroom management
+OK|Planned phonics lessons for grade 2.
+NO|Registered principal with school leadership experience.
+
+R|Trevor Johnson|mid
+S|Primary teacher who uses games to build numeracy.
+W|Grade 4 Teacher|Mount Salem Primary|2020-09|present
+-Teach all core subjects to a class of 35
+-Prepare pupils for the grade four literacy test
+-Run the after-school maths club
+E|Bachelor of Education|Mico University|2020
+C|reg|Registered Teacher|Jamaica Teaching Council|2021
+K|lesson planning, differentiated instruction, classroom management, parent communication
+OK|Runs an after-school mathematics club.
+NO|Raised literacy test pass rates by 35%.
+
+R|Marcia Bennett|senior
+S|Literacy coordinator and mentor to new staff.
+W|Literacy Coordinator|Lakeview Public School|2018-08|present
+-Coach eight teachers on reading instruction
+-Analyse assessment data to group pupils
+W|Elementary Teacher|Lakeview Public School|2010-09|2018-07
+-Taught grades 1 to 3
+E|Master of Education|Ontario Institute of Learning|2017
+C|reg|Ontario Certified Teacher|Ontario College of Teachers|2010
+K|curriculum development, coaching, assessment, literacy
+OK|Coaches eight teachers in reading instruction.
+NO|Authored a published textbook series.
+
+R|Renee Williams|junior
+S|Teaching assistant studying part time.
+W|Teaching Assistant|Little Stars Preparatory|2023-01|present
+-Support pupils who need extra help with reading
+-Supervise lunch and outdoor play
+E|Bachelor of Education|Mico University|2027
+K|early childhood, patience, record keeping
+OK|Gives extra reading support to pupils.
+NO|Lead teacher for a grade 6 class.
+
+R|Paul Anderson|career_change
+S|Youth worker interested in classroom teaching.
+W|Youth Programme Officer|Community First Foundation|2019-05|present
+-Deliver homework support sessions for 9 to 12 year olds
+-Organise holiday camps and write reports to funders
+E|Bachelor of Arts in Social Studies|University of the Blue Hills|2018
+K|facilitation, child safeguarding, report writing, event planning
+OK|Delivers homework support for 9 to 12 year olds.
+NO|Holds a teaching licence.
+
+J|Primary School Teacher|Hillcrest Preparatory|Kingston, Jamaica|mid
+Requirements
+- A [[bachelor's degree in education]]
+- [[!reg|Registration as a teacher]]
+- Skilled in [[lesson planning]] and [[classroom management]]
+Preferred
+- {{Differentiated instruction}}
+
+J|Literacy Specialist|Maple Grove School Board|London, Ontario|senior
+Must have [[!reg|Ontario teacher certification]], 5 years of teaching experience and deep knowledge of [[literacy]] instruction.
+Must be able to [[coach teachers]] and interpret [[assessment data]].
+An advanced degree such as a {{master's degree}} is an asset.
+
+J|Teaching Assistant|Sunbeam Early Learning|Montego Bay, Jamaica|entry
+Duties: help small groups, set up activities, supervise play.
+Required: [[patience]], [[early childhood]] interest and [[safeguarding]] awareness.
+Preferred: {{first aid}}.
+
+J|After-School Programme Coordinator|Bright Futures Trust|Spanish Town, Jamaica|mid
+You bring
+- [[Youth programme]] experience
+- [[Event planning]]
+- [[Report writing]]
+Advantageous
+- {{Budget management}}
+
+J|Online English Tutor|LinguaBridge|Remote - Worldwide|entry
+We need tutors for young learners.
+Required: fluent [[English]], [[lesson planning]] and a reliable internet connection.
+Preferred: a {{TEFL certificate}}.
+
+F|hotel_front_office|hospitality
+
+R|Brittany Sinclair|entry
+S|Friendly school leaver with a hotel school placement.
+W|Front Desk Trainee|Seacliff Resort|2025-02|2025-07
+-Assisted with guest check-in and issued room keys
+-Answered the switchboard
+E|Certificate in Hospitality Operations|HEART Institute|2025
+K|guest service, telephone etiquette, Spanish basics
+OK|Assisted with guest check-in at a resort.
+NO|Fluent in Spanish and French.
+
+R|Ricardo Lawrence|mid
+S|Front office agent who stays calm at busy check-outs.
+W|Front Desk Agent|Blue Lagoon Hotel|2022-01|present
+-Check guests in and out using Opera
+-Balance the cash float at the end of each shift
+-Settle complaints and arrange room moves
+W|Bell Attendant|Blue Lagoon Hotel|2020-11|2021-12
+-Carried luggage and arranged taxis
+E|Associate Degree in Hospitality Management|Western Hospitality Institute|2020
+K|Opera PMS, cash handling, complaint resolution, upselling
+OK|Balances the cash float after each shift.
+NO|Increased upgrade revenue by 22%.
+
+R|Christine Baptiste|senior
+S|Front office manager with forecasting experience.
+W|Front Office Manager|Royal Palm Suites|2019-04|present
+-Lead a team of 11 agents and porters
+-Forecast occupancy with the revenue team
+-Train new agents on service standards
+E|Bachelor of Science in Hospitality and Tourism|Caribbean Maritime University|2014
+K|team leadership, revenue management, training, Opera PMS, scheduling
+OK|Leads an 11-person front office team.
+NO|General manager of a hotel group.
+
+R|Jevon Malcolm|junior
+S|Call centre agent who wants to work face to face with guests.
+W|Reservations Agent|Island Getaways Call Centre|2023-03|present
+-Book rooms and tours by phone and email
+-Handle cancellations under the refund policy
+E|CSEC|Cornwall College|2022
+K|reservations, customer service, typing
+OK|Books rooms and tours by telephone and email.
+NO|Certified concierge.
+
+R|Alicia Gomez|career_change
+S|Flight attendant seeking a ground-based hospitality role.
+W|Cabin Crew Member|SkyCarib Airways|2018-06|2026-02
+-Looked after passengers on regional routes
+-Managed onboard sales and reconciled takings
+E|Diploma in Tourism|Latin American Institute|2017
+C|cpr|First Aid and CPR|SkyCarib Training|2025
+K|English, Spanish, conflict de-escalation, first aid
+OK|Reconciled onboard sales takings.
+NO|Ten years as a hotel receptionist.
+
+J|Front Desk Agent|Palm Cove Resort|Negril, Jamaica|junior
+Requirements
+- [[Guest service]] experience
+- [[Cash handling]]
+- Willing to work [[shifts]]
+Preferred
+- {{Opera}} property management system
+- {{A second language}}
+
+J|Front Office Manager|Harbourfront Hotel|Nassau, Bahamas|senior
+Required: 5 years in front office, [[team leadership]], [[staff training]] and [[Opera PMS]].
+Preferred: {{revenue management}} and a {{degree in hospitality}}.
+
+J|Reservations Agent|Caribbean Stays|Remote - Caribbean|entry
+You need clear [[telephone manner]], quick [[typing]] and [[customer service]].
+Experience with {{reservation systems}} is a bonus.
+
+J|Concierge|The Orchid Boutique Hotel|Bridgetown, Barbados|mid
+What you need: [[local knowledge]], [[complaint resolution]] and excellent spoken [[English]].
+Nice to have: {{Spanish}}, {{!cpr|first aid training}}.
+
+J|Guest Relations Officer|Lighthouse Bay|Montego Bay, Jamaica|mid
+Duties: welcome VIP guests, follow up feedback, resolve problems.
+Must have [[conflict resolution]] skills and [[hospitality]] experience. {{Upselling}} is desirable.
+
+F|security|security
+
+R|Dwayne Morgan|entry
+S|Punctual and physically fit, new to security work.
+W|Security Guard Trainee|Vigilant Services|2025-08|present
+-Check visitor identification at the gate
+-Patrol the car park every hour
+E|CSEC|St. Catherine High School|2024
+C|psra|PSRA Security Guard Registration|Private Security Regulation Authority|2025
+K|access control, patrolling, observation
+OK|Checks visitor identification at the gate.
+NO|Licensed armed response officer.
+
+R|Errol Walker|senior
+S|Security supervisor with banking and retail sites.
+W|Security Supervisor|Sentinel Guard Co|2018-03|present
+-Supervise 30 guards across four bank branches
+-Write incident reports and review CCTV footage
+-Conduct site risk assessments
+W|Security Officer|Sentinel Guard Co|2012-01|2018-02
+-Controlled access at a cash processing centre
+E|Certificate in Security Management|Institute of Industrial Security|2019
+C|psra|PSRA Registration|Private Security Regulation Authority|2012
+C|cpr|First Aid|Red Cross|2024
+K|team supervision, CCTV, risk assessment, incident reporting
+OK|Supervises 30 guards across four branches.
+NO|Reduced theft at client sites by 80%.
+
+R|Kimberly Stewart|mid
+S|Control room operator with sharp attention.
+W|CCTV Operator|Metro Monitoring Centre|2021-05|present
+-Watch 64 camera feeds and dispatch patrols
+-Log alarms and radio traffic
+E|CSEC|Immaculate Conception High|2019
+C|psra|Security Guard Registration|PSRA|2021
+K|CCTV monitoring, radio communication, data entry
+OK|Dispatches patrols from the control room.
+NO|Former police detective.
+
+R|Othniel Brown|career_change
+S|Retired police constable looking for private security work.
+W|Police Constable|Constabulary Force|2006-07|2025-12
+-Patrolled communities and took witness statements
+-Gave evidence in court
+E|Police Basic Training Certificate|Police Academy|2006
+C|driver|Driver's Licence|Island Traffic Authority|2005
+K|investigation, report writing, conflict management
+OK|Took witness statements and gave evidence in court.
+NO|Holds a degree in criminology.
+
+R|Sasha-Gay Miller|junior
+S|Loss prevention officer in supermarkets.
+W|Loss Prevention Officer|MegaSave Supermarket|2023-02|present
+-Watch for shoplifting and check receipts at exits
+-Count high-value stock weekly
+K|loss prevention, customer service, vigilance
+OK|Checks receipts at the store exit.
+NO|Manages the regional loss prevention budget.
+
+J|Security Guard|Shield Protective Services|Kingston, Jamaica|entry
+Requirements
+- [[!psra|PSRA registration]]
+- [[Access control]] and [[patrol]] duties
+- Able to stand for long periods
+Preferred
+- {{First aid}}
+
+J|Security Supervisor|Fortress Facilities|Montego Bay, Jamaica|senior
+Must have [[!psra|PSRA registration]], [[guard supervision]] experience of 3 years and [[incident report]] writing.
+Preferred: {{risk assessment}}, {{CCTV}} review.
+
+J|Control Room Operator|SafeCity Monitoring|Portmore, Jamaica|mid
+You will monitor alarms.
+Required: [[CCTV monitoring]], [[radio communication]], accurate [[data entry]].
+Desirable: {{shift work}} experience.
+
+J|Loss Prevention Officer|Freshway Stores|Mandeville, Jamaica|junior
+Essential
+- [[Loss prevention]] or retail security
+- [[Observation]]
+- Polite [[customer service]]
+
+J|Corporate Security Investigator|Atlantic Bancorp|Port of Spain, Trinidad|senior
+Required qualifications
+- [[Investigation]] experience
+- [[Report writing]] to evidential standard
+- A [[!driver|driver's licence]]
+Preferred qualifications
+- A {{degree in criminology}}
+- {{Fraud examination}}
+
+F|electrical|construction
+
+R|Shawn Ellis|entry
+S|Apprentice electrician in the second year.
+W|Electrical Apprentice|Bright Spark Contractors|2025-01|present
+-Pull cable and fit socket outlets under supervision
+-Test continuity with a multimeter
+E|Level 2 Electrical Installation|HEART Institute|2026
+K|wiring, hand tools, multimeter
+OK|Fits socket outlets under supervision.
+NO|Licensed to certify installations.
+
+R|Fitzroy Samuels|senior
+S|Master electrician for commercial projects.
+W|Electrical Foreman|Granite Construction|2016-05|present
+-Lead a crew of 9 on commercial builds
+-Read drawings and order materials
+-Commission distribution panels and generators
+W|Electrician|Island Power Services|2008-02|2016-04
+-Maintained substations
+E|Diploma in Electrical Engineering|Technological Institute of Jamaica|2007
+C|elec|Licensed Electrician Class A|Government Electrical Regulator|2010
+K|switchgear, generators, blueprint reading, team supervision, health and safety
+OK|Commissions distribution panels and generators.
+NO|Registered professional engineer.
+
+R|Anthony Nembhard|mid
+S|Industrial maintenance electrician.
+W|Maintenance Electrician|Caribbean Bottling|2020-06|present
+-Fault-find motor control circuits and PLC inputs
+-Carry out planned preventive maintenance
+E|Certificate in Industrial Maintenance|HEART Institute|2019
+C|elec|Licensed Electrician Class B|Government Electrical Regulator|2020
+K|PLC troubleshooting, motor controls, preventive maintenance
+OK|Troubleshoots motor control circuits.
+NO|Programs Siemens and Allen-Bradley PLCs from scratch.
+
+R|Jamal Green|junior
+S|Solar installer interested in renewable energy.
+W|Solar PV Installer|SunHarvest Energy|2023-04|present
+-Mount panels on roofs and terminate DC cabling
+-Commission inverters and show customers the monitoring app
+E|Level 2 Electrical Installation|Vocational Training Centre|2022
+K|solar PV, inverters, working at height, customer service
+OK|Mounts solar panels and connects DC cabling.
+NO|Designed utility-scale solar farms.
+
+R|Lloyd Francis|mid
+S|Appliance and refrigeration repair technician.
+W|Refrigeration Technician|CoolFix|2019-09|present
+-Repair air conditioners and cold rooms
+-Recover refrigerant and recharge systems
+W|Electrical Helper|CoolFix|2018-01|2019-08
+-Assisted with wiring repairs
+K|refrigeration, air conditioning, electrical fault finding, driving
+OK|Repairs air conditioning units and cold rooms.
+NO|EPA certified and licensed electrician.
+
+J|Apprentice Electrician|Keystone Builders|Kingston, Jamaica|entry
+Wanted: a learner with [[basic wiring]] knowledge who can use [[hand tools]].
+{{Level 2 certification}} preferred.
+
+J|Licensed Electrician|Harbour Works Ltd|Montego Bay, Jamaica|mid
+Requirements
+- [[!elec|A valid electrician's licence]]
+- [[Fault finding]] on commercial installations
+- [[Reading electrical drawings]]
+Preferred
+- {{Generator maintenance}}
+
+J|Electrical Supervisor|Northgate Developments|Calgary, Alberta|senior
+Required: [[!elec|journeyman or master electrician licence]], 7 years of experience, [[crew leadership]] and [[health and safety]].
+Preferred: {{commissioning}} of switchgear.
+
+J|Maintenance Technician - Electrical|Pure Dairy Plant|Spanish Town, Jamaica|mid
+Duties: keep production lines running.
+Must know [[motor controls]], [[PLC]] fault diagnosis and [[preventive maintenance]].
+Nice to have: {{refrigeration}}.
+
+J|Solar Installer|Tradewind Solar|Bridgetown, Barbados|junior
+You need [[solar PV installation]] experience and comfort [[working at height]].
+Bonus: {{inverter commissioning}}, {{!driver|driver's licence}}.
+
+F|digital_marketing|marketing
+
+R|Chloe Henriques|entry
+S|Communications graduate who runs a student society's social media.
+W|Social Media Volunteer|Campus Radio Society|2024-09|present
+-Post event announcements and short videos
+-Grew the society page to 1200 followers
+E|Bachelor of Arts in Media and Communication|CARIMAC School|2026
+K|social media, Canva, copywriting, video editing
+OK|Grew the society's page to 1200 followers.
+NO|Managed a paid advertising budget of $50,000.
+
+R|Nathaniel Cross|mid
+S|Performance marketer for online retail.
+W|Digital Marketing Specialist|ShopIsland Online|2022-03|present
+-Run Google Ads and Meta campaigns
+-Report conversion rates weekly in Google Analytics
+-Improve product pages for search
+W|Marketing Assistant|ShopIsland Online|2020-07|2022-02
+-Scheduled newsletters in Mailchimp
+E|Diploma in Marketing|Management Institute of Kingston|2020
+C|gads|Google Ads Certification|Google|2025
+K|SEO, Google Analytics, Google Ads, email marketing, A/B testing
+OK|Runs paid campaigns on Google and Meta.
+NO|Doubled online revenue within six months.
+
+R|Vanessa Ortiz|senior
+S|Marketing manager across tourism brands.
+W|Marketing Manager|Coral Coast Tourism Group|2018-11|present
+-Set the annual marketing plan and budget
+-Lead a team of six and two agencies
+-Launched a loyalty programme
+E|Master of Business Administration|Florida Gulf Business School|2017
+K|brand strategy, budgeting, team leadership, campaign management, public relations
+OK|Leads a team of six plus two agencies.
+NO|Chief marketing officer of a listed company.
+
+R|Kadeem Rose|junior
+S|Content writer branching into SEO.
+W|Content Writer|Yard Media House|2023-05|present
+-Write blog articles and product descriptions
+-Research keywords before drafting
+K|copywriting, SEO basics, WordPress, editing
+OK|Researches keywords before writing articles.
+NO|Google Ads certified.
+
+R|Melissa Wong|mid
+S|Events and promotions coordinator.
+W|Promotions Coordinator|Splash Beverages|2021-02|present
+-Organise product sampling events
+-Manage sponsorship requests
+W|Brand Ambassador|Splash Beverages|2019-06|2022-03
+-Demonstrated products in supermarkets
+E|Associate Degree in Business|Excelsior Community College|2019
+K|event planning, sponsorship, public speaking, Excel
+P|overlap
+OK|Organises product sampling events.
+NO|Managed national television advertising.
+
+J|Marketing Assistant|Island Fresh Juices|Kingston, Jamaica|entry
+Requirements
+- Interest in [[social media]] content
+- Good [[copywriting]]
+- {{Canva}} or similar design tool
+- A {{degree in marketing or communications}}
+
+J|Digital Marketing Specialist|BuyCarib|Remote - Caribbean|mid
+Must have
+- Hands-on [[Google Ads]]
+- [[Google Analytics]]
+- [[SEO]]
+Nice to have
+- {{!gads|Google Ads certification}}
+- {{Email marketing}}
+You will plan campaigns and report on conversion.
+
+J|Marketing Manager|Azure Bay Resorts|Miami, United States|senior
+Required: 7 years of marketing experience, [[brand strategy]], [[budget management]] and [[team leadership]].
+Preferred: an {{MBA}}, {{tourism}} sector knowledge, {{public relations}}.
+
+J|SEO Content Writer|WordHarbor|Remote - Worldwide|junior
+We need [[SEO writing]], careful [[editing]] and [[WordPress]]. [[Keyword research]] is essential.
+{{HTML}} is a plus.
+
+J|Events Coordinator|Vibe Promotions|Montego Bay, Jamaica|mid
+Duties: plan launches and sponsorship activations.
+Required: [[event planning]], [[sponsorship management]], [[public speaking]].
+Desirable: {{a driver's licence}}.
+
+F|customer_service|business_services
+
+R|Toni-Ann Campbell|entry
+S|Cheerful communicator looking for a first contact centre job.
+W|Sales Associate|Phone World|2025-01|2025-10
+-Explained phone plans to walk-in customers
+-Processed returns
+E|CSEC|Merl Grove High School|2024
+K|communication, typing, problem solving
+OK|Explained phone plans to customers in store.
+NO|Two years in a call centre.
+
+R|Garfield Smith|mid
+S|Contact centre agent serving North American customers.
+W|Customer Service Representative|Nearshore Connect|2021-08|present
+-Take inbound billing calls and meet quality scores
+-Record each case in Salesforce
+-Coach new hires during their first week
+E|Associate Degree in Business Administration|Montego Bay Community College|2021
+K|inbound calls, Salesforce, billing support, de-escalation
+OK|Records billing cases in Salesforce.
+NO|Achieved the highest satisfaction score in the company.
+
+R|Hannah Reid|senior
+S|Team manager in business process outsourcing.
+W|Operations Team Manager|Nearshore Connect|2019-02|present
+-Manage 18 agents and their performance reviews
+-Plan schedules to hit service levels
+-Present weekly figures to the client
+W|Quality Analyst|Nearshore Connect|2016-05|2019-01
+-Scored calls and gave feedback
+E|Bachelor of Science in Management Studies|University of the Blue Hills|2015
+K|workforce scheduling, performance management, quality assurance, Excel, reporting
+OK|Manages 18 agents.
+NO|Directs a 500-seat contact centre.
+
+R|Imani Lewis|junior
+S|Chat support agent with fast, accurate writing.
+W|Live Chat Agent|HelpNow Remote|2023-10|present
+-Handle three chats at once for an online retailer
+-Escalate refund disputes
+K|live chat, Zendesk, written English, multitasking
+OK|Handles several live chats at once.
+NO|Fluent in Mandarin.
+
+R|Orville Johnson|career_change
+S|Taxi operator moving into dispatch and customer support.
+W|Taxi Operator|Self-employed|2014-01|present
+-Drive passengers and manage bookings by phone
+C|driver|Public Passenger Vehicle Licence|Island Traffic Authority|2014
+E|CSEC|Vere Technical|2008
+K|customer care, navigation, time management
+OK|Manages passenger bookings by telephone.
+NO|Supervised a dispatch team.
+
+J|Call Centre Agent|Vista Outsourcing|Portmore, Jamaica|entry
+Requirements: [[clear communication]], [[typing]] and [[problem solving]]. No experience needed.
+{{Call centre}} experience is a bonus.
+
+J|Customer Service Representative|Northstar Telecom Support|Kingston, Jamaica|mid
+Must have
+- 2 years of [[customer service]] experience on [[inbound calls]]
+- [[De-escalation]]
+Preferred
+- {{Salesforce}}
+- {{Billing}} knowledge
+
+J|Contact Centre Team Leader|Vista Outsourcing|Montego Bay, Jamaica|senior
+Required: [[team management]], [[performance management]], [[scheduling]] and strong [[Excel]].
+Preferred: {{quality assurance}} background.
+
+J|Remote Chat Support Specialist|ShopEase|Remote - Worldwide|junior
+You have [[live chat]] experience, excellent [[written English]] and can [[multitask]].
+{{Zendesk}} is preferred.
+
+J|Dispatch Clerk|Rapid Courier|Kingston, Jamaica|entry
+Duties: take bookings and direct drivers.
+Required: [[telephone]] skills, knowledge of the road network for [[navigation]], [[time management]].
+Preferred: a {{!driver|driver's licence}}.

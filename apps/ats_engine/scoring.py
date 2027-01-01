@@ -4,7 +4,8 @@ import re
 
 from apps.resumes.schema import ResumeContent
 
-from .similarity import cosine
+from .requirements import met
+from .similarity import cosine, tokens
 from .taxonomy import count_term, find_terms
 
 SCORING_VERSION = "2026.1"
@@ -41,11 +42,11 @@ def stuffing(content: ResumeContent) -> list[str]:
     return flagged
 
 
-def _coverage(requirements: list[dict], present: set[str]) -> tuple[float | None, list[str], list[str]]:
+def _coverage(requirements: list[dict], present: set[str], stems: set[str]) -> tuple[float | None, list[str], list[str]]:
     if not requirements:
         return None, [], []
-    matched = [r["term"] for r in requirements if r["term"] in present]
-    missing = [r["term"] for r in requirements if r["term"] not in present]
+    matched = [r["term"] for r in requirements if met(r, present, stems)]
+    missing = [r["term"] for r in requirements if not met(r, present, stems)]
     return 100 * len(matched) / len(requirements), matched, missing
 
 
@@ -74,10 +75,11 @@ def score(
     weights = weights or DEFAULT_WEIGHTS
     text = evidence_text(content)
     present = set(find_terms(text))
+    stems = set(tokens(text))
     required = [r for r in job["requirements"] if r["level"] == "mandatory"]
     preferred = [r for r in job["requirements"] if r["level"] != "mandatory"]
-    req_score, req_hit, req_miss = _coverage(required, present)
-    pref_score, pref_hit, pref_miss = _coverage(preferred, present)
+    req_score, req_hit, req_miss = _coverage(required, present, stems)
+    pref_score, pref_hit, pref_miss = _coverage(preferred, present, stems)
     experience = None
     if job.get("min_years"):
         experience = min(100.0, 100 * candidate_years / job["min_years"])

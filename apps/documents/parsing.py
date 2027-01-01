@@ -8,7 +8,18 @@ import datetime as dt
 import re
 
 SECTION_HEADINGS = {
-    "summary": ["summary", "professional summary", "profile", "professional profile", "objective", "career objective", "about me"],
+    "summary": [
+        "summary",
+        "professional summary",
+        "career summary",
+        "profile",
+        "professional profile",
+        "personal statement",
+        "objective",
+        "career objective",
+        "about",
+        "about me",
+    ],
     "experience": [
         "experience",
         "work experience",
@@ -18,10 +29,14 @@ SECTION_HEADINGS = {
         "work history",
         "career history",
         "relevant experience",
+        "work",
+        "where ive worked",
+        "career experience",
+        "positions held",
     ],
     "military": ["military service", "military experience"],
     "volunteer": ["volunteer experience", "volunteering", "community service"],
-    "education": ["education", "academic background", "education and training", "academic qualifications", "qualifications"],
+    "education": ["education", "academic background", "education and training", "academic qualifications", "qualifications", "studies"],
     "certifications": [
         "certifications",
         "certificates",
@@ -32,6 +47,10 @@ SECTION_HEADINGS = {
         "certifications and training",
         "licenses and certifications",
         "courses",
+        "tickets and licences",
+        "tickets and licenses",
+        "accreditations",
+        "professional certifications",
     ],
     "awards": ["awards", "honors", "honours", "medals", "awards and honors", "medals and honors"],
     "skills": [
@@ -43,6 +62,9 @@ SECTION_HEADINGS = {
         "technologies",
         "tools and technologies",
         "skills and abilities",
+        "what im good at",
+        "areas of expertise",
+        "strengths",
     ],
     "projects": ["projects", "selected projects", "key projects", "personal projects"],
     "languages": ["languages"],
@@ -110,6 +132,16 @@ def _split_title_employer(text: str) -> tuple[str, str]:
     return text.strip(" ,|-"), ""
 
 
+TITLE_WORDS = re.compile(
+    r"\b(officer|assistant|manager|technician|clerk|engineer|developer|analyst|nurse|teacher|agent|supervisor|specialist|"
+    r"coordinator|driver|cook|chef|guard|designer|intern|trainee|apprentice|administrator|representative|consultant|director|"
+    r"lead|worker|operator|associate|helper|labourer|laborer|electrician|carpenter|pharmacist|bookkeeper|cashier|attendant|"
+    r"aide|auditor|accountant|buyer|editor|writer|tutor|volunteer|courier|dispatcher|foreman|mentor|counsellor|scientist|"
+    r"sergeant|constable|pastor|draughtsperson|bartender|teller|installer)\b",
+    re.I,
+)
+
+
 def _experience(lines: list[str], kind: str) -> list[dict]:
     """An entry is anchored on a date range; its heading is on that line or the one or two lines above."""
     anchors = [i for i, line in enumerate(lines) if not BULLET.match(line) and DATE_RANGE.search(line)]
@@ -140,6 +172,8 @@ def _experience(lines: list[str], kind: str) -> list[dict]:
         title, employer = _split_title_employer(head[0]) if head else ("", "")
         if not employer and len(head) > 1:
             employer = head[1]
+            if TITLE_WORDS.search(employer) and not TITLE_WORDS.search(title):  # employer written first
+                title, employer = employer, title
         location = ""
         if "|" in employer:
             employer, location = [p.strip() for p in employer.split("|", 1)]
@@ -258,6 +292,17 @@ def parse_resume(text: str) -> dict:
         found = next((u for u in urls if domain in u.lower()), "")
         return found if not found or found.startswith("http") else "https://" + found
 
+    employment = (
+        _experience(sections.get("experience", []), "work")
+        + _experience(sections.get("military", []), "military")
+        + _experience(sections.get("volunteer", []), "volunteer")
+    )
+    if not employment:
+        # An unfamiliar heading: dated entries outside the recognised sections are still offered for review.
+        known = {line for key in ("education", "certifications", "skills", "languages", "references") for line in sections.get(key, [])}
+        employment = _experience([s for raw in text.splitlines() if (s := raw.strip()) and s not in known], "work")
+        for entry in employment:
+            entry["confidence"] = 0.4
     return {
         "contact": {
             "full_name": name,
@@ -267,9 +312,7 @@ def parse_resume(text: str) -> dict:
             "github_url": link("github.com"),
         },
         "summary": " ".join(sections.get("summary", [])),
-        "employment": _experience(sections.get("experience", []), "work")
-        + _experience(sections.get("military", []), "military")
-        + _experience(sections.get("volunteer", []), "volunteer"),
+        "employment": employment,
         "education": _education(sections.get("education", [])),
         "certifications": _certifications(sections.get("certifications", []), "certification")
         + _certifications(sections.get("awards", []), "award"),
@@ -311,4 +354,32 @@ def find_conflicts(data: dict, candidate) -> list[dict]:
             conflicts.append(
                 {"type": "invalid_dates", "field": item["title"], "existing": "", "incoming": f"{item['start_date']} > {item['end_date']}"}
             )
-    return conflicts
+    return conflicts + overlapping_dates(data["employment"])
+
+
+def overlapping_dates(employment: list[dict]) -> list[dict]:
+    """Two paid roles held at once for more than a month. Often legitimate, so it is only raised for review."""
+    roles = [
+        e
+        for e in employment
+        if e.get("kind") == "work" and e["start_date"] and not re.search(r"\b(volunteer|intern|placement)\b", e["title"], re.I)
+    ]
+
+    def month(value: str | None) -> int:
+        date = dt.date.fromisoformat(value) if value else dt.date.today()
+        return date.year * 12 + date.month
+
+    found = []
+    for i, a in enumerate(roles):
+        for b in roles[i + 1 :]:
+            shared = min(month(a["end_date"]), month(b["end_date"])) - max(month(a["start_date"]), month(b["start_date"]))
+            if shared > 1:
+                found.append(
+                    {
+                        "type": "overlapping_dates",
+                        "field": f"{a['title']} / {b['title']}",
+                        "existing": "",
+                        "incoming": f"both held for {shared} months",
+                    }
+                )
+    return found

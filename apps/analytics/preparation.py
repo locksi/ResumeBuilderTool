@@ -3,7 +3,8 @@
 from collections import Counter
 
 from apps.ats_engine.integrity import Evidence
-from apps.ats_engine.similarity import cosine
+from apps.ats_engine.requirements import met
+from apps.ats_engine.similarity import cosine, tokens
 from apps.ats_engine.taxonomy import CERTIFICATIONS
 
 
@@ -11,10 +12,11 @@ def skill_gaps(candidate) -> list[dict]:
     """Requirements seen in this candidate's matched jobs that the profile does not evidence."""
     evidence = Evidence(candidate)
     matches = candidate.matches.select_related("job")
+    stems = set(tokens(evidence.text))
     total, mandatory = Counter(), Counter()
     for match in matches:
         for requirement in match.job.analysis.get("requirements", []):
-            if requirement["term"] not in evidence.terms:
+            if not met(requirement, evidence.terms, stems):
                 total[requirement["term"]] += 1
                 mandatory[requirement["term"]] += requirement["level"] == "mandatory"
     count = len(matches) or 1

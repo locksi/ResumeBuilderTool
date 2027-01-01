@@ -18,3 +18,4 @@ browser-state/
 .frontend/
 backups/
 dump.rdb
+eval_data/

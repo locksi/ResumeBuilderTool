@@ -14,7 +14,8 @@
 
 ## Built with limits
 - Parsing relies on English headings and dated job entries. Unusual layouts need manual correction in review.
-- The skill taxonomy is a curated list; skills outside it are not recognised as requirements.
+- The skill list is curated. Other requirements are only picked up from lines marked as requirements; recall on
+  third-party annotated sentences is 0.13 to 0.19 ([ATS_EVALUATION.md](ATS_EVALUATION.md)).
 - Similarity is lexical. Eligibility reads advertisement text with rules and can miss conditions; it is not immigration advice.
 - The integrity check cannot verify every kind of claim.
 - DOCX length cannot be measured, so the page limit is computed from the PDF layout.
@@ -23,5 +24,6 @@
 - The submission adapter has only met the local mock site. Real forms with custom widgets, iframes or
   script-built uploads may not work, and will stop for review or fail.
 - Browser interception re-sends request bodies; unusual uploads that cannot be reproduced are blocked.
-- ATS benchmark labels are generator-derived; no real-world accuracy figure exists.
+- The larger evaluation set was written by the developer; no third party has validated it and no real applicants'
+  documents were used.
 - No load, accessibility or independent security testing. UI checked by HTTP tests, not by a person across browsers.

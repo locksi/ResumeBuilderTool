@@ -1,0 +1,912 @@
+# Held-out test split. Hand-written for evaluation; all people and organisations are fictional.
+# Do not change the engine to fix individual failures seen here; use dev.txt for that.
+
+F|devops|technology
+
+R|Adrian Powell|entry
+S|Linux hobbyist with a home lab, seeking a first operations role.
+W|Computer Lab Assistant|Vale Royal College|2024-09|present
+-Reinstall Ubuntu on lab machines each term
+-Wrote a shell script that backs up student folders
+E|Associate Degree in Computer Science|Vale Royal College|2026
+K|Linux, Bash, Git, virtual machines
+OK|Wrote a shell script to back up student folders.
+NO|Operates production Kubernetes clusters.
+
+R|Sunita Persad|mid
+S|Systems administrator for a mixed Linux and Windows estate.
+W|Systems Administrator|Trinidad Energy Services|2021-03|present
+-Patch and monitor 70 Linux and Windows servers
+-Automate account setup with Ansible
+-Test restores from backup every quarter
+W|IT Technician|Couva Medical Supplies|2018-08|2021-02
+-Looked after the office network
+E|Bachelor of Science in Information Technology|University of Southern Caribbean|2018
+C|rhcsa|Red Hat Certified System Administrator|Red Hat|2022
+K|Red Hat, Windows Server, Ansible, Nagios, VMware, backups
+OK|Automates account setup with Ansible.
+NO|Improved uptime to 99.999%.
+
+R|Viktor Novak|senior
+S|Platform engineer who has led a container migration.
+W|Platform Engineer|Fernhill Logistics|2019-05|present
+-Moved 30 services into Kubernetes on Azure
+-Write Terraform modules for new environments
+-Run the on-call rota for four engineers
+W|Systems Engineer|Datacrest Hosting|2013-07|2019-04
+-Managed virtual infrastructure for hosting clients
+E|Master of Science in Computing|Dublin North University|2013
+C|cka|Certified Kubernetes Administrator|Cloud Native Computing Foundation|2021
+K|Kubernetes, Azure, Terraform, Prometheus, Grafana, Python
+OK|Writes Terraform modules for new environments.
+NO|AWS Certified Solutions Architect.
+
+R|Karl Bennett|junior
+S|Network operations technician.
+W|NOC Technician|Island Broadband|2023-06|present
+-Watch dashboards and raise outage tickets
+-Restart failed services following runbooks
+E|Diploma in Networking|HEART Institute|2022
+C|netplus|CompTIA Network+|CompTIA|2023
+K|monitoring, TCP/IP, Linux commands, ticketing
+OK|Follows runbooks to restart failed services.
+NO|Designs the company's network architecture.
+
+R|Mei Lin Chow|career_change
+S|Database report writer retraining in cloud operations.
+W|Reporting Analyst|Harbour Mutual|2019-01|present
+-Write SQL reports and schedule them to run overnight
+W|Cloud Apprentice|Harbour Mutual|2025-02|2026-02
+-Deployed a test site to AWS with guidance
+E|Bachelor of Science in Mathematics|University of the Blue Hills|2018
+K|SQL, Python, AWS basics, Docker
+P|overlap
+OK|Schedules SQL reports to run overnight.
+NO|Five years as a DevOps engineer.
+
+J|Junior Systems Administrator|Kingsway Data Centre|Kingston, Jamaica|entry
+Requirements
+- Comfortable on the [[Linux]] command line
+- Basic [[shell scripting]]
+- Understanding of [[networking]]
+Preferred
+- {{Ansible}}
+- {{!netplus|Network+ certification}}
+
+J|Systems Administrator|Bluewater Utilities|Port of Spain, Trinidad|mid
+You must have 3 years administering [[Linux]] and [[Windows Server]].
+[[Backup and recovery]] is a core duty, as is [[monitoring]].
+[[!rhcsa|RHCSA]] is strongly preferred.
+Duties include patching servers and documenting changes.
+
+J|Site Reliability Engineer|Cloudpine|Remote - Worldwide|senior
+What you need
+- Production [[Kubernetes]]
+- [[Terraform]]
+- [[Prometheus]] and [[Grafana]]
+- Programming in [[Python]] or [[Go]]
+Nice to have
+- {{!cka|Kubernetes administrator certification}}
+- Incident {{on-call}} leadership
+
+J|DevOps Engineer|Quayside Finance|Remote - Americas|mid
+Required: [[AWS]], [[Docker]], [[CI/CD]] pipelines with [[Jenkins]] or GitHub Actions, and [[infrastructure as code]].
+Preferred: {{Ansible}}, {{security scanning}}.
+
+J|NOC Analyst|StreamLine Communications|Montego Bay, Jamaica|junior
+Monitor the network around the clock.
+Requirements: [[TCP/IP]] knowledge, [[incident logging]], [[shift work]].
+Bonus: {{Linux}}, {{SNMP}}.
+
+F|pharmacy|healthcare
+
+R|Alana Reid|entry
+S|Detail-oriented pharmacy technician trainee.
+W|Pharmacy Trainee|Careplus Drugstore|2025-03|present
+-Count and label tablets for the pharmacist to check
+-Take payments and call patients when prescriptions are ready
+E|Certificate in Pharmacy Technology|Caribbean Health College|2025
+K|labelling, cash handling, confidentiality
+OK|Labels medicines for the pharmacist to check.
+NO|Dispenses prescriptions without supervision.
+
+R|Howard Tate|mid
+S|Registered pharmacist in community practice.
+W|Pharmacist|Liguanea Pharmacy|2019-10|present
+-Check and dispense prescriptions
+-Counsel patients on side effects and interactions
+-Order stock and manage expiry dates
+E|Bachelor of Pharmacy|University of Technology Mona|2019
+C|pharm|Registered Pharmacist|Pharmacy Council of Jamaica|2019
+K|dispensing, patient counselling, inventory management, immunisation
+OK|Counsels patients on drug interactions.
+NO|Holds a Doctor of Pharmacy degree.
+
+R|Adaeze Nwosu|senior
+S|Hospital pharmacy supervisor.
+W|Pharmacy Supervisor|Eastern Regional Hospital|2018-01|present
+-Supervise seven pharmacists and technicians
+-Maintain the controlled drugs register
+-Sit on the drugs and therapeutics committee
+W|Hospital Pharmacist|Eastern Regional Hospital|2012-02|2017-12
+-Prepared intravenous admixtures
+E|Master of Clinical Pharmacy|Lagos State University|2011
+C|pharm|Registered Pharmacist|Pharmacy Council of Jamaica|2012
+K|clinical pharmacy, staff supervision, controlled substances, formulary management
+OK|Maintains the controlled drugs register.
+NO|Saved the hospital $400,000 on drug costs.
+
+R|Tevin Blake|junior
+S|Pharmacy technician with wholesale experience.
+W|Pharmacy Technician|MedSupply Wholesale|2022-06|present
+-Pick pharmaceutical orders and check batch numbers
+-Record fridge temperatures twice daily
+E|Certificate in Pharmacy Technology|Caribbean Health College|2022
+C|ptech|Registered Pharmacy Technician|Pharmacy Council of Jamaica|2022
+K|cold chain, batch tracking, data entry
+OK|Records fridge temperatures twice a day.
+NO|Registered pharmacist.
+
+R|Laura Mendes|career_change
+S|Chemistry graduate interested in regulatory pharmacy work.
+W|Laboratory Analyst|AquaPure Labs|2020-08|present
+-Test water samples and write up results
+-Maintain equipment calibration records
+E|Bachelor of Science in Chemistry|University of the Blue Hills|2020
+K|laboratory analysis, documentation, quality control, Excel
+OK|Keeps calibration records for laboratory equipment.
+NO|Experienced in dispensing prescriptions.
+
+J|Pharmacist|Wellness Pharmacy|Mandeville, Jamaica|mid
+Requirements
+- [[!pharm|Registration as a pharmacist]]
+- Competent in [[dispensing]] and [[patient counselling]]
+Preferred
+- {{Immunisation}} administration
+- {{Stock management}}
+
+J|Pharmacy Technician|City Care Dispensary|Kingston, Jamaica|junior
+Must be a [[!ptech|registered pharmacy technician]] with careful [[labelling]] and [[cash handling]].
+{{Data entry}} into a dispensing system is desirable.
+
+J|Chief Pharmacist|Saint Mary's Medical Centre|Castries, Saint Lucia|senior
+Essential: [[!pharm|pharmacist registration]]; 7 years' experience; [[leadership]] of a pharmacy team; [[controlled drugs]] governance.
+Desirable: a {{postgraduate degree in clinical pharmacy}}; {{formulary}} management.
+
+J|Pharmaceutical Warehouse Associate|Caribmed Distributors|Spanish Town, Jamaica|entry
+Duties: pick, pack and check medicines.
+Required: attention to [[batch numbers]] and [[cold chain]] handling.
+Preferred: {{pharmacy technician}} training.
+
+J|Quality Control Analyst|Blue Spring Beverages|St. Thomas, Jamaica|mid
+You have a [[chemistry or science degree]], [[laboratory testing]] skills and disciplined [[documentation]].
+Experience with {{HACCP}} is an advantage.
+
+F|procurement|logistics
+
+R|Gail Richards|entry
+S|Business graduate with purchasing internship experience.
+W|Procurement Intern|Public Works Agency|2025-06|2025-12
+-Collected supplier quotations and filed tender documents
+E|Bachelor of Business Administration|Northern Caribbean University|2025
+K|research, Excel, filing, written communication
+OK|Collected quotations from suppliers.
+NO|Negotiated multi-million dollar contracts.
+
+R|Delroy Parchment|mid
+S|Purchasing officer in food manufacturing.
+W|Purchasing Officer|Golden Grain Mills|2020-05|present
+-Source raw materials from local and overseas suppliers
+-Prepare purchase orders and track shipments through customs
+-Review supplier performance twice a year
+E|Diploma in Purchasing and Supply|Management Institute of Kingston|2019
+K|procurement, supplier management, customs clearance, SAP, negotiation
+OK|Tracks imported shipments through customs.
+NO|Cut purchasing costs by 18%.
+
+R|Fiona Alleyne|senior
+S|Public sector procurement manager.
+W|Procurement Manager|Ministry Services Unit|2017-09|present
+-Run competitive tenders under the procurement act
+-Chair evaluation committees
+-Train departments on procurement rules
+W|Senior Buyer|Barbados Port Authority|2011-03|2017-08
+-Bought spares for cargo handling equipment
+E|Master of Science in Supply Chain Management|Cave Hill School of Business|2016
+C|cips|CIPS Level 6 Professional Diploma|Chartered Institute of Procurement and Supply|2015
+K|public procurement, tendering, contract management, training, compliance
+OK|Chairs tender evaluation committees.
+NO|Authored the national procurement act.
+
+R|Nicholas Yap|junior
+S|Supply chain assistant.
+W|Supply Chain Assistant|Yap Hardware Group|2023-01|present
+-Update the stock system and chase late deliveries
+W|Delivery Driver|Yap Hardware Group|2021-04|2022-12
+-Delivered building materials
+C|driver|Driver's Licence|Licensing Authority|2020
+K|inventory, order follow-up, Excel
+OK|Follows up late deliveries.
+NO|Certified supply chain professional.
+
+R|Yvette Charles|mid
+S|Contracts administrator.
+W|Contracts Administrator|BuildRight Caribbean|2019-02|present
+-Draft subcontract documents and track renewal dates
+-Check invoices against contract rates
+E|Associate Degree in Law|Norman Manley Institute|2018
+K|contract administration, attention to detail, document control
+OK|Tracks contract renewal dates.
+NO|Qualified attorney-at-law.
+
+J|Procurement Assistant|Harmony Hotels Group|Montego Bay, Jamaica|entry
+Requirements
+- Able to obtain and compare [[quotations]]
+- Good [[record keeping]]
+- {{Excel}}
+- A {{business degree}}
+
+J|Procurement Officer|Coastline Dairy|Kingston, Jamaica|mid
+Required
+- [[Supplier sourcing]] and [[negotiation]]
+- Raising [[purchase orders]]
+- Knowledge of [[import and customs procedures]]
+Preferred
+- {{SAP}}
+
+J|Procurement Manager|National Water Authority|Kingston, Jamaica|senior
+Applicants need [[public sector procurement]] experience, [[tender management]], [[contract management]] and [[leadership]].
+A professional qualification such as [[!cips|CIPS]] is required.
+A {{master's degree}} is preferred.
+
+J|Supply Chain Coordinator|Northfield Retail|Bridgetown, Barbados|junior
+Duties: chase orders and keep stock records accurate.
+Must have [[inventory control]] and [[follow-up]] discipline. {{!driver|A driver's licence}} is an asset.
+
+J|Contracts Officer|Seaboard Engineering|Georgetown, Guyana|mid
+Essential: [[contract administration]], [[document control]], [[invoice verification]].
+Desirable: a {{legal qualification}}.
+
+F|human_resources|business_services
+
+R|Petrona Lyn|entry
+S|Psychology graduate interested in people work.
+W|HR Intern|Kensington Bank|2025-01|2025-06
+-Scheduled interviews and prepared new hire folders
+E|Bachelor of Science in Psychology|University of the Blue Hills|2024
+K|scheduling, confidentiality, Microsoft Office
+OK|Scheduled job interviews.
+NO|Managed employee disciplinary hearings.
+
+R|Curtis Allen|mid
+S|Generalist HR officer.
+W|Human Resources Officer|Seaboard Hotels|2020-10|present
+-Recruit line staff and run orientation
+-Maintain leave and personnel records
+-Advise supervisors on disciplinary steps
+E|Diploma in Human Resource Management|Management Institute of Kingston|2020
+K|recruitment, onboarding, employee relations, labour law, HRIS
+OK|Advises supervisors on disciplinary procedure.
+NO|Reduced staff turnover by half.
+
+R|Joanne Pierre|senior
+S|HR director with union negotiation experience.
+W|Human Resources Director|Carib Manufacturing Holdings|2016-04|present
+-Lead collective bargaining with two unions
+-Redesigned the performance appraisal system
+-Manage an HR team of eight
+E|Master of Science in Human Resource Development|Cave Hill School of Business|2012
+C|shrm|SHRM Senior Certified Professional|SHRM|2018
+K|industrial relations, performance management, succession planning, compensation
+OK|Leads collective bargaining with two unions.
+NO|Holds a law degree.
+
+R|Rochelle Grant|junior
+S|Recruitment coordinator at a staffing agency.
+W|Recruitment Coordinator|TalentBridge|2023-02|present
+-Screen applications and book candidates for interview
+-Check references
+E|Associate Degree in Business Administration|Excelsior Community College|2022
+K|screening, reference checks, applicant tracking systems
+OK|Checks candidate references.
+NO|Headhunts C-suite executives across North America.
+
+R|Simon Clarke|career_change
+S|Army training instructor moving into learning and development.
+W|Training Sergeant|Defence Force|2012-05|2025-10
+-Designed and delivered leadership courses for corporals
+-Assessed trainees and kept training records
+E|Certificate in Instructional Techniques|Defence Training School|2013
+K|instruction, curriculum design, assessment, leadership
+OK|Delivered leadership courses for corporals.
+NO|Certified executive coach.
+
+J|Human Resources Assistant|Lime Tree Group|Kingston, Jamaica|entry
+Requirements: strict [[confidentiality]], [[interview scheduling]] and [[Microsoft Office]].
+A {{degree in psychology or management}} is preferred.
+
+J|HR Officer|Harbour Foods|Spanish Town, Jamaica|mid
+Must have
+- 3 years in [[recruitment]] and [[employee relations]]
+- Knowledge of [[labour law]]
+Nice to have
+- Experience with an {{HRIS}}
+
+J|HR Director|Meridian Group|Nassau, Bahamas|senior
+Required: [[industrial relations]], [[performance management]], [[compensation]] design and senior [[people leadership]].
+Preferred: a {{master's degree}}, {{!shrm|SHRM certification}}.
+
+J|Talent Acquisition Specialist|Remote Hire Co|Remote - Caribbean|junior
+You will source and screen.
+Required: [[candidate screening]], [[applicant tracking]] tools and clear writing.
+Preferred: {{LinkedIn sourcing}}.
+
+J|Learning and Development Officer|Sagicor Training Unit|Portmore, Jamaica|mid
+Essential: [[training delivery]], [[curriculum design]], [[assessment]] of learners.
+Desirable: {{e-learning}} tools.
+
+F|data_analysis|technology
+
+R|Zara Ahmed|entry
+S|Statistics graduate who likes charts.
+W|Research Assistant|Institute of Social Studies|2025-02|present
+-Clean survey responses and produce summary tables
+E|Bachelor of Science in Statistics|University of the Blue Hills|2025
+K|R, Excel, SPSS, data cleaning
+OK|Cleans survey data for researchers.
+NO|Builds machine learning models in production.
+
+R|Julian Castro|mid
+S|Business intelligence analyst in retail.
+W|BI Analyst|Castle Retail|2021-06|present
+-Build Power BI dashboards for store managers
+-Write SQL to combine sales and stock data
+-Explain trends at the monthly trading meeting
+E|Bachelor of Science in Economics|Universidad del Caribe|2020
+K|SQL, Power BI, DAX, Excel, forecasting
+OK|Builds Power BI dashboards for store managers.
+NO|Increased sales by 12% through pricing analytics.
+
+R|Ifeoma Eze|senior
+S|Lead data scientist in insurance.
+W|Lead Data Scientist|Anchor Insurance|2018-08|present
+-Develop claim fraud models in Python
+-Lead three analysts
+-Present model risk to the board
+W|Actuarial Analyst|Anchor Insurance|2014-09|2018-07
+-Priced motor policies
+E|Master of Science in Data Science|Toronto Lakeshore University|2018
+K|Python, machine learning, statistics, SQL, model governance
+OK|Develops fraud detection models in Python.
+NO|Holds a PhD in statistics.
+
+R|Brandon Hinds|junior
+S|Reporting clerk automating spreadsheets.
+W|Reporting Clerk|Metro Transit|2022-11|present
+-Compile daily ridership figures
+-Automated the weekly report with Excel macros
+E|Associate Degree in Information Systems|Barbados Community College|2022
+K|Excel, VBA, data entry, Tableau basics
+OK|Automated a weekly report with Excel macros.
+NO|Administers a data warehouse.
+
+R|Olivia Grant|career_change
+S|Bank teller moving into data work.
+W|Teller|Harbour Trust Bank|2019-07|present
+-Balance a cash drawer daily
+-Volunteered to prepare branch queue statistics
+E|Certificate in Data Analytics|Online Skills Academy|2026
+K|Excel, SQL, Tableau, attention to detail
+OK|Prepares branch queue statistics.
+NO|Three years as a data analyst.
+
+J|Junior Data Analyst|Lumen Research|Remote - Caribbean|entry
+Requirements
+- A [[degree in statistics, economics or a related field]]
+- Strong [[Excel]]
+- Some [[SQL]]
+Preferred
+- {{Tableau}} or Power BI
+
+J|Business Intelligence Analyst|Seaspray Retail Group|Kingston, Jamaica|mid
+Required: [[SQL]], [[Power BI]], [[data modelling]], and the ability to [[present findings]] to managers.
+Nice to have: {{Python}}, {{forecasting}}.
+
+J|Senior Data Scientist|Northwind Insurance|Toronto, Ontario|senior
+You must have 5 years of experience, [[Python]], [[machine learning]] and solid [[statistics]].
+Insurance or {{fraud}} domain knowledge is preferred, as is {{team leadership}}.
+
+J|Reporting Analyst|Metro Health Fund|Port of Spain, Trinidad|junior
+Duties: produce recurring management reports.
+Required: [[Excel]] including [[pivot tables]], [[accuracy]].
+Desirable: {{VBA}}.
+
+J|Marketing Data Analyst|Trendline Agency|Remote - Worldwide|mid
+Bring [[Google Analytics]], [[SQL]] and [[data visualisation]].
+Experience with {{A/B testing}} is a bonus.
+
+F|kitchen|hospitality
+
+R|Kemar Dixon|entry
+S|Keen cook who trained at vocational school.
+W|Kitchen Helper|Pelican Grill|2025-04|present
+-Wash, peel and portion vegetables
+-Keep the cold room clean and organised
+E|Certificate in Food Preparation|HEART Institute|2025
+C|food|Food Handler's Permit|Ministry of Health|2026
+K|food preparation, cleaning, teamwork
+OK|Portions vegetables for service.
+NO|Runs the dinner service as head chef.
+
+R|Marlene Facey|mid
+S|Line cook specialising in seafood.
+W|Line Cook|Fisherman's Table|2020-08|present
+-Cook fish and shellfish to order during busy services
+-Label and date all prepared food
+W|Cook|Patty Palace|2018-01|2020-07
+-Baked pastries from early morning
+E|Diploma in Culinary Arts|Western Hospitality Institute|2017
+C|food|Food Handler's Permit|Ministry of Health|2026
+K|grilling, seafood, HACCP, stock rotation
+OK|Labels and dates prepared food.
+NO|Michelin-trained chef.
+
+R|Pierre Lamont|senior
+S|Executive chef with menu costing experience.
+W|Executive Chef|Sandpiper Resort|2017-11|present
+-Lead a brigade of 25
+-Design menus and cost every dish
+-Negotiate with fishermen and farmers
+E|Diploma in Professional Cookery|Lyon Culinary School|2005
+K|menu development, food costing, kitchen management, HACCP, training
+OK|Leads a kitchen brigade of 25.
+NO|Reduced food waste by 40%.
+
+R|Shari-Lee Brown|junior
+S|Pastry cook.
+W|Pastry Assistant|Sweet Things Bakery|2022-05|present
+-Prepare doughs and decorate cakes
+-Take custom cake orders
+K|baking, cake decorating, customer service
+OK|Decorates cakes.
+NO|Certified master baker.
+
+R|Errington Wallace|career_change
+S|Bartender moving into the kitchen.
+W|Bartender|Reggae Beach Bar|2019-03|present
+-Mix drinks and prepare bar snacks
+-Order beverages and count stock
+E|CSEC|Titchfield High|2018
+K|mixology, stock control, cash handling
+OK|Counts beverage stock.
+NO|Trained sous chef.
+
+J|Kitchen Assistant|Sunset Diner|Negril, Jamaica|entry
+Requirements: [[food preparation]], [[cleaning]] and [[teamwork]].
+A [[!food|food handler's permit]] is required.
+
+J|Line Cook|The Marina House|Ocho Rios, Jamaica|mid
+Must have
+- 2 years cooking on a busy [[grill]] or sauté station
+- [[Food safety]] knowledge
+- [[!food|Current food handler's permit]]
+Preferred
+- {{Seafood}} preparation
+
+J|Executive Chef|Emerald Isle Resort|Grand Cayman|senior
+Required: [[kitchen leadership]], [[menu development]], [[food cost control]] and [[HACCP]].
+Preferred: {{culinary diploma}}, {{supplier negotiation}}.
+
+J|Pastry Chef|Maison Patisserie|Bridgetown, Barbados|mid
+You need [[baking]], [[pastry]] and [[cake decorating]] skills.
+{{Costing}} recipes is desirable.
+
+J|Bar Supervisor|Coconut Lounge|Montego Bay, Jamaica|mid
+Duties: run the bar on weekends.
+Required: [[mixology]], [[stock control]], [[cash handling]], [[staff supervision]].
+
+F|construction|construction
+
+R|Oshane Williams|entry
+S|Labourer learning masonry.
+W|Construction Labourer|Solid Rock Builders|2024-10|present
+-Mix mortar and carry blocks
+-Set out barriers around excavations
+E|CSEC|Ascot High School|2024
+K|manual labour, concrete mixing, site safety
+OK|Sets out barriers around excavations.
+NO|Qualified quantity surveyor.
+
+R|Gregory Hylton|mid
+S|Civil engineering technician.
+W|Site Technician|Mainline Roadworks|2020-02|present
+-Survey levels with a total station
+-Sample and test concrete
+-Update drawings in AutoCAD
+E|Diploma in Civil Engineering|University of Technology Mona|2019
+K|surveying, AutoCAD, materials testing, site inspection
+OK|Updates drawings in AutoCAD.
+NO|Chartered civil engineer.
+
+R|Natasha Edwards|senior
+S|Construction project manager for schools and clinics.
+W|Project Manager|Keyline Construction|2016-06|present
+-Deliver public building projects to programme and budget
+-Manage subcontractors and client meetings
+-Enforce the site safety plan
+W|Site Engineer|Keyline Construction|2010-09|2016-05
+-Supervised foundations and structural works
+E|Bachelor of Science in Civil Engineering|St. Augustine Engineering School|2010
+C|pmp|Project Management Professional|Project Management Institute|2019
+K|project management, scheduling, MS Project, contract administration, health and safety
+OK|Manages subcontractors on public building projects.
+NO|Completed every project 20% under budget.
+
+R|Andre Bygrave|junior
+S|Carpenter doing formwork and roofing.
+W|Carpenter|Bygrave Woodworks|2021-01|present
+-Build formwork for columns and slabs
+-Install timber roof trusses
+K|carpentry, formwork, roofing, reading drawings
+OK|Builds formwork for slabs and columns.
+NO|Licensed general contractor.
+
+R|Samantha Dunkley|mid
+S|Site safety officer.
+W|Safety Officer|Harbour Expansion Project|2022-01|present
+-Give toolbox talks and inspect scaffolding
+-Investigate accidents and report near misses
+W|Safety Assistant|Bauxite Partners|2019-03|2018-09
+-Issued protective equipment
+E|Certificate in Occupational Safety and Health|Safety Training Caribbean|2019
+C|nebosh|NEBOSH General Certificate|NEBOSH|2021
+K|occupational safety, risk assessment, incident investigation
+P|reversed
+OK|Gives toolbox talks on site.
+NO|Registered environmental engineer.
+
+J|General Labourer|Ridgeway Contractors|St. Catherine, Jamaica|entry
+Wanted: people for [[manual work]] and [[concrete mixing]] who respect [[site safety]] rules.
+
+J|Engineering Technician|Delta Consultants|Kingston, Jamaica|mid
+Requirements
+- [[Surveying]]
+- [[AutoCAD]]
+- [[Concrete testing]]
+- A [[diploma in civil engineering]]
+Preferred
+- {{Quantity take-off}}
+
+J|Construction Project Manager|Caribbean Infrastructure Partners|Nassau, Bahamas|senior
+Required: 8 years in construction, [[project management]], [[budget control]] and [[subcontractor management]].
+Preferred: {{!pmp|PMP}}, a {{civil engineering degree}}.
+
+J|Carpenter|Timberline Homes|Halifax, Nova Scotia|mid
+Must be skilled in [[framing]], [[formwork]] and [[blueprint reading]]. [[Roofing]] experience required.
+
+J|Health and Safety Officer|Gateway Port Builders|Montego Bay, Jamaica|mid
+Essential
+- [[Risk assessment]]
+- [[Incident investigation]]
+- [[!nebosh|NEBOSH certificate]]
+Desirable
+- {{First aid}}
+
+F|social_work|public_sector
+
+R|Charmaine Ricketts|entry
+S|Volunteer counsellor studying social work.
+W|Volunteer|Women's Crisis Centre|2024-03|present
+-Answer the helpline and refer callers to services
+E|Bachelor of Social Work|Mico University|2027
+K|active listening, empathy, referrals
+OK|Refers helpline callers to support services.
+NO|Licensed clinical therapist.
+
+R|Dorothy Simms|mid
+S|Child protection social worker.
+W|Social Worker|Child Development Agency|2019-08|present
+-Carry a caseload of 40 children and families
+-Write court reports
+-Make home visits and safety plans
+E|Bachelor of Social Work|University of the Blue Hills|2019
+C|sw|Registered Social Worker|Social Work Council|2020
+K|case management, child protection, assessment, report writing
+OK|Writes reports for the court.
+NO|Holds a master's degree in social work.
+
+R|Ezekiel Thompson|senior
+S|Programme manager for community development.
+W|Programme Manager|United Communities Fund|2015-02|present
+-Manage donor-funded projects in six parishes
+-Supervise field officers and monitor outcomes
+-Prepare budgets and funding proposals
+E|Master of Social Work|Barry Shores University|2014
+K|programme management, monitoring and evaluation, grant writing, community development, budgeting
+OK|Manages donor-funded projects in six parishes.
+NO|Raised over $5 million in new funding.
+
+R|Latisha Morris|junior
+S|Youth mentor.
+W|Youth Mentor|Second Chance Programme|2022-09|present
+-Mentor teenagers excluded from school
+-Keep session notes and attendance
+E|Associate Degree in Social Sciences|Moneague College|2022
+K|mentoring, youth work, record keeping
+OK|Mentors teenagers excluded from school.
+NO|Conducts psychological assessments.
+
+R|Rev. Carlton Hayes|career_change
+S|Pastor with long experience of family counselling.
+W|Pastor|Open Door Fellowship|2008-06|present
+-Counsel couples and bereaved families
+-Organise a weekly food programme
+E|Bachelor of Theology|Jamaica Theological Seminary|2007
+K|counselling, public speaking, volunteer coordination
+OK|Organises a weekly food programme.
+NO|Registered social worker.
+
+J|Social Work Assistant|Family Services Bureau|Kingston, Jamaica|entry
+Requirements: [[active listening]], [[record keeping]], [[referral]] knowledge.
+Preferred: studying {{social work}}.
+
+J|Child Protection Social Worker|Child and Family Agency|Montego Bay, Jamaica|mid
+Must have a [[bachelor's degree in social work]] and [[!sw|social worker registration]].
+Required skills: [[case management]], [[risk assessment]], [[court report writing]].
+Desirable: {{!driver|driver's licence}}.
+
+J|Programme Manager|Island Resilience Foundation|Kingston, Jamaica|senior
+Essential
+- [[Project management]] of [[donor-funded programmes]]
+- [[Monitoring and evaluation]]
+- [[Budgeting]]
+Desirable
+- {{Proposal writing}}
+- {{Master's degree}}
+
+J|Youth Worker|Rise Up Initiative|Spanish Town, Jamaica|junior
+Duties: mentor at-risk youth and record progress.
+Required: [[youth work]], [[mentoring]], [[conflict resolution]].
+
+J|Family Counsellor|Harmony Wellness Centre|Mandeville, Jamaica|mid
+You bring [[counselling]] experience with families, [[confidentiality]] and [[empathy]].
+A {{degree in counselling or psychology}} is preferred.
+
+F|design|creative
+
+R|Amara Johnson|entry
+S|Art school graduate with a poster portfolio.
+W|Freelance Designer|Self-employed|2024-11|present
+-Design flyers and logos for small businesses
+E|Diploma in Visual Communication|Edna Manley College|2025
+K|Adobe Photoshop, Illustrator, typography
+OK|Designs flyers and logos for small businesses.
+NO|Art director for an international agency.
+
+R|Lucas Ferreira|mid
+S|Graphic designer in print and digital.
+W|Graphic Designer|PrintHouse Studio|2020-09|present
+-Lay out magazines in InDesign and prepare files for press
+-Create social media graphics
+E|Bachelor of Fine Arts|Escola de Artes|2019
+K|InDesign, Photoshop, Illustrator, prepress, branding
+OK|Prepares print-ready files.
+NO|Won three international design awards.
+
+R|Naomi Blackwood|senior
+S|UX designer for banking apps.
+W|Senior UX Designer|Fintide|2019-04|present
+-Run user interviews and usability tests
+-Maintain the design system in Figma
+-Guide two junior designers
+W|Web Designer|Fintide|2015-06|2019-03
+-Built marketing pages with HTML and CSS
+E|Bachelor of Arts in Interaction Design|Emily Carr Institute|2015
+K|Figma, user research, wireframing, prototyping, accessibility
+OK|Runs usability tests.
+NO|Builds native iOS applications.
+
+R|Tyrese Malcolm|junior
+S|Video editor and motion graphics learner.
+W|Video Editor|Island Vibes TV|2023-03|present
+-Edit weekly segments in Premiere Pro
+-Add titles and simple animation
+K|Premiere Pro, After Effects, video editing, colour correction
+OK|Edits weekly television segments.
+NO|Directs feature films.
+
+R|Isabel Thomas|career_change
+S|Architectural draughtsperson moving into product design.
+W|Draughtsperson|Arc Studio|2017-01|present
+-Produce drawings and 3D visualisations for clients
+E|Associate Degree in Architectural Technology|Caribbean School of Architecture|2016
+K|AutoCAD, SketchUp, rendering, client presentations
+OK|Produces 3D visualisations for clients.
+NO|Registered architect.
+
+J|Junior Graphic Designer|Bright Ink Agency|Kingston, Jamaica|entry
+Requirements
+- [[Adobe Photoshop]] and [[Illustrator]]
+- A good eye for [[typography]]
+- A portfolio
+Preferred
+- {{InDesign}}
+
+J|Print Designer|Gazette Publishing|Port of Spain, Trinidad|mid
+Must know [[InDesign]] [[layout]] and [[prepress]] preparation.
+{{Branding}} work is a plus.
+
+J|Product Designer|Lattice Labs|Remote - Americas|senior
+What you'll need: 5 years in [[UX design]], [[user research]], [[prototyping]] in [[Figma]].
+Nice to have: {{design systems}}, {{HTML and CSS}}, {{accessibility}}.
+
+J|Video Editor|Pulse Media|Montego Bay, Jamaica|junior
+Duties: cut promos and social clips.
+Required: [[Premiere Pro]], [[video editing]].
+Preferred: {{After Effects}}, {{motion graphics}}.
+
+J|CAD Technician|Fulton Architects|Bridgetown, Barbados|mid
+Essential: [[AutoCAD]], [[3D modelling]] and [[technical drawing]].
+Desirable: {{Revit}}.
+
+F|sales|sales
+
+R|Damion Forrester|entry
+S|Outgoing retail assistant who enjoys selling.
+W|Sales Assistant|Shoe Palace|2024-06|present
+-Help customers choose footwear and suggest accessories
+-Restock shelves
+E|CSEC|Calabar High School|2023
+K|selling, customer service, cash register
+OK|Suggests accessories to customers.
+NO|Top salesperson nationally.
+
+R|Nicola Henry|mid
+S|Pharmaceutical sales representative.
+W|Medical Sales Representative|Caribmed Distributors|2020-03|present
+-Visit doctors and pharmacies to present products
+-Meet quarterly sales targets and record visits in a CRM
+E|Bachelor of Science in Biology|University of the Blue Hills|2019
+C|driver|Driver's Licence|Island Traffic Authority|2018
+K|territory management, CRM, product presentations, negotiation
+OK|Presents products to doctors and pharmacies.
+NO|Exceeded targets by 150%.
+
+R|Victor Olumide|senior
+S|Regional sales manager for building materials.
+W|Regional Sales Manager|StoneCraft Materials|2017-07|present
+-Lead nine representatives across the island
+-Forecast revenue and set targets
+-Manage key contractor accounts
+W|Sales Representative|StoneCraft Materials|2012-01|2017-06
+-Opened new hardware store accounts
+E|Diploma in Business Administration|Management Institute of Kingston|2011
+K|sales management, forecasting, key account management, coaching
+OK|Leads nine sales representatives.
+NO|Holds an MBA.
+
+R|Cindy Lue|junior
+S|Telesales agent.
+W|Telesales Agent|ConnectPlus|2022-08|present
+-Make outbound calls to sell internet packages
+-Log leads and follow up
+K|cold calling, lead generation, persistence, data entry
+OK|Makes outbound sales calls.
+NO|Manages enterprise accounts.
+
+R|Rohan Bailey|career_change
+S|Agricultural officer moving into farm-supply sales.
+W|Extension Officer|Rural Agricultural Development|2016-05|present
+-Advise farmers on crop protection
+-Demonstrate equipment at field days
+E|Associate Degree in Agriculture|College of Agriculture Science|2015
+C|driver|Driver's Licence|Island Traffic Authority|2012
+K|agronomy, presentations, relationship building
+OK|Advises farmers on crop protection.
+NO|Five years in agricultural sales.
+
+J|Retail Sales Associate|Fashion Lane|Kingston, Jamaica|entry
+We want [[customer service]], [[selling]] ability and [[cash handling]]. Weekend [[availability]] required.
+
+J|Sales Representative|HealthLink Supplies|Montego Bay, Jamaica|mid
+Requirements
+- [[Field sales]] experience with [[sales targets]]
+- A [[!driver|valid driver's licence]]
+- [[Negotiation]]
+Preferred
+- A {{science degree}}
+- {{CRM}} software
+
+J|Sales Manager|Apex Building Products|Kingston, Jamaica|senior
+Must have: [[leading a sales team]], [[revenue forecasting]], [[key account management]], 7 years in sales.
+Nice to have: {{MBA}}, {{construction industry}} knowledge.
+
+J|Inside Sales Agent|CloudVoice|Remote - Caribbean|junior
+Duties: call prospects and book demonstrations.
+Required: [[outbound calling]], [[lead generation]], [[follow-up]].
+Preferred: {{SaaS}} experience.
+
+J|Agricultural Sales Officer|GreenGrow Supplies|May Pen, Jamaica|mid
+Essential: knowledge of [[crop protection]] and [[agronomy]], [[relationship building]], [[!driver|driver's licence]].
+Desirable: {{sales}} background.
+
+F|transport|logistics
+
+R|Wayne Douglas|entry
+S|New driver with a clean record.
+W|Van Helper|CityLink Parcels|2025-02|present
+-Load parcels and collect signatures
+E|CSEC|Holmwood Technical|2024
+C|driver|Private Motor Vehicle Licence|Island Traffic Authority|2025
+K|punctuality, map reading, lifting
+OK|Collects delivery signatures.
+NO|Licensed to drive articulated trucks.
+
+R|Neville Barnett|mid
+S|Heavy goods driver.
+W|Truck Driver|Interisland Haulage|2018-09|present
+-Drive container trucks between the port and warehouses
+-Complete pre-trip inspections and logbooks
+C|hgv|Class C Commercial Driver's Licence|Island Traffic Authority|2017
+K|defensive driving, vehicle inspection, load securing
+OK|Completes pre-trip vehicle inspections.
+NO|Drove 2 million accident-free kilometres.
+
+R|Joy Ann Mitchell|senior
+S|Fleet supervisor.
+W|Fleet Supervisor|Distribution Direct|2017-03|present
+-Schedule 35 drivers and vehicles
+-Track fuel use and arrange servicing
+-Investigate accidents
+W|Transport Clerk|Distribution Direct|2013-01|2017-02
+-Prepared trip sheets
+E|Diploma in Transport and Logistics|Caribbean Maritime University|2016
+K|fleet management, scheduling, fuel monitoring, GPS tracking, team supervision
+OK|Schedules 35 drivers and vehicles.
+NO|Cut fuel costs by 25%.
+
+R|Devaughn Scott|junior
+S|Bus driver.
+W|Bus Driver|Municipal Transit|2022-04|present
+-Drive scheduled routes and collect fares
+C|ppv|Public Passenger Vehicle Licence|Island Traffic Authority|2022
+K|passenger safety, cash handling, route knowledge
+OK|Collects fares on scheduled routes.
+NO|Certified driving instructor.
+
+R|Hopeton Graham|mid
+S|Motorcycle courier and dispatcher.
+W|Courier|FastTrack Deliveries|2019-06|present
+-Deliver documents across Kingston by motorcycle
+W|Dispatcher|FastTrack Deliveries|2021-01|2023-03
+-Assigned jobs to riders by radio
+C|driver|Motorcycle Licence|Island Traffic Authority|2019
+K|navigation, time management, radio dispatch
+P|overlap
+OK|Delivers documents by motorcycle.
+NO|Manages the company's fleet budget.
+
+J|Delivery Driver|Island Pharmacy Delivery|Kingston, Jamaica|entry
+Requirements: a [[!driver|driver's licence]], [[punctuality]] and [[customer service]].
+Preferred: knowledge of {{Kingston roads}}.
+
+J|Commercial Truck Driver|Western Haul|Moncton, New Brunswick|mid
+You must hold a [[!hgv|commercial driver's licence]] and carry out [[vehicle inspections]] and [[load securement]].
+{{Long-haul}} experience is preferred.
+
+J|Fleet Manager|Caribbean Beverage Distribution|Spanish Town, Jamaica|senior
+Required
+- [[Fleet management]]
+- [[Driver scheduling]]
+- [[Vehicle maintenance planning]]
+Preferred
+- {{GPS tracking}} systems
+- {{Budgeting}}
+
+J|Shuttle Driver|Airport Transfers Ltd|Montego Bay, Jamaica|junior
+Must have a [[!ppv|public passenger vehicle licence]] and care for [[passenger safety]].
+{{Cash handling}} is an advantage.
+
+J|Transport Scheduler|Metro Logistics|Portmore, Jamaica|mid
+Duties: plan daily runs and assign riders.
+Required: [[route planning]], [[dispatching]], [[time management]].

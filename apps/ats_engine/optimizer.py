@@ -206,6 +206,10 @@ def optimise(
     missing = best_result["missing_required"] + best_result["missing_preferred"]
     report = {
         "original_score": baseline["overall"],
+        "comparison": [
+            {"category": name, "before": before_value, "after": best_result["categories"][name]}
+            for name, before_value in baseline["categories"].items()
+        ],
         "optimised_score": best_result["overall"],
         "improvements": applied,
         "keywords_added": sorted(after - before),
