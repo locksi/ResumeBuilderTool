@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load ui %}{% block content %}<h1>Email</h1>
+<div class="card fields"><h2>Outgoing notifications</h2>
+<p>Server: {{ smtp.host }}:{{ smtp.port }} ({{ smtp.security }}), from {{ smtp.sender }} <span class="muted">from {{ smtp.source }} settings</span></p>
+{% if not delivery_allowed %}<p class="alert">This server would send real email, which is switched off. Messages are held until an operator sets EMAIL_ALLOW_REAL=1.</p>{% endif %}
+<form method="post">{% csrf_token %}<button class="btn-ghost" name="action" value="test">Send me a test message</button></form>
+{% if user.is_staff %}<form method="post" class="mt-4">{% csrf_token %}<input type="hidden" name="action" value="smtp">
+<p><label for="smtp-host">Server</label><input id="smtp-host" name="host" value="{{ smtp.host }}"></p>
+<p><label for="smtp-port">Port</label><input id="smtp-port" name="port" type="number" value="{{ smtp.port }}"></p>
+<p><label for="smtp-security">Security</label><select id="smtp-security" name="security"><option value="starttls" {% if smtp.security == "starttls" %}selected{% endif %}>STARTTLS</option><option value="ssl" {% if smtp.security == "ssl" %}selected{% endif %}>SSL</option><option value="none" {% if smtp.security == "none" %}selected{% endif %}>None (local test server)</option></select></p>
+<p><label for="smtp-user">User name</label><input id="smtp-user" name="username" value="{{ smtp.username }}" autocomplete="off"></p>
+<p><label for="smtp-pass">Password (leave empty to keep)</label><input id="smtp-pass" name="password" type="password" autocomplete="new-password"></p>
+<p><label for="smtp-from">From address</label><input id="smtp-from" name="sender" type="email" value="{% if smtp.source == 'saved' %}{{ smtp.sender }}{% endif %}"></p>
+<button class="btn">Save</button> <button class="btn-ghost" name="clear" value="1">Use environment settings</button></form>{% endif %}</div>
+
+<div class="card"><h2>Connected mailboxes</h2><p class="muted">Read only. Only messages that look like replies about applications are kept.</p>
+<table><tr><th>Candidate</th><th>Mailbox</th><th>Last checked</th><th></th></tr>
+{% for a in accounts %}<tr><td>{{ a.candidate }}</td><td>{{ a.get_kind_display }} {{ a.username }}</td><td>{{ a.last_sync_at|default:"never" }}{% if a.last_error %} <span class="badge">{{ a.last_error }}</span>{% endif %}</td>
+<td><form method="post" action="{% url 'mailbox_action' a.pk %}" class="row">{% csrf_token %}<button class="btn-ghost" name="action" value="sync">Check now</button><button class="btn-ghost" name="action" value="disconnect">Disconnect</button></form></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">None connected. You can still upload .eml files under Recruiter Messages.</td></tr>{% endfor %}</table></div>
+
+<div class="grid2"><div class="card fields"><h2>Connect with IMAP</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="imap">
+<p><label for="imap-cand">Candidate</label><select id="imap-cand" name="candidate">{% for c in candidates %}<option value="{{ c.pk }}">{{ c.full_name }}</option>{% endfor %}</select></p>
+<p><label for="imap-host">IMAP server</label><input id="imap-host" name="host" required></p>
+<p><label for="imap-port">Port</label><input id="imap-port" name="port" type="number" value="993"></p>
+<p><label for="imap-user">User name</label><input id="imap-user" name="username" autocomplete="off" required></p>
+<p><label for="imap-pass">App password</label><input id="imap-pass" name="password" type="password" autocomplete="new-password" required></p>
+<button class="btn">Connect and check</button></form></div>
+<div class="card fields"><h2>Connect Gmail or Microsoft</h2>
+{% for kind, label, ready, env in oauth %}<form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="action" value="{{ kind }}">
+<p><label for="{{ kind }}-cand">Candidate for {{ label }}</label><select id="{{ kind }}-cand" name="candidate">{% for c in candidates %}<option value="{{ c.pk }}">{{ c.full_name }}</option>{% endfor %}</select></p>
+<button class="btn" {% if not ready %}disabled{% endif %}>Connect {{ label }}</button>{% if not ready %}<p class="muted">Not set up: the operator must provide {{ env.0 }} and {{ env.1 }}.</p>{% endif %}</form>{% endfor %}</div></div>{% endblock %}

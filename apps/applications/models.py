@@ -24,6 +24,7 @@ class ApplicationPolicy(BaseModel):
     max_per_week = models.PositiveSmallIntegerField(default=50)
     max_per_company_per_week = models.PositiveSmallIntegerField(default=2)
     company_cooldown_days = models.PositiveSmallIntegerField(default=0)
+    follow_up_days = models.PositiveSmallIntegerField(default=10, help_text="Remind after this many days without a reply (0 = never)")
     require_verified_eligibility = models.BooleanField(default=True)
     allowed_countries = models.JSONField(default=list, blank=True)
 

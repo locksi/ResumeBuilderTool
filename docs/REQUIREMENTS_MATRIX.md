@@ -275,6 +275,11 @@ and per-category before-and-after reports (tests: `tests/test_ats_evaluation.py`
 Audit defects A1 (modes) and A8 (edits not attached) are fixed; assisted applications added
 (`tests/test_assisted.py`, [APPLICATION_INTEGRATIONS.md](APPLICATION_INTEGRATIONS.md)).
 
+## M16 update
+
+Mailbox monitoring (IMAP, Gmail, Microsoft Graph), outgoing mail settings and follow-up reminders were added
+(`tests/test_mailbox.py`, [EMAIL.md](EMAIL.md)).
+
 ## Baseline (before any Phase 2 code change)
 
 Run on 2027-01-01 against commit `8629c3c`, PostgreSQL and Redis on localhost, Chromium installed.

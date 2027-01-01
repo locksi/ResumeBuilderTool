@@ -182,7 +182,10 @@ EMAIL_PORT = int(env("EMAIL_PORT", "1025"))
 EMAIL_HOST_USER = env("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS")
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL")
 EMAIL_TIMEOUT = 20
+# Mail server names that may resolve to private addresses, for local test servers.
+MAIL_PRIVATE_HOSTS = env_list("MAIL_PRIVATE_HOSTS")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "careerpilot@localhost")
 
 CELERY_BROKER_URL = REDIS_URL
@@ -197,6 +200,8 @@ CELERY_BEAT_SCHEDULE = {
     "expire-jobs": {"task": "apps.jobs.tasks.expire_jobs", "schedule": 3600.0},
     "deliver-outbox": {"task": "apps.notifications.tasks.deliver_outbox", "schedule": 60.0},
     "auto-prepare": {"task": "apps.applications.tasks.auto_prepare", "schedule": 1800.0},
+    "check-mailboxes": {"task": "apps.notifications.tasks.check_mailboxes", "schedule": 900.0},
+    "follow-ups": {"task": "apps.notifications.tasks.follow_ups", "schedule": 86400.0},
     "exchange-rates": {"task": "apps.jobs.tasks.refresh_exchange_rates", "schedule": 86400.0},
     "daily-summary": {"task": "apps.notifications.tasks.daily_summaries", "schedule": 86400.0},
     "reconcile-stuck-submissions": {"task": "apps.applications.tasks.reconcile_stuck", "schedule": 600.0},

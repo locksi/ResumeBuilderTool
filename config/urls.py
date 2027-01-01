@@ -8,6 +8,7 @@ from apps.web import views_accounts as acc
 from apps.web import views_ai as ai
 from apps.web import views_applications as app
 from apps.web import views_candidates as cand
+from apps.web import views_email as mail
 from apps.web import views_jobs as jobs
 from apps.web import views_resumes as res
 
@@ -78,5 +79,8 @@ urlpatterns = [
     path("applications/<uuid:pk>/evidence/<uuid:evidence>/", app.evidence_screenshot, name="evidence_screenshot"),
     path("notifications/", app.notification_list, name="notifications"),
     path("analytics/", app.analytics, name="analytics"),
+    path("settings/email/", mail.email_settings, name="email_settings"),
+    path("settings/email/oauth/<str:kind>/callback/", mail.email_oauth_callback, name="email_oauth_callback"),
+    path("settings/email/<uuid:pk>/", mail.mailbox_action, name="mailbox_action"),
     path("administration/", app.administration, name="administration"),
 ]

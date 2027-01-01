@@ -29,3 +29,4 @@
 - No load, accessibility or independent security testing. UI checked by HTTP tests, not by a person across browsers.
 - No real platform submission exists: Greenhouse, Lever and Ashby need the employer's key. Applications there are
   completed by the person, and their record of it is not independently verified.
+- Gmail and Microsoft sign-in have never been run against the real services.

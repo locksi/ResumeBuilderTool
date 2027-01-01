@@ -3,7 +3,9 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 
-from . import service
+from . import mailbox, service
+from .inbox import ConsentMissing
+from .models import MailAccount
 
 
 @shared_task
@@ -21,3 +23,20 @@ def daily_summaries():
         data = dashboard(Candidate.objects.for_user(user))
         body = "\n".join(f"{k.replace('_', ' ').title()}: {v}" for k, v in data["counts"].items())
         service.enqueue(user, "daily_summary", f"daily:{today}", f"CareerPilot daily summary — {today}", body)
+
+
+@shared_task
+def check_mailboxes():
+    checked = 0
+    for account in MailAccount.objects.select_related("candidate"):
+        try:
+            mailbox.sync(account)
+            checked += 1
+        except (ConsentMissing, mailbox.MailError):
+            continue  # recorded on the account and shown in settings
+    return checked
+
+
+@shared_task
+def follow_ups():
+    return service.follow_up_reminders()

@@ -40,3 +40,24 @@ class RecruiterMessage(BaseModel):
     class Meta:
         ordering = ["-created_at"]
         constraints = [models.UniqueConstraint(fields=["candidate", "message_id"], name="uniq_recruiter_message")]
+
+
+class MailAccount(BaseModel):
+    class Kind(models.TextChoices):
+        IMAP = "imap", "IMAP"
+        GMAIL = "gmail", "Gmail"
+        MICROSOFT = "microsoft", "Microsoft 365 / Outlook"
+
+    candidate = models.ForeignKey("candidates.Candidate", on_delete=models.CASCADE, related_name="mail_accounts")
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    host = models.CharField(max_length=253, blank=True)
+    port = models.PositiveIntegerField(default=993)
+    use_ssl = models.BooleanField(default=True)
+    username = models.CharField(max_length=254, blank=True)
+    secret_encrypted = models.TextField()  # IMAP password or OAuth refresh token
+    last_sync_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=200, blank=True)
+    last_counts = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["candidate", "kind"], name="uniq_mail_account")]

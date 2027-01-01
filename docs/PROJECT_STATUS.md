@@ -14,8 +14,8 @@ Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). Origin
 | M13 Independent ATS validation | done, with a limit: the 110/110 set is developer-authored; third-party labels cover skill spans only ([ATS_EVALUATION.md](ATS_EVALUATION.md)) |
 | M14 Job discovery expansion | done except CaribbeanJobs (no permitted feed found) ([JOB_SOURCES.md](JOB_SOURCES.md)) |
 | M15 Application integration readiness | done for assisted applications; no platform permits applicant API submission ([APPLICATION_INTEGRATIONS.md](APPLICATION_INTEGRATIONS.md)) |
-| M16 Email integration | IN_PROGRESS |
-| M17 Interface and browser acceptance | NOT_STARTED |
+| M16 Email integration | done; IMAP and SMTP verified against a local server, Gmail and Microsoft only with mocks (no OAuth clients) ([EMAIL.md](EMAIL.md)) |
+| M17 Interface and browser acceptance | IN_PROGRESS |
 | M18 Production readiness | NOT_STARTED |
 | M19 End-to-end acceptance | NOT_STARTED |
 

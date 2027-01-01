@@ -6,8 +6,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import Membership
+from apps.applications.models import Application
 from apps.core.storage import read_private
 
+from . import smtp
 from .models import NotificationOutbox
 
 MAX_ATTEMPTS = 5
@@ -117,9 +119,34 @@ def recruiter_response(message):
 
 def delivery_allowed() -> bool:
     """Real mail servers are used only when explicitly enabled."""
-    if settings.EMAIL_ALLOW_REAL or not settings.EMAIL_BACKEND.endswith("smtp.EmailBackend"):
+    current = smtp.effective()
+    if settings.EMAIL_ALLOW_REAL or (current["source"] == "environment" and not settings.EMAIL_BACKEND.endswith("smtp.EmailBackend")):
         return True
-    return settings.EMAIL_HOST in LOCAL_HOSTS
+    return current["host"] in LOCAL_HOSTS
+
+
+def follow_up_reminders() -> int:
+    """One reminder per application that has had no reply for the candidate's chosen number of days."""
+    waiting = Application.objects.filter(state="AWAITING_RESPONSE", submitted_at__isnull=False).select_related("job", "candidate__policy")
+    count = 0
+    for application in waiting:
+        policy = getattr(application.candidate, "policy", None)
+        days = policy.follow_up_days if policy else 10
+        if not days or timezone.now() - application.submitted_at < dt.timedelta(days=days) or application.messages.exists():
+            continue
+        for user in recipients(application.candidate):
+            before = NotificationOutbox.objects.count()
+            enqueue(
+                user,
+                "follow_up",
+                f"followup:{application.pk}",
+                f"No reply yet — {application.job.title} — {application.job.company}",
+                f"Submitted {application.submitted_at:%Y-%m-%d}. Consider a short follow-up.\n"
+                f"{settings.SITE_URL}/applications/{application.pk}/",
+                application.candidate,
+            )
+            count += NotificationOutbox.objects.count() - before
+    return count
 
 
 def deliver_pending(limit: int = 50) -> dict:
@@ -136,7 +163,7 @@ def deliver_pending(limit: int = 50) -> dict:
                 continue
             item.attempts += 1
             try:
-                message = EmailMessage(item.subject, item.body, settings.DEFAULT_FROM_EMAIL, [item.user.email])
+                message = EmailMessage(item.subject, item.body, smtp.effective()["sender"], [item.user.email], connection=smtp.connection())
                 for attachment in item.attachments:
                     message.attach(attachment["filename"], read_private(attachment["path"]), "application/pdf")
                 message.send()
