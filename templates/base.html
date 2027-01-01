@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false}'>
 <title>{% block title %}CareerPilot AI{% endblock %}</title>
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'css/app.css' %}">
 <script src="{% static 'js/app.js' %}"></script>
 <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
@@ -24,7 +25,7 @@
 <div class="flex flex-col md:flex-row">
 {% if user.is_authenticated %}
 <nav id="sidebar" class="nav hidden md:block md:w-52 shrink-0 p-3" aria-label="Main">
-  <a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'candidates' %}">Candidate Profiles</a><a href="{% url 'resumes' %}">Resume Library &amp; Builder</a><a href="{% url 'ats' %}">ATS Analyzer</a><a href="{% url 'jobs' %}">Job Discovery</a><a href="{% url 'recommended' %}">Recommended Jobs</a><a href="{% url 'jobs' %}?saved=1">Saved Jobs</a><a href="{% url 'applications' %}?queue=1">Application Queue</a><a href="{% url 'applications' %}">Applications</a><a href="{% url 'recruiter_messages' %}">Recruiter Messages</a><a href="{% url 'letters' %}">Cover Letters</a><a href="{% url 'preparation' %}">Interview Preparation</a><a href="{% url 'analytics' %}">Analytics</a><a href="{% url 'notifications' %}">Notifications</a><a href="{% url 'account' %}">Settings</a><a href="{% url 'email_settings' %}">Email</a><a href="{% url 'ai_settings' %}">AI Providers</a><a href="{% url 'administration' %}">Administration</a>
+  <a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'candidates' %}">Candidate Profiles</a><a href="{% url 'resumes' %}">Resume Library &amp; Builder</a><a href="{% url 'ats' %}">ATS Analyzer</a><a href="{% url 'jobs' %}">Job Discovery</a><a href="{% url 'recommended' %}">Recommended Jobs</a><a href="{% url 'jobs' %}?saved=1">Saved Jobs</a><a href="{% url 'applications' %}?queue=1">Application Queue</a><a href="{% url 'applications' %}">Applications</a><a href="{% url 'recruiter_messages' %}">Recruiter Messages</a><a href="{% url 'letters' %}">Cover Letters</a><a href="{% url 'screening_index' %}">Screening Answers</a><a href="{% url 'preparation' %}">Interview Preparation</a><a href="{% url 'analytics' %}">Analytics</a><a href="{% url 'notifications' %}">Notifications</a><a href="{% url 'account' %}">Settings</a><a href="{% url 'email_settings' %}">Email</a><a href="{% url 'ai_settings' %}">AI Providers</a><a href="{% url 'administration' %}">Administration</a>
 </nav>
 {% endif %}
 <main id="main" class="min-w-0 flex-1 p-4 md:p-6">
@@ -32,4 +33,5 @@
   {% block content %}{% endblock %}
 </main>
 </div>
+<div id="busy" role="status" class="hidden fixed bottom-4 right-4 rounded-lg border bg-white dark:bg-slate-900 px-4 py-2 shadow">Working…</div>
 </body></html>

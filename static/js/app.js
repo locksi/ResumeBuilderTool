@@ -9,6 +9,13 @@
     document.getElementById("menu")?.addEventListener("click", function () {
       document.getElementById("sidebar").classList.toggle("hidden");
     });
+    // Loading state: uploads, AI calls and syncs take a while. The page stays usable, so downloads are unaffected.
+    const busy = document.getElementById("busy");
+    document.addEventListener("submit", function (event) {
+      if (event.submitter?.name === "export") return;
+      busy?.classList.remove("hidden");
+    });
+    addEventListener("pageshow", () => busy?.classList.add("hidden"));
     document.body.addEventListener("htmx:afterSwap", function (event) {
       if (event.target.id === "save-status") {
         const frame = document.getElementById("preview");

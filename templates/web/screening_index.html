@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block content %}<h1>Screening Answers</h1>
+<div class="card"><p class="muted mb-2">Stored answers are kept per candidate.</p><ul>{% for c in candidates %}<li><a href="{% url 'screening' c.pk %}">{{ c.full_name }}</a></li>{% empty %}<li class="muted">No candidates yet.</li>{% endfor %}</ul></div>{% endblock %}

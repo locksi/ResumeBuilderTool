@@ -280,6 +280,18 @@ Audit defects A1 (modes) and A8 (edits not attached) are fixed; assisted applica
 Mailbox monitoring (IMAP, Gmail, Microsoft Graph), outgoing mail settings and follow-up reminders were added
 (`tests/test_mailbox.py`, [EMAIL.md](EMAIL.md)).
 
+## M14 update
+
+Remote OK, We Work Remotely, Job Bank, Jamaican OSC circulars, RSS/Atom and employer career pages were added, with
+expiry, cross-source deduplication, pay normalisation, currency conversion and sponsorship wording
+(`tests/test_discovery.py`, [JOB_SOURCES.md](JOB_SOURCES.md)). CaribbeanJobs is BLOCKED: no feed or permission found.
+
+## M17 update
+
+Browser tests cover the interface ([BROWSER_ACCEPTANCE.md](BROWSER_ACCEPTANCE.md)). Fixed from the rows above: access
+grants have a screen, Screening Answers is in the navigation, custom error pages and a loading state exist (A5 now
+leaves only Compose resource limits).
+
 ## Baseline (before any Phase 2 code change)
 
 Run on 2027-01-01 against commit `8629c3c`, PostgreSQL and Redis on localhost, Chromium installed.

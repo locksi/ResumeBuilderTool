@@ -2,16 +2,18 @@ import json
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from apps.accounts.models import Membership, User
 from apps.accounts.services import current_organization
 from apps.applications.models import ScreeningAnswer
 from apps.applications.policy import policy_for
 from apps.applications.screening import normalise
 from apps.candidates import services
-from apps.candidates.models import SECTION_MODELS, CandidateConsent, CandidatePreference, has_consent
+from apps.candidates.models import SECTION_MODELS, CandidateAccess, CandidateConsent, CandidatePreference, has_consent
 from apps.core import audit
 from apps.documents.files import InvalidDocument
 from apps.documents.models import Document
@@ -50,6 +52,8 @@ def candidate_detail(request, pk):
             "c": candidate,
             "sections": sections,
             "consents": consents,
+            "can_manage_access": _can_manage_access(request.user, candidate),
+            "grants": candidate.access_grants.select_related("user"),
             "documents": candidate.documents.all(),
             "resumes": candidate.resumes.all()[:10],
             "years": services.total_experience_years(candidate),
@@ -255,3 +259,39 @@ def screening(request, pk):
             )
             return redirect("screening", pk)
     return render(request, "web/screening.html", {"c": candidate, "form": form, "answers": candidate.screening_answers.all()})
+
+
+def _can_manage_access(user, candidate) -> bool:
+    return Membership.objects.filter(user=user, organization_id=candidate.organization_id, role__in=["owner", "admin"]).exists()
+
+
+@login_required
+@require_POST
+def candidate_access(request, pk):
+    """Owners and admins decide who with limited access may see or edit one candidate."""
+    candidate = get_candidate(request, pk)
+    if not _can_manage_access(request.user, candidate):
+        raise PermissionDenied("Only a workspace owner or admin can change access")
+    if grant_id := request.POST.get("revoke"):
+        grant = get_object_or_404(candidate.access_grants, pk=grant_id)
+        grant.delete()
+        audit.record("candidate.access_revoked", actor=request.user, target=candidate)
+        return redirect("candidate", pk)
+    user = User.objects.filter(email__iexact=request.POST.get("email", "").strip(), is_active=True).first()
+    if user is None:
+        messages.error(request, "No account has that email address. Ask them to register first.")
+        return redirect("candidate", pk)
+    membership, _ = Membership.objects.get_or_create(
+        user=user, organization_id=candidate.organization_id, defaults={"role": Membership.Role.LIMITED}
+    )
+    if membership.role != Membership.Role.LIMITED:
+        messages.info(request, "That person already has access to every candidate in this workspace.")
+    else:
+        CandidateAccess.objects.update_or_create(candidate=candidate, user=user, defaults={"can_edit": bool(request.POST.get("can_edit"))})
+        audit.record("candidate.access_granted", actor=request.user, target=candidate, user=str(user.pk))
+    return redirect("candidate", pk)
+
+
+@login_required
+def screening_index(request):
+    return render(request, "web/screening_index.html", {"candidates": candidates_for(request)})

@@ -2,10 +2,9 @@
 
 ## Not built (NOT_STARTED)
 - Submission adapters for any real recruitment platform.
-- Gmail API (OAuth), Microsoft Graph and IMAP mail monitoring. Recruiter mail is pasted or uploaded as `.eml`.
+- A CaribbeanJobs source (no feed or permission found).
 - S3-compatible storage backend; Alpine.js.
 - Neural embeddings in matching and ATS scoring (available through the AI gateway, not yet used there).
-- Job sources beyond Greenhouse, Lever, Ashby, Remotive, URL and paste.
 - Undo/redo and side-by-side preview of the original document.
 - Screens for ATS weights and custom cron schedules.
 - MFA recovery codes, account self-deletion, automatic data retention.
@@ -26,7 +25,10 @@
 - Browser interception re-sends request bodies; unusual uploads that cannot be reproduced are blocked.
 - The larger evaluation set was written by the developer; no third party has validated it and no real applicants'
   documents were used.
-- No load, accessibility or independent security testing. UI checked by HTTP tests, not by a person across browsers.
+- No load, accessibility or independent security testing. The interface is tested in Chromium only
+  ([BROWSER_ACCEPTANCE.md](BROWSER_ACCEPTANCE.md)).
 - No real platform submission exists: Greenhouse, Lever and Ashby need the employer's key. Applications there are
   completed by the person, and their record of it is not independently verified.
 - Gmail and Microsoft sign-in have never been run against the real services.
+- Vacancy pay, deadlines and sponsorship are read from wording and can be wrong or missed. Sources can change their
+  format, and feed sources read at most 15 detail pages per sync.

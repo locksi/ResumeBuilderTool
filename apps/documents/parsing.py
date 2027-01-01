@@ -124,6 +124,21 @@ def split_sections(text: str) -> dict[str, list[str]]:
     return sections
 
 
+def _trim(text: str) -> str:
+    """Drop separators and stray brackets from the ends of a heading, keeping pairs such as "Acme (Jamaica)"."""
+    while True:
+        before = text
+        text = re.sub(r"\(\s*\)", "", text).strip(" |,-–—")
+        if text.startswith(")") or (text.startswith("(") and ")" not in text):
+            text = text[1:]
+        elif text.endswith("(") or (text.endswith(")") and "(" not in text):
+            text = text[:-1]
+        elif text.startswith("(") and text.endswith(")") and text.count("(") == 1:
+            text = text[1:-1]
+        if text == before:
+            return text
+
+
 def _split_title_employer(text: str) -> tuple[str, str]:
     for separator in (r"\s+[—–|]\s+", r"\s+-\s+", r"\s+at\s+", r",\s+"):
         parts = re.split(separator, text, maxsplit=1)
@@ -148,7 +163,7 @@ def _experience(lines: list[str], kind: str) -> list[dict]:
     starts = []
     for position, i in enumerate(anchors):
         floor = anchors[position - 1] + 1 if position else 0
-        remainder = DATE_RANGE.sub("", lines[i]).strip(" ()|,-–—")
+        remainder = _trim(DATE_RANGE.sub("", lines[i]))
         start = i
         if len(remainder) < 3 or (not _split_title_employer(remainder)[1] and i - 1 >= floor):
             while (
@@ -167,8 +182,8 @@ def _experience(lines: list[str], kind: str) -> list[dict]:
         start = starts[position]
         stop = starts[position + 1] if position + 1 < len(anchors) else len(lines)
         match = DATE_RANGE.search(lines[anchor])
-        head = [lines[i] for i in range(start, anchor)] + [DATE_RANGE.sub("", lines[anchor]).strip(" ()|,-–—")]
-        head = [h.strip(" ()|,-–—") for h in head if h.strip(" ()|,-–—")]
+        head = [lines[i] for i in range(start, anchor)] + [DATE_RANGE.sub("", lines[anchor])]
+        head = [_trim(h) for h in head if _trim(h)]
         title, employer = _split_title_employer(head[0]) if head else ("", "")
         if not employer and len(head) > 1:
             employer = head[1]
@@ -208,8 +223,8 @@ def _education(lines: list[str]) -> list[dict]:
     for line in lines:
         text = BULLET.sub("", line)
         dates = SINGLE_DATE.findall(text)
-        stripped = SINGLE_DATE.sub("", DATE_RANGE.sub("", text)).strip(" ()|,-–—")
-        stripped = re.sub(r"\b(expected|in progress|present|current)\b", "", stripped, flags=re.I).strip(" ()|,-–—")
+        stripped = _trim(SINGLE_DATE.sub("", DATE_RANGE.sub("", text)))
+        stripped = _trim(re.sub(r"\b(expected|in progress|present|current)\b", "", stripped, flags=re.I))
         if DEGREE.search(text):
             degree, institution = _split_title_employer(stripped)
             items.append(
@@ -236,7 +251,7 @@ def _certifications(lines: list[str], kind: str) -> list[dict]:
         text = BULLET.sub("", line)
         dates = SINGLE_DATE.findall(text)
         stripped = SINGLE_DATE.sub("", text)
-        stripped = re.sub(r"\b(issued|expires?|valid (?:until|to))\b:?", "", stripped, flags=re.I).strip(" ()|,-–—")
+        stripped = _trim(re.sub(r"\b(issued|expires?|valid (?:until|to))\b:?", "", stripped, flags=re.I))
         if len(stripped) < 2:
             continue
         name, issuer = _split_title_employer(stripped) if re.search(r"\s[—–|-]\s", stripped) else (stripped, "")
