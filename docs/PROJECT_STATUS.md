@@ -45,7 +45,7 @@ The matrix shows that several of these rows overstated completeness; it takes pr
 ## Test results
 See [TESTING.md](TESTING.md). Benchmark: [ATS_ENGINE.md](ATS_ENGINE.md).
 
-GitHub Actions passed on `218b95d` (checks with coverage floor and dependency audit, secret scan, image build).
+GitHub Actions passed on `fdbedb8` (checks with coverage floor and dependency audit, secret scan, image build).
 
 ## Defects found by testing and fixed
 - Chromium resent a POST after a dropped connection, so one click could file two applications.

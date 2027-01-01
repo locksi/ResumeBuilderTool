@@ -22,17 +22,17 @@ The live tests read four public job APIs. They submit nothing and need no key.
 | `test_web_api.py`, `test_services.py` | workflow through the web, API, auth/MFA, tasks, provider adapters with fake transports |
 | `test_celery_redis.py` | a real worker over a real Redis broker |
 
-## Last local run (2026-12-29)
+## Last local run (2027-01-01, M19)
 
 | Check | Result |
 |---|---|
-| `pytest --cov=apps` | 123 passed, 4 skipped (live), 92% line coverage, 9.5 minutes |
-| `pytest -m live` with `CP_LIVE_TESTS=1` | 4 passed |
-| ruff check, ruff format, mypy | clean (mypy without django-stubs; a few line-level ignores) |
-| `makemigrations --check` | no changes |
+| `pytest` | 197 passed, 5 skipped (live) |
+| `pytest --cov=apps` | 91% line coverage |
+| ruff check, ruff format, mypy, `makemigrations --check` | clean |
 | pip-audit | one advisory, Pillow CVE-2026-137940, no fix available, unused code path |
-| gitleaks over history | no leaks |
-| Docker stack smoke test and backup/restore | passed (run by hand) |
+| Docker stack smoke test, load, backup/restore, outages | see [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) |
 
-Not done: load tests, accessibility audit, cross-browser checks, independent security test, failure injection for
-database or Redis outages.
+Also covered since Phase 2: browser, end-to-end, concurrency, mailbox, discovery, operations and ATS evaluation tests.
+The mailbox round trip is skipped unless GreenMail listens on 127.0.0.1:3143.
+
+Not done: accessibility audit, cross-browser checks, independent security test.
