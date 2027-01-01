@@ -1,0 +1,28 @@
+{
+  "eligibility": "ELIGIBLE",
+  "match_score": 79.8,
+  "ats_estimate_before": 78.4,
+  "ats_estimate_after": 78.4,
+  "missing_qualifications": [
+    "SAP",
+    "Forklift"
+  ],
+  "submission_result": "confirmed",
+  "site_received": {
+    "fields": [
+      "email",
+      "full_name",
+      "phone"
+    ],
+    "files": [
+      "Marsha_Gay_Campbell_Cover_Letter_Cockpit_Country_Foods_fictional.pdf",
+      "Marsha_Gay_Campbell_Resume_Cockpit_Country_Foods_fictional.pdf"
+    ]
+  },
+  "state": "AWAITING_RESPONSE",
+  "reference": "MOCK-0001",
+  "notification": {
+    "subject": "Successfully Applied \u2014 Supply Chain Officer \u2014 Cockpit Country Foods (fictional)",
+    "attachments": 0
+  }
+}

@@ -278,7 +278,7 @@ def submit(application_id) -> str:
 
     attempt = ApplicationAttempt.objects.create(application=application, adapter=GenericFormAdapter.name, dry_run=policy.dry_run)
     kinds = [k for k in ("resume", "cover_letter") if k in documents]
-    with local_copies([documents[k].path for k in kinds]) as copies:
+    with local_copies([(documents[k].path, documents[k].filename) for k in kinds]) as copies:
         for kind, path in zip(kinds, copies, strict=True):
             setattr(plan, f"{kind}_path", path)
         result = GenericFormAdapter(answer_question, before_submit).run(plan)

@@ -1,0 +1,12 @@
+{
+  "@context": "https://schema.org",
+  "@type": "JobPosting",
+  "title": "Supply Chain Officer",
+  "identifier": {"@type": "PropertyValue", "value": "SC-2027-04"},
+  "hiringOrganization": {"@type": "Organization", "name": "Cockpit Country Foods (fictional)"},
+  "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Kingston", "addressCountry": "JM"}},
+  "employmentType": "FULL_TIME",
+  "datePosted": "2026-12-28",
+  "validThrough": "2027-03-31",
+  "description": "<p>We are hiring a supply chain officer to look after imports of packaging and ingredients.</p><h3>Responsibilities</h3><ul><li>Coordinate inbound shipments and customs clearance.</li><li>Maintain inventory records and report shortages.</li><li>Arrange transport between the port and our plant.</li></ul><h3>Requirements</h3><ul><li>At least 3 years of experience in logistics or supply chain</li><li>Inventory management</li><li>Microsoft Excel</li><li>Customs documentation</li><li>Degree or associate degree in a related field</li></ul><h3>Nice to have</h3><ul><li>SAP</li><li>Forklift certification</li></ul>"
+}

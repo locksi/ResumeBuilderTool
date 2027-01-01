@@ -35,6 +35,9 @@ uv run python scripts/evaluate_ats.py --embeddings all-minilm
 | Optimiser: reports improved / mean change | 16 of 55 / +4.61 | 21 of 55 / +3.24 | 11 of 55 / +1.15 | **14 of 55 / +0.99** |
 | Optimiser: reports adding an unsupported claim (integrity check) | 0 | 0 | 0 | **0** |
 
+A parser fix made during M19 (wrapped skill lists) was rerun afterwards: development skill F1 moved from 0.898 to
+0.905, and no test-split figure changed (`results.json`, `after-m19-parser-fixes`).
+
 Random ranking would put 0.09 relevant resumes in each top five.
 
 ## Public human-annotated sentences (test splits, after)

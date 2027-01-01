@@ -166,3 +166,10 @@ def test_page_limit_trims_bullets(alex):
 def test_layout_settings_cannot_inject_css():
     cleaned = clean_settings({"font": "x; } body { display:none", "accent": "red;}", "font_size": "999"})
     assert cleaned["font"] == "" and cleaned["accent"] == "" and cleaned["font_size"] == 13.0
+
+
+def test_a_skill_list_wrapped_over_two_lines_is_not_split():
+    from apps.documents.parsing import parse_resume
+
+    parsed = parse_resume("Alex Doe\nSkills\nScheduling, Microsoft Excel, Customer\nservice, Filing\n")
+    assert [s["name"] for s in parsed["skills"]] == ["Scheduling", "Microsoft Excel", "Customer service", "Filing"]

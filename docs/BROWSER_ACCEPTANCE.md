@@ -40,6 +40,8 @@ Every named route in `config/urls.py` was requested except `email_oauth_callback
 - Not every combination of every form field; validation errors are mostly covered by the server-side tests.
 - OAuth mailbox connection, and real AI models through the interface (see `docs/AI_PROVIDERS.md` for live model tests).
 
+The end-to-end run with new inputs is in [FINAL_REPORT.md](FINAL_REPORT.md).
+
 ## Screenshots
 
 All show synthetic data.

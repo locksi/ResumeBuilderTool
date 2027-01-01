@@ -1,6 +1,7 @@
 """Feed parsing, pay, dates, expiry and de-duplication. Fixtures mirror the shape of the real feeds."""
 
 import datetime as dt
+import json
 
 import httpx
 import pytest
@@ -176,3 +177,13 @@ def test_job_bank_labels_do_not_run_into_values():
     job = feeds.jobbank_detail(page, raw(description=""))
     assert "secret" not in job.description and "Advertised until 2027-01-21" in job.description
     assert vacancy_facts.salary(job.description)["min"] == 2220
+
+
+@pytest.mark.parametrize(("code", "iso"), [("JM", "JM"), ("CA", "CA"), ("US", "US"), ("GB", "GB")])
+def test_country_codes_in_structured_data_are_understood(code, iso):
+    from apps.ats_engine.job_analysis import countries_in
+    from apps.jobs.raw import job_posting
+
+    data = {"@type": "JobPosting", "title": "Clerk", "jobLocation": {"address": {"addressLocality": "Town", "addressCountry": code}}}
+    posting = job_posting(f'<script type="application/ld+json">{json.dumps(data)}</script>', "https://example.org/j")
+    assert countries_in(posting.location) == [iso]

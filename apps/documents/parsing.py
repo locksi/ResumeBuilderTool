@@ -272,7 +272,14 @@ def _certifications(lines: list[str], kind: str) -> list[dict]:
 
 def _skills(lines: list[str]) -> list[dict]:
     seen, items = set(), []
+    joined: list[str] = []
     for line in lines:
+        # A comma-separated list wrapped by the page: "…, Customer" / "service" is one skill.
+        if joined and re.search(r"[,;]", joined[-1]) and line[:1].islower():
+            joined[-1] += " " + line
+        else:
+            joined.append(line)
+    for line in joined:
         text = BULLET.sub("", line)
         category = ""
         if ":" in text:

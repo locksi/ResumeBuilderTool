@@ -50,8 +50,8 @@ def test_private_files_can_live_in_an_s3_bucket(db, settings, monkeypatch):
         boto3.client("s3", region_name="us-east-1").create_bucket(Bucket="cp-private")
         path, digest = save_private("documents/x", "txt", b"hello")
         assert read_private(path) == b"hello" and len(digest) == 64
-        with local_copies([path]) as copies:
-            assert open(copies[0], "rb").read() == b"hello" and copies[0].endswith(path.rsplit("/", 1)[-1])
+        with local_copies([(path, "Alex_Resume.txt")]) as copies:
+            assert open(copies[0], "rb").read() == b"hello" and copies[0].endswith("/Alex_Resume.txt")
         head = boto3.client("s3", region_name="us-east-1").head_object(Bucket="cp-private", Key=path)
         assert head["ServerSideEncryption"] == "AES256"
         delete_private(path)

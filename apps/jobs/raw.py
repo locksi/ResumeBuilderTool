@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from bs4 import BeautifulSoup
 
+from apps.ats_engine.job_analysis import COUNTRY_NAMES
+
 
 class SourceError(RuntimeError):
     pass
@@ -48,6 +50,11 @@ def iso_datetime(value) -> dt.datetime | None:
         return None
 
 
+def country_name(code: str) -> str:
+    """schema.org often gives ISO codes ("JM"); spell out the ones location matching knows."""
+    return next((name.title() for name, known in COUNTRY_NAMES.items() if known == str(code).strip().upper() and len(name) > 3), code)
+
+
 def job_posting(page: str, url: str) -> RawJob | None:
     """The first schema.org JobPosting in a page's structured data."""
     for script in BeautifulSoup(page, "html.parser").find_all("script", type="application/ld+json"):
@@ -64,6 +71,7 @@ def job_posting(page: str, url: str) -> RawJob | None:
                 address = location.get("address") or {}
                 country = address.get("addressCountry")
                 country = country.get("name") if isinstance(country, dict) else country
+                country = country_name(country) if country and len(str(country).strip()) == 2 else country
                 return RawJob(
                     external_id="",
                     title=item.get("title", ""),

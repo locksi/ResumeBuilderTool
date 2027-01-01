@@ -45,12 +45,16 @@ def delete_private(path: str) -> None:
 
 
 @contextmanager
-def local_copies(paths: list[str]) -> Iterator[list[str]]:
-    """Temporary local files for tools that need a path (the browser upload). Names are kept."""
+def local_copies(files: list[tuple[str, str]]) -> Iterator[list[str]]:
+    """Temporary local copies of (stored path, file name) pairs, for the browser upload.
+
+    The name is what the receiving site sees, so it is the document's own name, not the random storage name.
+    """
     with tempfile.TemporaryDirectory() as folder:
         copies = []
-        for path in paths:
-            target = Path(folder) / Path(path).name
+        for index, (path, name) in enumerate(files):
+            target = Path(folder) / str(index) / Path(name).name
+            target.parent.mkdir()
             target.write_bytes(read_private(path))
             copies.append(str(target))
         yield copies

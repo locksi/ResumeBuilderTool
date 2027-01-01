@@ -71,7 +71,7 @@ def test_url_import_prefers_structured_data(monkeypatch):
     page = '<html><head><script type="application/ld+json">{"@type":"JobPosting","title":"Analyst","hiringOrganization":{"name":"Acme"},"jobLocation":{"address":{"addressLocality":"Kingston","addressCountry":"JM"}},"description":"&lt;p&gt;SQL&lt;/p&gt;"}</script></head><body></body></html>'
     monkeypatch.setattr(sources, "safe_get", lambda url, **kw: httpx.Response(200, text=page))
     raw = sources.fetch_url("https://acme.example/job")
-    assert (raw.title, raw.company, raw.location, raw.description) == ("Analyst", "Acme", "Kingston, JM", "SQL")
+    assert (raw.title, raw.company, raw.location, raw.description) == ("Analyst", "Acme", "Kingston, Jamaica", "SQL")
     body = "<html><h1>Technician</h1><main>" + "<p>Maintain networks and servers.</p>" * 20 + "</main></html>"
     monkeypatch.setattr(sources, "safe_get", lambda url, **kw: httpx.Response(200, text=body))
     assert sources.fetch_url("https://acme.example/j").title == "Technician"
