@@ -11,3 +11,16 @@ class RewrittenBullets(_Out):
 
 class CoverLetterDraft(_Out):
     paragraphs: list[str]
+
+
+class SummaryDraft(_Out):
+    summary: str
+
+
+class InterviewQuestions(_Out):
+    technical: list[str]
+    behavioural: list[str]
+
+
+class ConnectionReply(_Out):
+    reply: str

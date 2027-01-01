@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block content %}<h1>{{ resume.name }}</h1>
+{% extends "base.html" %}{% load ui %}{% block content %}<h1>{{ resume.name }}</h1>
 <div id="save-status" role="status">{% if problems %}<div class="alert">Not supported by the confirmed profile:<ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}</div>
 <div class="grid2">
 <form method="post" action="{% url 'resume_action' resume.pk 'save' %}" class="fields" hx-post="{% url 'resume_autosave' resume.pk %}" hx-trigger="change delay:400ms, keyup delay:1200ms" hx-target="#save-status">{% csrf_token %}
@@ -22,10 +22,13 @@
 </div>{% endfor %}
 <div class="card row"><input name="new_title" placeholder="New custom section" aria-label="New section title" class="!w-64"><button class="btn-ghost" formaction="{% url 'resume_action' resume.pk 'add' %}">Add section</button>
 <button class="btn-ghost" formaction="{% url 'resume_action' resume.pk 'reset' %}">Rebuild from profile</button></div>
+<div class="card"><div class="row"><button class="btn-ghost" formaction="{% url 'resume_action' resume.pk 'ai_bullets' %}">Reword bullets with AI</button>
+<button class="btn-ghost" formaction="{% url 'resume_action' resume.pk 'ai_summary' %}">Draft summary with AI</button></div>
+<p class="muted mt-1">Bullets: {{ ai_bullets.label }}. Summary: {{ ai_summary.label }}. Suggestions that add anything not in your profile are discarded.</p></div>
 <div class="card row"><input name="note" placeholder="Version note" aria-label="Version note" class="!w-64"><button class="btn">Save version</button></div>
 </form>
 <div><div class="card"><h2>Preview</h2><p class="muted">On-screen preview; page breaks appear in the PDF.</p><iframe id="preview" title="Resume preview" src="{% url 'resume_preview' resume.pk %}" class="w-full h-[70vh] bg-white"></iframe></div>
-<div class="card"><h2>Versions</h2><table>{% for v in versions %}<tr><td>v{{ v.number }} <span class="muted">{{ v.note }}</span></td><td class="row">
+<div class="card"><h2>Versions</h2><table>{% for v in versions %}<tr><td>v{{ v.number }} <span class="muted">{{ v.note }}</span>{% if v.meta.ai|ai_source %} <span class="badge">{{ v.meta.ai|ai_source }}</span>{% endif %}</td><td class="row">
 <a href="{% url 'version_export' v.pk 'pdf' %}">PDF</a><a href="{% url 'version_export' v.pk 'docx' %}">DOCX</a><a href="{% url 'version_export' v.pk 'txt' %}">TXT</a><a href="{% url 'version_export' v.pk 'md' %}">MD</a><a href="{% url 'version_export' v.pk 'json' %}">JSON</a>
 {% if v.number > 1 %}<a href="{% url 'version_compare' v.pk %}">Compare</a>{% endif %}
 <form method="post" action="{% url 'version_restore' v.pk %}">{% csrf_token %}<button class="btn-ghost">Restore</button></form></td></tr>{% endfor %}</table></div></div>

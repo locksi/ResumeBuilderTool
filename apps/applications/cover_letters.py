@@ -7,7 +7,7 @@ from docx import Document as Docx
 
 from apps.ai_engine import gateway
 from apps.ai_engine.schemas import CoverLetterDraft
-from apps.ats_engine.integrity import Evidence, unsupported_in_text
+from apps.ats_engine.integrity import PARTIAL, Evidence, rewrite_problems, unsupported_in_text
 from apps.ats_engine.similarity import cosine
 from apps.ats_engine.taxonomy import find_terms
 from apps.resumes.render import html_to_pdf
@@ -87,7 +87,12 @@ def create(candidate, job, style: str = "formal", motivation: str = "", use_ai: 
         payload = {"draft_paragraphs": paragraphs, "evidence": evidence.text[:6000], "job_title": job.title}
         try:
             result, info = gateway.complete("cover_letter", payload, CoverLetterDraft, candidate=candidate)
-            problems = check_text("\n".join(result.paragraphs), "\n".join(paragraphs), candidate, job, evidence)
+            written, original = "\n".join(result.paragraphs), "\n".join(paragraphs)
+            problems = check_text(written, original, candidate, job, evidence)
+            source = f"{original}\n{evidence.text}\n{job.title}\n{job.company}"
+            problems += [p for p in rewrite_problems(source, written) if not p.startswith("drops")]
+            if len(PARTIAL.findall(written)) < len(PARTIAL.findall(original)):
+                problems.append("drops that the candidate only helped or took part")
             if problems:
                 meta["ai_rejected"] = problems[:5]
             else:

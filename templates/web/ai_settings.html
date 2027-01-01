@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load ui %}{% block content %}<h1>AI providers</h1>
+<p class="muted mb-3">Deterministic checks (parsing, ATS estimate, eligibility, matching) never use a model. The tasks below do.
+Providers marked "external" receive candidate text and need that candidate's consent; a local Ollama keeps it on this server.</p>
+<div class="card"><h2>What each task uses now</h2><table><tr><th>Task</th><th>Provider and model</th><th>Where data goes</th></tr>
+{% for r in routes %}<tr><td>{{ r.description }}</td><td>{% if r.active.simulated %}<span class="badge">simulated</span> {% endif %}{{ r.active.label }}</td><td>{% if not r.active.provider %}—{% elif r.active.external %}external{% else %}stays on this server{% endif %}</td></tr>{% endfor %}</table></div>
+{% if operator %}
+<div class="card"><h2>Task routing</h2>{% for r in routes %}<form method="post" class="row mb-2">{% csrf_token %}<input type="hidden" name="action" value="route"><input type="hidden" name="task" value="{{ r.task }}">
+<span class="w-52 font-medium">{{ r.description }}</span>
+<select name="provider" aria-label="Provider for {{ r.task }}" class="!w-52"><option value="">Server default</option>{% for n, l in names %}<option value="{{ n }}" {% if r.saved.provider == n %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input name="model" value="{{ r.saved.model }}" placeholder="Model (default)" aria-label="Model for {{ r.task }}" class="!w-52">
+<select name="fallback_provider" aria-label="Fallback for {{ r.task }}" class="!w-52"><option value="">No fallback</option>{% for n, l in names %}<option value="{{ n }}" {% if r.saved.fallback_provider == n %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input name="fallback_model" value="{{ r.saved.fallback_model }}" placeholder="Fallback model" aria-label="Fallback model for {{ r.task }}" class="!w-52">
+<button class="btn-ghost">Save</button></form>{% endfor %}</div>
+{% for p in providers %}<div class="card" id="provider-{{ p.name }}"><h2>{{ p.label }}
+<span class="badge">{% if not p.enabled %}disabled{% elif p.configured %}configured{% else %}not configured{% endif %}</span>
+{% if p.simulated %}<span class="badge">simulated</span>{% elif p.external %}<span class="badge">external</span>{% else %}<span class="badge">local</span>{% endif %}</h2>
+{% if p.simulated %}<p class="muted">Fixed rules, no model. Used for tests and as a default that costs nothing.</p>{% else %}
+<form method="post" class="fields row">{% csrf_token %}<input type="hidden" name="action" value="provider"><input type="hidden" name="provider_name" value="{{ p.name }}">
+<label>Model <input name="default_model" value="{{ p.saved.default_model }}" placeholder="{{ p.model|default:'choose after testing' }}"></label>
+<label>Base URL <input name="base_url" value="{{ p.saved.base_url }}" placeholder="{{ p.base_url }}"></label>
+<label>API key <input type="password" name="api_key" autocomplete="off" placeholder="{% if p.has_key %}stored (leave blank to keep){% else %}none{% endif %}"></label>
+<label>USD per 1M input tokens <input name="input_price" value="{{ p.saved.input_price|default_if_none:'' }}" inputmode="decimal"></label>
+<label>USD per 1M output tokens <input name="output_price" value="{{ p.saved.output_price|default_if_none:'' }}" inputmode="decimal"></label>
+<label><input type="checkbox" name="clear_key"> Remove stored key</label>
+<label><input type="checkbox" name="enabled" {% if p.enabled %}checked{% endif %}> Enabled</label>
+<button class="btn">Save</button></form>{% endif %}
+<form method="post" class="row mt-2">{% csrf_token %}<input type="hidden" name="action" value="test"><input type="hidden" name="provider_name" value="{{ p.name }}">
+<input name="model" placeholder="Model to try (optional)" aria-label="Model to test" class="!w-64"><button class="btn-ghost">Test connection</button></form>
+{% with c=p.saved.last_check %}{% if c %}<div class="alert mt-2" role="status">{% if c.ok %}Connection OK{% else %}Connection failed{% endif %}{% if c.simulated %} (simulated: no model ran){% endif %}
+{% if c.model %} · model {{ c.model }}{% endif %}{% if c.latency_ms %} · {{ c.latency_ms }} ms{% endif %}{% if c.reply %} · replied “{{ c.reply }}”{% endif %}
+{% if c.error %} · {{ c.error }}{% endif %} <span class="muted">{{ p.saved.last_check_at }}</span>
+{% if c.models %}<p class="muted">Available models: {{ c.models|slice:":40"|join:", " }}</p>{% endif %}</div>{% endif %}{% endwith %}</div>{% endfor %}
+<div class="card fields"><h2>Spending and rate limits</h2><form method="post" class="row">{% csrf_token %}<input type="hidden" name="action" value="budgets">
+<label>Daily USD <input name="daily" value="{{ budgets.daily }}" inputmode="decimal"></label>
+<label>Monthly USD <input name="monthly" value="{{ budgets.monthly }}" inputmode="decimal"></label>
+<label>Per candidate per day USD <input name="candidate_daily" value="{{ budgets.candidate_daily }}" inputmode="decimal"></label>
+<label>Requests per minute per provider (0 = no limit) <input name="requests_per_minute" value="{{ budgets.requests_per_minute }}" inputmode="numeric"></label>
+<button class="btn">Save limits</button></form><p class="muted">Costs are estimates from token counts and the prices above. Unpriced external models are counted high on purpose.</p></div>
+{% else %}<p class="muted">Only a server operator can change these settings.</p>{% endif %}
+<div class="card"><h2>Usage this month</h2><table><tr><th>Task</th><th>Provider</th><th>Model</th><th>Requests</th><th>Failed</th><th>Tokens in / out</th><th>Cost (USD)</th></tr>
+{% for u in usage %}<tr><td>{{ u.task|label }}</td><td>{{ u.provider }}{% if u.provider == "mock" %} <span class="badge">simulated</span>{% endif %}</td><td>{{ u.model }}</td><td>{{ u.requests }}</td><td>{{ u.failures }}</td><td>{{ u.tokens_in }} / {{ u.tokens_out }}</td><td>{{ u.cost }}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No AI requests yet.</td></tr>{% endfor %}</table></div>{% endblock %}

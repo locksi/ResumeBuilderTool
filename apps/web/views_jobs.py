@@ -7,6 +7,8 @@ from django.views.decorators.http import require_POST
 from pgvector.django import CosineDistance
 
 from apps.accounts.services import current_organization
+from apps.ai_engine import assist, gateway
+from apps.ai_engine import config as ai_config
 from apps.analytics.preparation import interview_pack, skill_gaps
 from apps.applications import cover_letters
 from apps.applications.models import CoverLetter
@@ -177,7 +179,23 @@ def interview(request, pk, job):
     record = get_job(request, job)
     if record.organization_id != candidate.organization_id:
         return redirect("jobs")
-    return render(request, "web/interview.html", {"c": candidate, "job": record, "pack": interview_pack(candidate, record)})
+    suggested = None
+    if request.method == "POST":
+        try:
+            suggested = assist.interview_questions(candidate, record)
+        except gateway.AIError as exc:
+            messages.error(request, str(exc))
+    return render(
+        request,
+        "web/interview.html",
+        {
+            "c": candidate,
+            "job": record,
+            "pack": interview_pack(candidate, record),
+            "suggested": suggested,
+            "ai": ai_config.describe("interview_questions"),
+        },
+    )
 
 
 @login_required
@@ -214,7 +232,7 @@ def letter_detail(request, pk):
             )
         messages.success(request, "Saved a new version. Prepare the application again to attach it.")
         return redirect("letter", new.pk)
-    return render(request, "web/letter.html", {"letter": letter, "styles": cover_letters.STYLES})
+    return render(request, "web/letter.html", {"letter": letter, "styles": cover_letters.STYLES, "ai": ai_config.describe("cover_letter")})
 
 
 @login_required

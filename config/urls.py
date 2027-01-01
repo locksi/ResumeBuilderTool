@@ -5,6 +5,7 @@ from django.views.generic import RedirectView
 
 from apps.core import views as core
 from apps.web import views_accounts as acc
+from apps.web import views_ai as ai
 from apps.web import views_applications as app
 from apps.web import views_candidates as cand
 from apps.web import views_jobs as jobs
@@ -29,6 +30,7 @@ urlpatterns = [
     path("accounts/reset/done/", auth_views.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
     path("settings/", acc.account, name="account"),
     path("settings/mfa/", acc.mfa, name="mfa"),
+    path("settings/ai/", ai.ai_settings, name="ai_settings"),
     path("", app.dashboard, name="dashboard"),
     path("candidates/", cand.candidate_list, name="candidates"),
     path("candidates/new/", cand.candidate_create, name="candidate_create"),

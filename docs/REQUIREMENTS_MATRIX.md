@@ -35,7 +35,7 @@ These are places where the product behaves differently from what its interface o
 | A4 | Submission limits are counted without a lock, so two workers submitting different jobs of one candidate at once can both pass a limit. Not yet reproduced. | `applications/engine.py`, `policy.py` | M18 |
 | A5 | No custom 403/404/500 pages; no resource limits in Compose although §33 asks for them. | `templates/`, `compose.yaml` | M17, M18 |
 | A6 | `docs/ROADMAP.md` (§4) was never created, and `DEPLOYMENT.md` has no per-distribution instructions (§33). | `docs/` | M11, M19 |
-| A7 | Provider `healthy()` checks exist but nothing calls them; no screen or endpoint shows provider health. | `ai_engine/providers.py` | M12 |
+| A7 | Provider `healthy()` checks exist but nothing calls them; no screen or endpoint shows provider health. | `ai_engine/providers.py` | fixed in M12 |
 | A8 | A user's edits to a cover letter or tailored resume never reach the application: "Prepare again" generates both afresh, although the letter page says preparing again will attach the edit. | `applications/engine.py::prepare`, `web/views_jobs.py::letter_detail` | M15 |
 
 ## §3–§6 Engineering rules, repository, stack, architecture
@@ -86,7 +86,7 @@ These are places where the product behaves differently from what its interface o
 | Section edit, reorder, custom, autosave | `resume_edit.html`, HTMX | `web` | VLE | Autosave in a real browser is not tested (M17) |
 | Versions, compare, restore, preview | `resumes/services.py` | `docs`, `web` | VLE | |
 | Undo/redo | versions only | none | PART | "where practical"; DEF |
-| AI rewriting in the editor, grammar correction, summary generation | AI rewrite only inside the optimiser | `ats` | PART | No button in the editor (M12) |
+| AI rewriting in the editor, grammar correction, summary generation | AI rewrite and summary buttons in the editor | tests/test_ai.py, real-model run | PART | Grammar-only correction not separate |
 | Regional conventions | page size by country | `docs` | PART | |
 | Length 1/2/3/auto | `fit_to_pages` | `docs` | VLE | |
 | Font, size, margins, spacing, accent, page size, section order | `templates_catalog.py` | `docs` | VLE | |
@@ -116,18 +116,18 @@ These are places where the product behaves differently from what its interface o
 
 | Req | Implementation | Verification | Status | Remaining |
 |---|---|---|---|---|
-| Anthropic, OpenAI, Gemini, compatible | `ai_engine/providers.py` | `svc` with fake HTTP | TWM | Live calls BLOCKED (no keys) (M12) |
-| Ollama | same | none specific | IU | M12 |
+| Anthropic, OpenAI, Gemini, compatible | `ai_engine/providers.py` | fake HTTP (`test_services`, `test_ai`) | TWM | Live calls BLOCKED (no keys) |
+| Ollama | native API adapter | `test_ai` live test, `scripts/evaluate_ai.py` | VLE | One 1.5B model on CPU measured |
 | Local embedding models | none | none | NS | M12 |
 | Mock provider | `MockProvider` | whole suite | VLE | |
-| Per-task provider/model configuration, switching | one global provider by env var | none | NS | M12 |
+| Per-task provider/model configuration, switching | Settings → AI Providers; `TaskRoute` | `test_ai` | VLE |  |
 | Structured output, schema validation, retry, timeout, fallback | `gateway.py` | `ats` | TWM | |
-| Rate limiting | none for AI calls | none | NS | M12 |
-| Token and cost accounting, daily/monthly limits | `AIRequest`, budgets | `ats::test_external_ai_needs_consent_and_budget` | TWM | No per-candidate budget; cost of unknown models is a deliberate over-estimate |
+| Rate limiting | per-provider requests per minute | `test_ai` | VLE |  |
+| Token and cost accounting, daily/monthly limits | `AIRequest`, global and per-candidate budgets, usage table | `test_ai`, `test_ats` | TWM | Prices for unpriced models are over-estimates; no paid call made |
 | Caching, prompt versioning | `gateway.py` | `ats` | PART | Cache hit path has no test |
-| Health checks | methods only (A7) | none | NS | M12 |
+| Health checks | connection test button with model discovery | `test_ai`, live run | VLE | No scheduled health check (M18) |
 | Consent, redaction | gateway | `ats` | PART | Redacts email and phone only; not configurable |
-| AI used per task (extraction, job analysis, screening, interview prep) | deterministic; AI only rewrites bullets and letters | read | PART | Optional AI tasks (M12) |
+| AI used per task (extraction, job analysis, screening, interview prep) | rewrite, summary, cover letter, interview questions, embeddings | `test_ai`, real-model run | PART | Extraction and job analysis stay deterministic; embeddings unused by matching (M13) |
 | Injection cannot grant permissions | gateway has no tools; integrity gate | `ats` | VLE | |
 
 ## §13–§15, §30 Discovery, eligibility, matching, risk
@@ -242,7 +242,7 @@ These are places where the product behaves differently from what its interface o
 | Retries, backoff, timeouts, locks, idempotency, separate submission queue | tasks, compose | `apps`, `svc` | PART | No dead-letter view or queue monitoring (M18) |
 | Structured logs, request ids, health, readiness | `core` | `web` | VLE | No task ids |
 | Prometheus metrics, Grafana | `/metrics`, provisioning | `web` | PART | Queue depth, durations, AI latency, document/browser failures missing (M18) |
-| Worker, AI, source, email health checks | none | none | NS | M12, M18 |
+| Worker, AI, source, email health checks | AI connection test; none for worker, source, email | `test_ai` | PART | M18 |
 | Compose services, volumes, health checks, restart, non-root | `compose.yaml` | smoke test, CI build | VLE | Resource limits (A5) |
 | Object storage (S3) | local `FileSystemStorage` only | none | NS | M18 |
 | Backup/restore scripts | `scripts/` | run once by hand | VLE | Not automated in tests |

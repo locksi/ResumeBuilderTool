@@ -10,8 +10,8 @@ Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). Origin
 | Milestone | Status |
 |---|---|
 | M11 Implementation audit and baseline | done: matrix written; baseline 123 passed, 4 live passed separately, 92% coverage |
-| M12 Real AI integration | IN_PROGRESS |
-| M13 Independent ATS validation | NOT_STARTED |
+| M12 Real AI integration | done for Ollama (real inference verified); Anthropic, OpenAI, Gemini tested with mocks only, no keys |
+| M13 Independent ATS validation | IN_PROGRESS |
 | M14 Job discovery expansion | NOT_STARTED |
 | M15 Application integration readiness | NOT_STARTED |
 | M16 Email integration | NOT_STARTED |
@@ -19,7 +19,10 @@ Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). Origin
 | M18 Production readiness | NOT_STARTED |
 | M19 End-to-end acceptance | NOT_STARTED |
 
-The audit found eight defects (A1–A8, listed in the matrix). None is fixed yet.
+The audit found eight defects (A1–A8, listed in the matrix). A7 (provider checks unused) is fixed.
+
+M12 testing also showed a real model turning "helped with resetting passwords" into "reset user passwords"; the
+fact check now rejects that. Results: [AI_EVALUATION.md](AI_EVALUATION.md).
 
 ## Phase 1 milestones (as recorded before the audit)
 

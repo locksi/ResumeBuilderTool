@@ -7,11 +7,13 @@ from django.utils import timezone
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
+from apps.ai_engine import assist, gateway
+from apps.ai_engine import config as ai_config
 from apps.ats_engine.document_checks import check_docx, check_pdf, parsing_score
 from apps.ats_engine.integrity import check
 from apps.ats_engine.job_analysis import analyze_job
 from apps.ats_engine.models import ATSAssessment
-from apps.ats_engine.optimizer import assess, optimise
+from apps.ats_engine.optimizer import ai_rewrite, assess, optimise
 from apps.ats_engine.scoring import score
 from apps.documents.files import InvalidDocument, validate_upload
 from apps.documents.parsing import parse_resume
@@ -24,6 +26,7 @@ from apps.resumes.schema import Header, Item, ResumeContent, Section
 from apps.resumes.templates_catalog import FONTS, PAGE_SIZES, TEMPLATES, clean_settings
 
 from .common import candidates_for, download, get_candidate
+from .templatetags.ui import ai_source
 
 
 def _resume(request, pk) -> Resume:
@@ -70,6 +73,8 @@ def resume_edit(request, pk):
             "settings": clean_settings(resume.settings),
             "versions": resume.versions.all(),
             "problems": check(content, resume.candidate),
+            "ai_bullets": ai_config.describe("rewrite_bullets"),
+            "ai_summary": ai_config.describe("professional_summary"),
         },
     )
 
@@ -103,6 +108,33 @@ def resume_autosave(request, pk):
     return render(request, "web/_saved.html", {"problems": problems, "resume": resume})
 
 
+def _ai_action(request, resume, content: ResumeContent, action: str):
+    """Apply AI wording that passes the fact checks, as a new version labelled with its source."""
+    try:
+        if action == "ai_bullets":
+            new, meta = ai_rewrite(content, resume.candidate)
+            if not meta:
+                messages.info(request, "There are no experience bullets to reword.")
+            else:
+                rejected = len(meta["bullets_rejected"])
+                summary = f"{meta['bullets_changed']} bullet(s) reworded, {rejected} suggestion(s) rejected by the fact check"
+                messages.success(request, f"{ai_source(meta)}: {summary}.")
+        else:
+            new, meta = assist.draft_summary(content, resume.candidate)
+            if meta["accepted"]:
+                messages.success(request, f"{ai_source(meta)}: summary replaced.")
+            else:
+                messages.error(request, f"{ai_source(meta)}: the suggestion was rejected ({'; '.join(meta['problems'])}).")
+    except gateway.AIError as exc:
+        messages.error(request, str(exc))
+        return redirect("resume", resume.pk)
+    resume.draft = new.model_dump()
+    resume.save()
+    if new != content:
+        services.save_version(resume, user=request.user, note="AI wording", meta={"ai": meta})
+    return redirect("resume", resume.pk)
+
+
 @login_required
 @require_POST
 def resume_action(request, pk, action):
@@ -120,6 +152,8 @@ def resume_action(request, pk, action):
         content.sections.append(Section(type="custom", title=title, items=[Item(bullets=["Describe this entry"])]))
     elif action == "reset":
         content = from_profile(resume.candidate, resume.template)
+    elif action in ("ai_bullets", "ai_summary"):
+        return _ai_action(request, resume, content, action)
     elif action != "save":
         raise Http404
     resume.draft = content.model_dump()

@@ -101,7 +101,7 @@ def test_optimiser_improves_without_inventing(alex):
 
 @pytest.mark.django_db
 def test_optimiser_rejects_hallucinating_ai(alex, monkeypatch):
-    def lie(task, system, payload, schema, model):
+    def lie(task, system, payload, schema, model, config=None):
         return Completion(json.dumps({"bullets": [b + " Led a 200 person Kubernetes migration." for b in payload["bullets"]]}), 1, 1, model)
 
     monkeypatch.setattr(PROVIDERS["mock"], "complete", lie)
@@ -142,7 +142,7 @@ def test_external_ai_needs_consent_and_budget(alex, settings, monkeypatch):
 
     seen = {}
 
-    def fake(task, system, payload, schema, model):
+    def fake(task, system, payload, schema, model, config=None):
         seen["payload"] = json.dumps(payload)
         return Completion('{"bullets": ["ok"]}', 1000, 1000, model)
 

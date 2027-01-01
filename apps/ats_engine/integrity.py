@@ -6,9 +6,52 @@ from apps.candidates.services import total_experience_years, trusted
 from apps.resumes.builder import month
 from apps.resumes.schema import ResumeContent
 
+from .similarity import tokens
 from .taxonomy import canonical_of, find_terms
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*%?")
+
+
+# Words that turn a duty into a claimed result or a claim of authority.
+CLAIMS = re.compile(
+    r"\b(reduc|increas|improv|sav|boost|grow|grew|cut|eliminat|achiev|award|success|significant|expert|lead|led|manag|direct|supervis|spearhead)\w*",
+    re.I,
+)
+# Wording that limits the candidate's part. Dropping it turns "helped with" into "did".
+PARTIAL = re.compile(r"\b(help|assist|support|contribut|particip|shadow|worked with|worked alongside|part of|involved in|trainee)\w*", re.I)
+PROPER = re.compile(r"\b[A-Z][A-Za-z0-9+#.-]*[A-Za-z0-9+#]")
+
+
+def rewrite_problems(original: str, rewritten: str) -> list[str]:
+    """Why a reworded sentence may say more than the sentence it came from. Empty means accept it.
+
+    Deliberately strict: a rejected rewrite only costs wording, an accepted invention costs the candidate.
+    """
+    problems = []
+    if not rewritten.strip():
+        return ["empty"]
+    old_numbers = {n.replace(",", "") for n in NUMBER.findall(original)}
+    new_numbers = {n.replace(",", "") for n in NUMBER.findall(rewritten)}
+    if new_numbers - old_numbers:
+        problems.append(f"adds figures: {', '.join(sorted(new_numbers - old_numbers))}")
+    if old_numbers - new_numbers:
+        problems.append("drops a figure")
+    if added := set(find_terms(rewritten)) - set(find_terms(original)):
+        problems.append(f"adds skills: {', '.join(sorted(added))}")
+    known = original.lower()
+    names = [w for i, w in enumerate(PROPER.findall(rewritten)) if w.lower() not in known and not (i == 0 and rewritten.startswith(w))]
+    if names:
+        problems.append(f"adds names: {', '.join(names[:5])}")
+    if PARTIAL.search(original) and not PARTIAL.search(rewritten):
+        problems.append("drops that the candidate only helped or took part")
+    old_stems = set(tokens(original))
+    new_claims = [m[0] for m in CLAIMS.finditer(rewritten) if not set(tokens(m[0])) & old_stems]
+    if new_claims:
+        problems.append(f"adds a claim: {', '.join(new_claims[:5])}")
+    added_stems = set(tokens(rewritten)) - old_stems
+    if len(added_stems) > max(2, round(0.35 * len(set(tokens(rewritten))))):
+        problems.append("introduces too much new wording")
+    return problems
 
 
 class Evidence:

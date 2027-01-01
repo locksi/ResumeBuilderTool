@@ -7,7 +7,7 @@ from apps.resumes.schema import ResumeContent, Section
 from apps.resumes.templates_catalog import clean_settings
 
 from .document_checks import check_rendered
-from .integrity import Evidence, check
+from .integrity import Evidence, check, rewrite_problems
 from .scoring import score
 from .similarity import cosine
 from .taxonomy import ALL_TERMS, canonical_of, find_terms
@@ -120,17 +120,32 @@ def _transforms(content: ResumeContent, job: dict, candidate, evidence: Evidence
             yield "Added a clearly labelled target-role headline", target
 
 
-def _ai_rewrite(content: ResumeContent, candidate) -> tuple[ResumeContent, dict]:
+def ai_rewrite(content: ResumeContent, candidate) -> tuple[ResumeContent, dict]:
+    """Reword experience bullets one role at a time; keep only rewrites that add nothing."""
     new = content.model_copy(deep=True)
     meta: dict = {}
+    changed, rejected = 0, []
     for section in new.sections:
         if section.type != "experience":
             continue
         for item in section.items:
-            if item.bullets:
-                result, meta = gateway.complete("rewrite_bullets", {"bullets": item.bullets}, RewrittenBullets, candidate=candidate)
-                if len(result.bullets) == len(item.bullets):
-                    item.bullets = result.bullets
+            if not item.bullets:
+                continue
+            result, meta = gateway.complete("rewrite_bullets", {"bullets": item.bullets}, RewrittenBullets, candidate=candidate)
+            if len(result.bullets) != len(item.bullets):  # type: ignore[attr-defined]
+                rejected.append({"original": item.bullets[0], "reason": ["the model returned a different number of bullets"]})
+                continue
+            accepted = []
+            for original, proposal in zip(item.bullets, result.bullets, strict=True):  # type: ignore[attr-defined]
+                if problems := rewrite_problems(original, proposal):
+                    rejected.append({"original": original, "proposal": proposal, "reason": problems})
+                    accepted.append(original)
+                else:
+                    changed += proposal != original
+                    accepted.append(proposal)
+            item.bullets = accepted
+    if meta:
+        meta = {**meta, "bullets_changed": changed, "bullets_rejected": rejected}
     return new, meta
 
 
@@ -179,7 +194,9 @@ def optimise(
             break
     if use_ai:
         try:
-            proposal, ai_meta = _ai_rewrite(best, candidate)
+            proposal, ai_meta = ai_rewrite(best, candidate)
+            if reasons := [r for item in ai_meta.get("bullets_rejected", []) for r in item["reason"]]:
+                rejected.append({"change": "Tightened bullet wording", "reason": list(dict.fromkeys(reasons))[:5]})
             consider("Tightened bullet wording", proposal)
         except gateway.AIError as exc:
             rejected.append({"change": "AI wording pass", "reason": [str(exc)]})

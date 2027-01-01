@@ -1,4 +1,6 @@
-{% extends "base.html" %}{% block content %}<h1>Interview preparation: {{ job.title }}</h1><p class="muted">{{ c.full_name }} · generated from the job text and your confirmed facts.</p>
+{% extends "base.html" %}{% load ui %}{% block content %}<h1>Interview preparation: {{ job.title }}</h1><p class="muted">{{ c.full_name }} · generated from the job text and your confirmed facts.</p>
+<div class="card"><form method="post" class="row">{% csrf_token %}<button class="btn-ghost">Suggest more questions with AI</button><span class="muted">{{ ai.label }}</span></form>
+{% if suggested %}<p class="mt-2"><span class="badge">{{ suggested.meta|ai_source }}</span></p><div class="grid2"><div><h3>Technical</h3><ul>{% for q in suggested.technical %}<li>{{ q }}</li>{% endfor %}</ul></div><div><h3>Behavioural</h3><ul>{% for q in suggested.behavioural %}<li>{{ q }}</li>{% endfor %}</ul></div></div>{% endif %}</div>
 <div class="grid2">
 <div class="card"><h2>Technical</h2><ul>{% for q in pack.technical %}<li>{{ q }}</li>{% endfor %}</ul><h2 class="mt-3">Behavioural</h2><ul>{% for q in pack.behavioural %}<li>{{ q }}</li>{% endfor %}</ul><h2 class="mt-3">Scenarios</h2><ul>{% for q in pack.scenarios %}<li>{{ q }}</li>{% endfor %}</ul></div>
 <div class="card"><h2>STAR outlines</h2>{% for a in pack.star_outlines %}<h3 class="mt-2">{{ a.question }}</h3><p><b>S:</b> {{ a.situation }}<br><b>T:</b> {{ a.task }}<br><b>A:</b> {{ a.action }}<br><b>R:</b> {{ a.result }}</p>{% empty %}<p class="muted">No matching experience to outline.</p>{% endfor %}</div>
