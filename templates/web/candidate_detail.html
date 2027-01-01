@@ -3,7 +3,7 @@
 <div class="row mb-3">
 <a class="btn-ghost" href="{% url 'candidate_edit' c.pk 'profile' %}">Edit details</a><a class="btn-ghost" href="{% url 'candidate_edit' c.pk 'preferences' %}">Job preferences</a><a class="btn-ghost" href="{% url 'candidate_edit' c.pk 'policy' %}">Application policy</a><a class="btn-ghost" href="{% url 'screening' c.pk %}">Screening answers</a>
 <form method="post" action="{% url 'rematch' c.pk %}">{% csrf_token %}<button class="btn-ghost">Match open jobs</button></form>
-<a class="btn-ghost" href="{% url 'candidate_export' c.pk %}">Export data</a><a class="btn-ghost" href="{% url 'candidate_delete' c.pk %}">Delete…</a></div>
+<a class="btn-ghost" href="{% url 'candidate_export' c.pk %}">Export data</a><a class="btn-ghost" href="{% url 'candidate_export' c.pk %}?files=1">Export with files</a><a class="btn-ghost" href="{% url 'candidate_delete' c.pk %}">Delete…</a></div>
 <div class="grid2">
 <div class="card"><h2>Profile</h2><p>{{ c.email }} · {{ c.phone }} · {{ c.city }} {{ c.country }}</p><p class="mt-2">{{ c.summary|default:"No summary." }}</p><p class="muted mt-2">{{ years }} years of dated, confirmed experience · profile version {{ c.profile_version }}{% if c.kill_switch %} · <b>submissions stopped</b>{% endif %}</p></div>
 <div class="card"><h2>Import documents</h2><form method="post" enctype="multipart/form-data" action="{% url 'upload' c.pk %}">{% csrf_token %}

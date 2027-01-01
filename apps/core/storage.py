@@ -1,15 +1,31 @@
-"""Private file storage. Local filesystem today; swap this object for an S3-compatible storage later."""
+"""Private file storage: the local filesystem, or an S3-compatible bucket when S3_BUCKET is set."""
 
 import hashlib
+import tempfile
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
 
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.core.files.storage import FileSystemStorage
+from django.core.files.storage import FileSystemStorage, Storage
 
 
-def private_storage() -> FileSystemStorage:
-    return FileSystemStorage(location=settings.PRIVATE_STORAGE_ROOT, base_url=None)
+def private_storage() -> Storage:
+    if not settings.S3_BUCKET:
+        return FileSystemStorage(location=settings.PRIVATE_STORAGE_ROOT, base_url=None)
+    from storages.backends.s3 import S3Storage
+
+    # Credentials come from the usual AWS_* variables or the host's role, never from the database.
+    return S3Storage(
+        bucket_name=settings.S3_BUCKET,
+        endpoint_url=settings.S3_ENDPOINT_URL or None,
+        region_name=settings.S3_REGION or None,
+        default_acl=None,
+        file_overwrite=False,
+        object_parameters={"ServerSideEncryption": "AES256"} if settings.S3_ENCRYPT else {},
+    )
 
 
 def save_private(folder: str, extension: str, data: bytes) -> tuple[str, str]:
@@ -26,3 +42,15 @@ def read_private(path: str) -> bytes:
 def delete_private(path: str) -> None:
     if path:
         private_storage().delete(path)
+
+
+@contextmanager
+def local_copies(paths: list[str]) -> Iterator[list[str]]:
+    """Temporary local files for tools that need a path (the browser upload). Names are kept."""
+    with tempfile.TemporaryDirectory() as folder:
+        copies = []
+        for path in paths:
+            target = Path(folder) / Path(path).name
+            target.write_bytes(read_private(path))
+            copies.append(str(target))
+        yield copies

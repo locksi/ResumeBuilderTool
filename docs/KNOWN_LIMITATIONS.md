@@ -3,15 +3,16 @@
 ## Not built (NOT_STARTED)
 - Submission adapters for any real recruitment platform.
 - A CaribbeanJobs source (no feed or permission found).
-- S3-compatible storage backend; Alpine.js.
+- Alpine.js.
 - Neural embeddings in matching and ATS scoring (available through the AI gateway, not yet used there).
 - Undo/redo and side-by-side preview of the original document.
 - Screens for ATS weights and custom cron schedules.
-- MFA recovery codes, account self-deletion, automatic data retention.
-- Dead-letter queue and Celery queue monitoring.
+- MFA recovery codes, account self-deletion.
+- Dead-letter queue; alert delivery (rules exist, no Alertmanager).
 - SaaS features: billing, subscriptions, plans (DEFERRED, milestone 10).
 
 ## Built with limits
+- S3 storage has only been tested against an in-process imitation (`moto`).
 - Parsing relies on English headings and dated job entries. Unusual layouts need manual correction in review.
 - The skill list is curated. Other requirements are only picked up from lines marked as requirements; recall on
   third-party annotated sentences is 0.13 to 0.19 ([ATS_EVALUATION.md](ATS_EVALUATION.md)).
@@ -25,7 +26,7 @@
 - Browser interception re-sends request bodies; unusual uploads that cannot be reproduced are blocked.
 - The larger evaluation set was written by the developer; no third party has validated it and no real applicants'
   documents were used.
-- No load, accessibility or independent security testing. The interface is tested in Chromium only
+- Load was measured for page reads only; no accessibility or independent security testing. The interface is tested in Chromium only
   ([BROWSER_ACCEPTANCE.md](BROWSER_ACCEPTANCE.md)).
 - No real platform submission exists: Greenhouse, Lever and Ashby need the employer's key. Applications there are
   completed by the person, and their record of it is not independently verified.

@@ -24,4 +24,6 @@ MFA secrets cannot be decrypted.
 | Source failing | the last error is shown on the Jobs page |
 | After restore | applications submitted after the backup are unknown to the system; check mail before enabling automation |
 
-There is no dead-letter queue or Celery queue monitoring.
+| Stuck in `QUEUED` | the reconciler sends it to the worker again after 15 minutes |
+
+`/metrics` reports queue depth and worker heartbeat age. There is no dead-letter queue.

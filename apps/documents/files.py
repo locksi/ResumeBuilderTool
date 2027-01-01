@@ -142,7 +142,7 @@ def extract_text(extension: str, data: bytes) -> tuple[str, bool]:
         if extension == "docx":
             return docx_text(data), False
         if extension in ("png", "jpg", "jpeg"):
-            return _ocr(Image.open(io.BytesIO(data))), True
+            return _ocr(Image.open(io.BytesIO(data), formats=("PNG", "JPEG"))), True
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             if len(pdf.pages) > MAX_PAGES:
                 raise InvalidDocument(f"PDF has more than {MAX_PAGES} pages.")

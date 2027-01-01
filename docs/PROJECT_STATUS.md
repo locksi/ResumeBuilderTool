@@ -16,7 +16,7 @@ Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). Origin
 | M15 Application integration readiness | done for assisted applications; no platform permits applicant API submission ([APPLICATION_INTEGRATIONS.md](APPLICATION_INTEGRATIONS.md)) |
 | M16 Email integration | done; IMAP and SMTP verified against a local server, Gmail and Microsoft only with mocks (no OAuth clients) ([EMAIL.md](EMAIL.md)) |
 | M17 Interface and browser acceptance | done in Chromium at three sizes; no other browsers, real devices or accessibility audit ([BROWSER_ACCEPTANCE.md](BROWSER_ACCEPTANCE.md)) |
-| M18 Production readiness | NOT_STARTED |
+| M18 Production readiness | done for a single-host trial; no independent security review, no real S3 or cloud ([PRODUCTION_READINESS.md](PRODUCTION_READINESS.md)) |
 | M19 End-to-end acceptance | NOT_STARTED |
 
 The audit found eight defects (A1–A8, listed in the matrix). A7 (provider checks unused) is fixed.

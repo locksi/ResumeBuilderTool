@@ -1,0 +1,21 @@
+# Alerts are shown in Prometheus. Delivering them needs an Alertmanager, which this file does not configure.
+groups:
+  - name: careerpilot
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="careerpilot"} == 0
+        for: 5m
+      - alert: WorkerSilent
+        expr: careerpilot_worker_heartbeat_age_seconds > 600
+        for: 5m
+      - alert: QueueBacklog
+        expr: careerpilot_queue_depth > 100
+        for: 15m
+      - alert: UncertainSubmissions
+        expr: careerpilot_applications{state="SUBMISSION_UNCERTAIN"} > 0
+      - alert: NotificationsFailing
+        expr: careerpilot_outbox{status="failed"} > 0
+        for: 30m
+      - alert: SourcesFailing
+        expr: careerpilot_source_failures > 5
+        for: 1h

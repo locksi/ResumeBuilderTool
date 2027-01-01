@@ -13,6 +13,7 @@ def submit_application(application_id: str):
 
 @shared_task
 def reconcile_stuck():
+    engine.requeue_waiting()
     return engine.reconcile_stuck()
 
 

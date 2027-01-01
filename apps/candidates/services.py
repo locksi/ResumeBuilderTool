@@ -1,12 +1,15 @@
 import datetime as dt
+import io
 import json
+import zipfile
+from pathlib import Path
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.forms.models import model_to_dict
 
 from apps.core import audit
-from apps.core.storage import delete_private
+from apps.core.storage import delete_private, read_private
 
 from .models import SECTION_MODELS, TRUSTED_STATUSES, Candidate
 
@@ -48,6 +51,27 @@ def export_candidate(candidate) -> dict:
     ]
     data["screening_answers"] = [model_to_dict(a) for a in candidate.screening_answers.all()]
     return json.loads(json.dumps(data, cls=DjangoJSONEncoder))
+
+
+def export_archive(candidate) -> bytes:
+    """The JSON export plus every stored file, as a ZIP."""
+    files = [(f"documents/{d.pk}-{d.original_name}", d.path) for d in candidate.documents.all()]
+    for application in candidate.applications.all():
+        files += [(f"applications/{application.pk}/{d.filename}", d.path) for d in application.documents.all()]
+        files += [
+            (f"applications/{application.pk}/evidence-{e.pk}{Path(e.screenshot_path).suffix}", e.screenshot_path)
+            for e in application.evidence.all()
+            if e.screenshot_path
+        ]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("candidate-export.json", json.dumps(export_candidate(candidate), indent=2))
+        for name, path in files:
+            try:
+                archive.writestr(name.replace("..", "_"), read_private(path))
+            except FileNotFoundError:
+                archive.writestr(name + ".missing.txt", "The stored file could not be found.")
+    return buffer.getvalue()
 
 
 @transaction.atomic

@@ -9,7 +9,7 @@ from apps.candidates.models import CandidateConsent, has_consent
 from apps.core.models import SystemSetting
 
 from .models import Application, ApplicationPolicy
-from .states import COMMITTED_STATES
+from .states import COMMITTED_STATES, IN_FLIGHT_STATES
 
 
 def policy_for(candidate) -> ApplicationPolicy:
@@ -61,8 +61,8 @@ def hard_blocks(application: Application) -> list[str]:
     if job.company and others.filter(job__company__iexact=job.company, job__title__iexact=job.title).exists():
         reasons.append("Duplicate: already applying or applied to this role at this company")
     now = timezone.now()
-    # An application counts from when it was submitted, or from its creation while still in flight.
-    recent = [(a.submitted_at or a.created_at, company_key(a.job.company)) for a in others.select_related("job")]
+    # An application counts from when it was submitted; one still in flight counts as today's.
+    recent = [(_counts_from(a, now), company_key(a.job.company)) for a in others.select_related("job")]
     if sum(when > now - dt.timedelta(days=1) for when, _ in recent) >= policy.max_per_day:
         reasons.append("Daily application limit reached")
     week = [(when, co) for when, co in recent if when > now - dt.timedelta(days=7)]
@@ -78,6 +78,16 @@ def hard_blocks(application: Application) -> list[str]:
     ):
         reasons.append("Company cooldown period is active")
     return reasons
+
+
+def _counts_from(application: Application, now: dt.datetime) -> dt.datetime:
+    if application.submitted_at:
+        return application.submitted_at
+    if application.state in IN_FLIGHT_STATES:
+        return now
+    # Outcome unknown: it may have been sent when it entered this state.
+    latest = application.transitions.order_by("-created_at").first()
+    return latest.created_at if latest else application.created_at
 
 
 def automation_reasons(application: Application) -> list[str]:

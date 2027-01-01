@@ -292,6 +292,12 @@ Browser tests cover the interface ([BROWSER_ACCEPTANCE.md](BROWSER_ACCEPTANCE.md
 grants have a screen, Screening Answers is in the navigation, custom error pages and a loading state exist (A5 now
 leaves only Compose resource limits).
 
+## M18 update
+
+A4 was reproduced (queued applications older than a day escaped limits) and fixed; A5 is fixed. Added S3-compatible
+storage, queue and worker metrics, alert rules, TLS override, resource limits, retention, full export and re-queueing.
+Evidence and remaining gaps: [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+
 ## Baseline (before any Phase 2 code change)
 
 Run on 2027-01-01 against commit `8629c3c`, PostgreSQL and Redis on localhost, Chromium installed.

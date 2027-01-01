@@ -9,6 +9,8 @@ redacted, but names and work history are sent), allow-listed application sites (
 server (notifications; document attachments only if you opt in). Job-source requests carry no candidate data, except
 that a search term you configure is sent to the provider.
 
-**Controls:** consent can be revoked; a candidate's data exports as JSON; deleting a candidate removes records and
-stored files (backups keep them until rotated). There is no automatic retention schedule and no account
-self-deletion screen. This is not legal advice; assess your obligations before storing other people's data.
+**Controls:** consent can be revoked; a candidate's data exports as JSON, or as a ZIP with the stored files; deleting a
+candidate removes records and stored files (backups keep them until rotated). `DATA_RETENTION_DAYS` (off by default)
+deletes generated exports and evidence screenshots of finished applications after that many days; uploads and records
+stay. There is no account self-deletion screen. This is not legal advice; assess your obligations before storing other
+people's data.

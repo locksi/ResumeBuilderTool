@@ -1,0 +1,29 @@
+# Production override: TLS at nginx, HTTPS-only cookies and redirects, no development mail server exposed.
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d
+# Needs TLS_CERT_DIR containing fullchain.pem and privkey.pem, and ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS,
+# SITE_URL and the EMAIL_* settings for your domain and mail provider.
+x-secure: &secure
+  SECURE_COOKIES: "1"
+  SECURE_SSL_REDIRECT: "1"
+  SECURE_HSTS_SECONDS: "${SECURE_HSTS_SECONDS:-31536000}"
+
+services:
+  web:
+    environment: *secure
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/ready/', headers={'Host':'localhost'}), timeout=5)"]
+  worker:
+    environment: *secure
+  submission-worker:
+    environment: *secure
+  scheduler:
+    environment: *secure
+  nginx:
+    ports: !override
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes: !override
+      - ./infrastructure/nginx/tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERT_DIR:?set TLS_CERT_DIR to the folder with fullchain.pem and privkey.pem}:/etc/nginx/certs:ro
+  development-mail:
+    ports: !reset []

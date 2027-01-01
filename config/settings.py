@@ -160,6 +160,11 @@ STORAGES = {
 
 # Private files are only ever served through authorised views; there is no MEDIA_URL.
 PRIVATE_STORAGE_ROOT = Path(env("PRIVATE_STORAGE_ROOT", str(BASE_DIR / "private")))
+S3_BUCKET = env("S3_BUCKET")
+S3_ENDPOINT_URL = env("S3_ENDPOINT_URL")
+S3_REGION = env("S3_REGION")
+S3_ENCRYPT = env_bool("S3_ENCRYPT")
+DATA_RETENTION_DAYS = int(env("DATA_RETENTION_DAYS", "0"))  # 0 keeps everything
 MAX_UPLOAD_BYTES = int(env("MAX_UPLOAD_MB", "10")) * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 FILE_UPLOAD_PERMISSIONS = 0o600
@@ -174,6 +179,10 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_COOKIES
 TRUST_PROXY = env_bool("TRUST_PROXY")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 X_FRAME_OPTIONS = "DENY"
+# Set these once TLS is in front of the application (compose.prod.yaml does).
+SECURE_HSTS_SECONDS = int(env("SECURE_HSTS_SECONDS", "0"))
+SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT")
+SECURE_REDIRECT_EXEMPT = [r"^health/$", r"^ready/$", r"^metrics$"]
 
 EMAIL_ALLOW_REAL = env_bool("EMAIL_ALLOW_REAL")
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -202,6 +211,14 @@ CELERY_BEAT_SCHEDULE = {
     "auto-prepare": {"task": "apps.applications.tasks.auto_prepare", "schedule": 1800.0},
     "check-mailboxes": {"task": "apps.notifications.tasks.check_mailboxes", "schedule": 900.0},
     "follow-ups": {"task": "apps.notifications.tasks.follow_ups", "schedule": 86400.0},
+    "heartbeat": {"task": "apps.core.tasks.heartbeat", "schedule": 60.0, "args": ["celery"]},
+    "heartbeat-submission": {
+        "task": "apps.core.tasks.heartbeat",
+        "schedule": 60.0,
+        "args": ["submission"],
+        "options": {"queue": "submission"},
+    },
+    "purge-old-files": {"task": "apps.core.tasks.purge_old_files", "schedule": 86400.0},
     "exchange-rates": {"task": "apps.jobs.tasks.refresh_exchange_rates", "schedule": 86400.0},
     "daily-summary": {"task": "apps.notifications.tasks.daily_summaries", "schedule": 86400.0},
     "reconcile-stuck-submissions": {"task": "apps.applications.tasks.reconcile_stuck", "schedule": 600.0},

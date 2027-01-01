@@ -132,6 +132,11 @@ def consent(request, pk, kind):
 def candidate_export(request, pk):
     candidate = get_candidate(request, pk)
     audit.record("candidate.exported", actor=request.user, target=candidate)
+    if request.GET.get("files"):
+        archive = HttpResponse(services.export_archive(candidate), content_type="application/zip")
+        archive["Content-Disposition"] = 'attachment; filename="candidate-export.zip"'
+        archive["Cache-Control"] = "private, no-store"
+        return archive
     response = HttpResponse(json.dumps(services.export_candidate(candidate), indent=2), content_type="application/json")
     response["Content-Disposition"] = 'attachment; filename="candidate-export.json"'
     return response

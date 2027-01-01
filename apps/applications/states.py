@@ -53,6 +53,10 @@ SUBMITTED_STATES = {
 COMMITTED_STATES = SUBMITTED_STATES | {"QUEUED", "PREPARING", "READY_TO_SUBMIT", "SUBMITTING", "SUBMISSION_UNCERTAIN", "APPROVED"}
 
 
+# Approved or being sent: these count as happening now, however long ago they were prepared.
+IN_FLIGHT_STATES = COMMITTED_STATES - SUBMITTED_STATES - {"SUBMISSION_UNCERTAIN"}
+
+
 class InvalidTransition(ValueError):
     pass
 

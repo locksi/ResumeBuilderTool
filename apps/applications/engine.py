@@ -11,7 +11,7 @@ from apps.ats_engine.integrity import Evidence
 from apps.ats_engine.models import ATSAssessment
 from apps.ats_engine.optimizer import assess, optimise
 from apps.core import audit
-from apps.core.storage import private_storage, read_private, save_private
+from apps.core.storage import local_copies, read_private, save_private
 from apps.jobs import matching
 from apps.jobs.models import JobMatch
 from apps.notifications import service as notifications
@@ -25,6 +25,8 @@ from .models import Application, ApplicationAttempt, ApplicationDocument, Applic
 from .policy import automation_reasons, global_kill_switch, hard_blocks, policy_for, unresolved_questions
 from .routes import route_for
 from .states import SUBMITTED_STATES, transition
+
+logger = logging.getLogger(__name__)
 
 log = logging.getLogger(__name__)
 
@@ -178,11 +180,10 @@ def approve(application: Application, user) -> Application:
 
 
 def queue(application: Application, actor=None) -> Application:
-    from .tasks import submit_application
 
     transition(application, "QUEUED", "queue", actor)
     pk = str(application.pk)
-    transaction.on_commit(lambda: submit_application.delay(pk))
+    transaction.on_commit(lambda: _dispatch(pk))
     return application
 
 
@@ -214,6 +215,16 @@ def _to_review(application, reason: str, reasons: list[str] | None = None):
     notifications.review_required(application)
 
 
+def _dispatch(application_id: str) -> None:
+    """Hand a queued application to the submission worker. If the broker is down, reconcile_stuck sends it later."""
+    from .tasks import submit_application
+
+    try:
+        submit_application.delay(application_id)
+    except Exception:
+        logger.warning("Could not queue application %s; it stays QUEUED and will be sent again", application_id, exc_info=True)
+
+
 def submit(application_id) -> str:
     """Submit one QUEUED application. Safe to call twice: only one caller can claim it."""
     with transaction.atomic():
@@ -242,8 +253,8 @@ def submit(application_id) -> str:
         url=url,
         fields=_profile_fields(candidate),
         dry_run=policy.dry_run,
-        resume_path=private_storage().path(documents["resume"].path) if "resume" in documents else "",
-        cover_letter_path=private_storage().path(documents["cover_letter"].path) if "cover_letter" in documents else "",
+        resume_path="",
+        cover_letter_path="",
         cover_letter_text=application.cover_letter.text if application.cover_letter else "",
         known_answers=application.answers,
     )
@@ -266,7 +277,11 @@ def submit(application_id) -> str:
         return blocks
 
     attempt = ApplicationAttempt.objects.create(application=application, adapter=GenericFormAdapter.name, dry_run=policy.dry_run)
-    result = GenericFormAdapter(answer_question, before_submit).run(plan)
+    kinds = [k for k in ("resume", "cover_letter") if k in documents]
+    with local_copies([documents[k].path for k in kinds]) as copies:
+        for kind, path in zip(kinds, copies, strict=True):
+            setattr(plan, f"{kind}_path", path)
+        result = GenericFormAdapter(answer_question, before_submit).run(plan)
     attempt.outcome, attempt.log = result.status, [*result.log, result.reason]
     attempt.save()
     application.refresh_from_db()
@@ -338,6 +353,15 @@ def record_manual_submission(application: Application, user, reference: str = ""
     transition(application, "SUBMITTED_CONFIRMED", "user_reported", user)
     notifications.application_submitted(application)
     return transition(application, "AWAITING_RESPONSE", "user_reported", user)
+
+
+def requeue_waiting(minutes: int = 15) -> int:
+    """Send QUEUED applications to the worker again. Safe: submit() lets only one caller claim each."""
+    cutoff = timezone.now() - dt.timedelta(minutes=minutes)
+    waiting = Application.objects.filter(state="QUEUED").exclude(transitions__created_at__gte=cutoff)
+    for pk in waiting.values_list("pk", flat=True):
+        _dispatch(str(pk))
+    return len(waiting)
 
 
 def reconcile_stuck(minutes: int = 15) -> int:

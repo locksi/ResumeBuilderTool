@@ -19,11 +19,15 @@ docker compose exec -T web python manage.py shell < scripts/smoke_compose.py
 It creates a throwaway user and demonstration data, so run it only on a test stack.
 
 ## Going to production
-1. Terminate TLS at nginx, set `SECURE_COOKIES=1`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `SITE_URL`.
+1. Use the TLS override: put `fullchain.pem` and `privkey.pem` in a folder, then
+   `TLS_CERT_DIR=/path docker compose -f compose.yaml -f compose.prod.yaml up -d`. It sets secure cookies, the HTTPS
+   redirect and HSTS. Set `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SITE_URL` for your domain.
    Keep `web` in `ALLOWED_HOSTS` if Prometheus scrapes it.
 2. Set long random `DJANGO_SECRET_KEY` and `FIELD_ENCRYPTION_KEY`; keep them out of Git.
 3. Real mail needs SMTP settings **and** `EMAIL_ALLOW_REAL=1`; otherwise mail to non-local servers is held.
 4. Schedule `scripts/backup.sh`; encrypt the output.
 5. Leave `AUTOMATION_ALLOWED_HOSTS` empty unless you are authorised to automate a specific site.
 
-Files live on a local volume; running `web` on several hosts needs an object-storage backend that does not exist yet.
+Files live on a local volume. For S3-compatible storage set `S3_BUCKET` (and `S3_ENDPOINT_URL`, `S3_REGION`,
+`S3_ENCRYPT`, `AWS_*` as needed). Existing files are not moved for you, and `backup.sh` does not back up the bucket.
+See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
