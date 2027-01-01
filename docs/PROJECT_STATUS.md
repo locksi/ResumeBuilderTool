@@ -1,8 +1,29 @@
 # Project status
 
-As of 2026-12-29. Branch `claude/stoic-franklin-n3e3uj`. No release tag yet.
+As of 2027-01-01. Branch `claude/stoic-franklin-n3e3uj`. No release tag yet.
 
-## Milestones
+## Phase 2: functional completion and independent validation
+
+Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). Original prompt:
+[SPECIFICATION.md](SPECIFICATION.md).
+
+| Milestone | Status |
+|---|---|
+| M11 Implementation audit and baseline | done: matrix written; baseline 123 passed, 4 live passed separately, 92% coverage |
+| M12 Real AI integration | IN_PROGRESS |
+| M13 Independent ATS validation | NOT_STARTED |
+| M14 Job discovery expansion | NOT_STARTED |
+| M15 Application integration readiness | NOT_STARTED |
+| M16 Email integration | NOT_STARTED |
+| M17 Interface and browser acceptance | NOT_STARTED |
+| M18 Production readiness | NOT_STARTED |
+| M19 End-to-end acceptance | NOT_STARTED |
+
+The audit found eight defects (A1–A8, listed in the matrix). None is fixed yet.
+
+## Phase 1 milestones (as recorded before the audit)
+
+The matrix shows that several of these rows overstated completeness; it takes precedence.
 
 | Milestone | Status | Notes |
 |---|---|---|

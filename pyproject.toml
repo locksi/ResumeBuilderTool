@@ -41,7 +41,7 @@ markers = ["live: calls real external services (deselected unless CP_LIVE_TESTS=
 [tool.ruff]
 line-length = 140
 target-version = "py312"
-extend-exclude = ["static/vendor", "*/migrations/*"]
+extend-exclude = ["static/vendor", "*/migrations/*", "docs/SPECIFICATION.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "DJ", "S"]
