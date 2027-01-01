@@ -11,10 +11,20 @@ class JobSource(BaseModel):
         LEVER = "lever"
         ASHBY = "ashby"
         REMOTIVE = "remotive"
+        REMOTEOK = "remoteok", "Remote OK"
+        WEWORKREMOTELY = "weworkremotely", "We Work Remotely"
+        JOBBANK = "jobbank", "Job Bank (Canada)"
+        JAMAICA_OSC = "jamaica_osc", "Jamaican government (OSC)"
+        CAREERS = "careers", "Employer careers page"
+        RSS = "rss", "RSS or Atom feed"
 
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="job_sources")
     kind = models.CharField(max_length=20, choices=Kind.choices)
-    identifier = models.CharField(max_length=120, help_text="Board / site name, or search term for Remotive")
+    identifier = models.CharField(
+        max_length=400,
+        help_text="Board name (Greenhouse, Lever, Ashby); search words (Remotive, Job Bank); tag, category or 'all' "
+        "(Remote OK, We Work Remotely, OSC); or the page or feed address",
+    )
     company_name = models.CharField(max_length=160, blank=True)
     enabled = models.BooleanField(default=True)
     kill_switch = models.BooleanField(default=False, help_text="Stops submissions for jobs from this source")
@@ -50,6 +60,11 @@ class Job(BaseModel):
     version = models.PositiveIntegerField(default=1)
     status = models.CharField(max_length=10, default="open")  # open / expired
     posted_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    salary_min = models.PositiveBigIntegerField(null=True, blank=True, help_text="Per year, in salary_currency")
+    salary_max = models.PositiveBigIntegerField(null=True, blank=True)
+    salary_currency = models.CharField(max_length=3, blank=True)
+    also_seen = models.JSONField(default=list, blank=True)
     last_seen_at = models.DateTimeField(null=True, blank=True)
     risk_status = models.CharField(max_length=20, default="LOW_RISK")
     risk_reasons = models.JSONField(default=list, blank=True)

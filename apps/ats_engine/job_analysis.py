@@ -2,9 +2,10 @@
 
 import re
 
+from . import vacancy_facts
 from .taxonomy import CERTIFICATIONS, find_terms
 
-ANALYSIS_VERSION = "2027.1"
+ANALYSIS_VERSION = "2027.2"
 MAX_PHRASES = 20
 # Wording that introduces or closes a requirement without being part of it.
 LEAD_IN = re.compile(
@@ -60,6 +61,16 @@ COUNTRY_NAMES = {
     "guyana": "GY",
     "belize": "BZ",
     "saint lucia": "LC",
+    "antigua": "AG",
+    "dominica": "DM",
+    "grenada": "GD",
+    "saint kitts": "KN",
+    "st. kitts": "KN",
+    "saint vincent": "VC",
+    "st. vincent": "VC",
+    "st. lucia": "LC",
+    "suriname": "SR",
+    "haiti": "HT",
     "ireland": "IE",
     "germany": "DE",
     "france": "FR",
@@ -76,6 +87,7 @@ COUNTRY_NAMES = {
     "japan": "JP",
 }
 REGIONS = {
+    "CARIBBEAN": set("AG BS BB BZ DM DO GD GY HT JM KY LC KN VC SR TT".split()),
     "CARICOM": {"AG", "BS", "BB", "BZ", "DM", "GD", "GY", "HT", "JM", "MS", "LC", "KN", "VC", "SR", "TT"},
     "EU": {
         "AT",
@@ -221,7 +233,7 @@ def analyze_job(title: str, description: str) -> dict:
         return match[0].strip()[:300] if match else ""
 
     no_sponsor = evidence(
-        r"(no|not|unable to|cannot|can't|will not|won't|don't|do not)[^.\n]{0,40}sponsor|sponsorship (is )?(not|unavailable)|without[^.\n]{0,30}sponsorship"
+        r"(no|not|unable to|cannot|can't|will not|won't|don't|do not)[^.\n]{0,40}sponsor|sponsorship (is )?(not|unavailable)|without[^.\n]{0,30}sponsorship|do not apply if you are not authori[sz]ed to work"
     )
     yes_sponsor = "" if no_sponsor else evidence(r"(visa )?sponsorship (is )?(available|offered|provided)|(we|will) sponsor")
     authorization = evidence(r"(authori[sz]ed|authori[sz]ation|legally (entitled|permitted)|right) to work")
@@ -239,15 +251,6 @@ def analyze_job(title: str, description: str) -> dict:
             if scope:
                 remote_scope, remote_evidence = scope, text
                 break
-    salary = None
-    if match := re.search(
-        r"(?:(USD|CAD|GBP|EUR|JMD|US\$|C\$|J\$|\$|£|€))\s?(\d{2,3}(?:,\d{3})+|\d{2,3}k)\s*(?:-|–|to)?\s*(?:USD|CAD|US\$|C\$|J\$|\$|£|€)?\s?(\d{2,3}(?:,\d{3})+|\d{2,3}k)?",
-        full,
-        re.I,
-    ):
-        number = lambda v: int(v.lower().replace(",", "").replace("k", "000")) if v else None  # noqa: E731
-        currency = {"US$": "USD", "C$": "CAD", "J$": "JMD", "$": "", "£": "GBP", "€": "EUR"}.get(match[1].upper(), match[1].upper())
-        salary = {"min": number(match[2]), "max": number(match[3]) or number(match[2]), "currency": currency, "evidence": match[0]}
     employment = [
         kind
         for kind, pattern in (
@@ -271,9 +274,6 @@ def analyze_job(title: str, description: str) -> dict:
             if re.search(p, title, re.I)
         ),
         "mid",
-    )
-    deadline = re.search(
-        r"(?:deadline|closing date|apply by|applications close)[:\s]*(\d{4}-\d{2}-\d{2}|\d{1,2} \w+ \d{4}|\w+ \d{1,2},? \d{4})", full, re.I
     )
     questions = [q.strip() for q in re.findall(r"[^.\n?]*\?", description) if len(q) > 20][:10]
     return {
@@ -304,7 +304,11 @@ def analyze_job(title: str, description: str) -> dict:
             )
         ],
         "employment_types": employment,
-        "salary": salary,
-        "deadline": deadline[1] if deadline else "",
+        "salary": vacancy_facts.salary(full),
+        "deadline": vacancy_facts.deadline(full),
+        "accepts_international_evidence": evidence(
+            r"with or without a valid[^.\n]{0,20}work permit|international (applicants|candidates) (are )?welcome"
+        ),
+        "internal_circular_evidence": evidence(r"officers in their (ministr|department)"),
         "screening_questions": questions,
     }

@@ -29,6 +29,8 @@ def location_scope(location: str) -> list[str]:
     scope += [r for r in REGIONS if r.lower() in lowered]
     if re.search(r"\bemea\b|\beurope\b", lowered):
         scope.append("EU")
+    if "latin america" in lowered and "LATAM" not in scope:
+        scope.append("LATAM")
     if re.search(r"\bamericas\b", lowered) and "AMERICAS" not in scope:
         scope.append("AMERICAS")
     return scope
@@ -85,12 +87,22 @@ def assess(candidate, job, evidence: Evidence | None = None, today: dt.date | No
                 "Sponsorship is offered; approval is not guaranteed",
                 analysis.get("sponsorship_evidence", ""),
             )
+        elif analysis.get("accepts_international_evidence"):
+            add(
+                "work_authorization",
+                "unclear",
+                f"Applications from abroad are accepted, but a work permit for {job.country} would still be needed",
+                analysis["accepts_international_evidence"],
+            )
         else:
             add("work_authorization", "unclear", f"No recorded authorisation for {job.country} and sponsorship is not mentioned")
         if home and job.country != home and preference.willing_to_relocate is False:
             add("relocation", "fail", "The role requires presence in another country and the candidate will not relocate")
     else:
         add("location", "unclear", "The work location could not be determined", job.location)
+
+    if text := analysis.get("internal_circular_evidence"):
+        add("audience", "manual", "Addressed to serving public officers; confirm that outside applicants may apply", text)
 
     required_in = analysis.get("work_authorization_countries", [])
     if required_in and not authorized & set(required_in):

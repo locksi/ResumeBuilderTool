@@ -12,13 +12,16 @@ from apps.ai_engine import config as ai_config
 from apps.analytics.preparation import interview_pack, skill_gaps
 from apps.applications import cover_letters
 from apps.applications.models import CoverLetter
+from apps.ats_engine.job_analysis import REGIONS
 from apps.core.net import UnsafeURL
-from apps.jobs import ingest, matching
+from apps.jobs import currency, eligibility, ingest, matching
 from apps.jobs.models import Job, JobMatch, JobSource
-from apps.jobs.sources import RawJob, SourceError, fetch_url
+from apps.jobs.sources import ATTRIBUTION, RawJob, SourceError, fetch_url
 
 from .common import candidates_for, get_candidate, paginate, rate_limited, require_write_role
 from .forms import PasteJobForm, SourceForm
+
+MARKETS = {"jamaica": ["JM"], "canada": ["CA"], "caribbean": sorted(REGIONS["CARIBBEAN"])}
 
 
 def jobs_for(request):
@@ -41,6 +44,15 @@ def job_list(request):
     if request.GET.get("saved"):
         jobs = jobs.filter(saved=True)
     jobs = jobs.filter(status=request.GET.get("status") or "open")
+    market = request.GET.get("market", "")
+    if market in MARKETS:
+        jobs = jobs.filter(country__in=MARKETS[market])
+    if origin := request.GET.get("origin", ""):
+        jobs = jobs.filter(origin=origin)
+    candidates = list(candidates_for(request))
+    open_to = next((c for c in candidates if str(c.pk) == request.GET.get("open_to")), None)
+    if open_to:
+        jobs = jobs.filter(matches__candidate=open_to).exclude(matches__candidate=open_to, matches__eligibility=eligibility.INELIGIBLE)
     sort = {"title": "title", "company": "company", "new": "-created_at"}.get(request.GET.get("sort"), "-created_at")
     return render(
         request,
@@ -48,6 +60,9 @@ def job_list(request):
         {
             "page": paginate(request, jobs.order_by(sort)),
             "q": q,
+            "candidates": candidates,
+            "origins": jobs_for(request).order_by("origin").values_list("origin", flat=True).distinct(),
+            "rates": currency.table(),
             "sources": JobSource.objects.filter(organization__memberships__user=request.user),
             "source_form": SourceForm(),
             "paste_form": PasteJobForm(),
@@ -137,7 +152,27 @@ def job_detail(request, pk):
     matches = [matching.match(c, job) for c in candidates[:20]]
     similar = Job.objects.filter(organization=job.organization, status="open").exclude(pk=job.pk).exclude(embedding=None)
     similar = similar.order_by(CosineDistance("embedding", job.embedding))[:5] if job.embedding is not None else []
-    return render(request, "web/job_detail.html", {"job": job, "matches": matches, "similar": similar})
+    rates = currency.table()
+    converted = []
+    if job.salary_max:
+        targets = {c.preference.salary_currency for c in candidates[:20] if hasattr(c, "preference")}
+        for code in sorted(targets - {job.salary_currency}):
+            low, high = (currency.convert(v, job.salary_currency, code, rates) for v in (job.salary_min, job.salary_max))
+            if low is not None:
+                converted.append({"currency": code, "min": low, "max": high})
+    return render(
+        request,
+        "web/job_detail.html",
+        {
+            "job": job,
+            "matches": matches,
+            "similar": similar,
+            "converted": converted,
+            "rates": rates,
+            "rates_credit": currency.ATTRIBUTION,
+            "source_credit": ATTRIBUTION.get(job.origin, ""),
+        },
+    )
 
 
 @login_required

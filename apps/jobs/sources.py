@@ -1,51 +1,16 @@
-"""Discovery adapters for documented public job board APIs. Discovery only: none of these submit."""
+"""Discovery adapters for public job board APIs and feeds. Discovery only: none of these submit."""
 
 import datetime as dt
 import html
-from dataclasses import dataclass
 from urllib.parse import quote
 
 from bs4 import BeautifulSoup
 
 from apps.core.net import safe_get
 
-
-class SourceError(RuntimeError):
-    pass
-
-
-@dataclass
-class RawJob:
-    external_id: str
-    title: str
-    company: str
-    location: str
-    description: str
-    url: str
-    apply_url: str = ""
-    is_remote: bool = False
-    country: str = ""
-    posted_at: dt.datetime | None = None
-
-
-def html_to_text(value: str) -> str:
-    soup = BeautifulSoup(value or "", "html.parser")
-    for tag in soup(["script", "style"]):
-        tag.decompose()
-    for li in soup.find_all("li"):
-        li.insert(0, "• ")
-    for tag in soup.find_all(["p", "li", "br", "div", "h1", "h2", "h3", "h4", "ul"]):
-        tag.append("\n")
-    lines = [" ".join(line.split()) for line in soup.get_text().splitlines()]
-    return "\n".join(line for line in lines if line and line != "•")
-
-
-def _iso(value) -> dt.datetime | None:
-    try:
-        parsed = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-        return parsed if parsed.tzinfo else parsed.replace(tzinfo=dt.UTC)
-    except (ValueError, TypeError):
-        return None
+from . import feeds
+from .raw import RawJob, SourceError, html_to_text, job_posting
+from .raw import iso_datetime as _iso
 
 
 def parse_greenhouse(data: dict, company: str) -> list[RawJob]:
@@ -147,13 +112,36 @@ ADAPTERS = {
 }
 
 
-def fetch(kind: str, identifier: str, company: str = "") -> list[RawJob]:
-    url_template, parser = ADAPTERS[kind]
+# A listing that is complete: a vacancy that is no longer in it has closed.
+COMPLETE = {"greenhouse", "lever", "ashby", "jamaica_osc", "careers"}
+# The shortest polite interval between reads of each source, in hours.
+MIN_INTERVAL = {"remotive": 6, "remoteok": 1, "weworkremotely": 1, "jobbank": 6, "jamaica_osc": 12, "careers": 12}
+ATTRIBUTION = {"remotive": "Remotive", "remoteok": "Remote OK", "weworkremotely": "We Work Remotely", "jobbank": "Job Bank"}
+WWR = "https://weworkremotely.com"
+
+
+def fetch(kind: str, identifier: str, company: str = "", known: set[str] | None = None) -> list[RawJob]:
+    known = known or set()
     try:
-        response = safe_get(url_template.format(id=quote(identifier, safe="")), max_bytes=30 * 1024 * 1024, timeout=40)
-        if response.status_code != 200:
-            raise SourceError(f"{kind} returned HTTP {response.status_code}")
-        return parser(response.json(), company or (identifier if kind != "remotive" else ""))  # type: ignore[operator]
+        if kind in ADAPTERS:
+            url_template, parser = ADAPTERS[kind]
+            response = feeds._get(url_template.format(id=quote(identifier, safe="")), max_bytes=30 * 1024 * 1024, timeout=40)
+            return parser(response.json(), company or (identifier if kind != "remotive" else ""))  # type: ignore[operator]
+        term = "" if identifier.lower() == "all" else identifier.lower()
+        if kind == "remoteok":
+            return feeds.parse_remoteok(feeds._get("https://remoteok.com/api", timeout=40).json(), term)
+        if kind == "weworkremotely":
+            url = f"{WWR}/categories/{quote(term, safe='')}.rss" if term else f"{WWR}/remote-jobs.rss"
+            return feeds.parse_weworkremotely(feeds._get(url, timeout=40).content)
+        if kind == "jobbank":
+            return feeds.jobbank(identifier, known)
+        if kind == "jamaica_osc":
+            return feeds.jamaica_osc(known)
+        if kind == "rss":
+            return feeds.parse_feed(feeds._get(identifier).content, company)
+        if kind == "careers":
+            return feeds.careers(identifier, company, known)
+        raise SourceError(f"Unknown source kind: {kind}")
     except SourceError:
         raise
     except Exception as exc:
@@ -162,36 +150,12 @@ def fetch(kind: str, identifier: str, company: str = "") -> list[RawJob]:
 
 def fetch_url(url: str) -> RawJob:
     """Import one user-supplied vacancy page. JSON-LD JobPosting is preferred when present."""
-    import json
-
     response = safe_get(url)
     if response.status_code != 200:
         raise SourceError(f"The page returned HTTP {response.status_code}")
+    if posting := job_posting(response.text, url):
+        return posting
     soup = BeautifulSoup(response.text, "html.parser")
-    for script in soup.find_all("script", type="application/ld+json"):
-        try:
-            data = json.loads(script.string or "")
-        except ValueError:
-            continue
-        for item in data if isinstance(data, list) else data.get("@graph", [data]):
-            if isinstance(item, dict) and item.get("@type") == "JobPosting":
-                organisation = item.get("hiringOrganization") or {}
-                address = (
-                    (item.get("jobLocation") or [{}])[0] if isinstance(item.get("jobLocation"), list) else item.get("jobLocation") or {}
-                ).get("address") or {}
-                return RawJob(
-                    external_id="",
-                    title=item.get("title", ""),
-                    url=url,
-                    apply_url=url,
-                    company=organisation.get("name", "") if isinstance(organisation, dict) else str(organisation),
-                    location=", ".join(
-                        str(address.get(k)) for k in ("addressLocality", "addressRegion", "addressCountry") if address.get(k)
-                    ),
-                    description=html_to_text(html.unescape(item.get("description", ""))),
-                    is_remote=item.get("jobLocationType") == "TELECOMMUTE",
-                    posted_at=_iso(item.get("datePosted")),
-                )
     for tag in soup(["script", "style", "nav", "header", "footer", "form"]):
         tag.decompose()
     title = soup.find("h1") or soup.title

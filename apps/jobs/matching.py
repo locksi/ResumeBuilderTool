@@ -5,7 +5,7 @@ from apps.ats_engine.requirements import met
 from apps.ats_engine.similarity import cosine, tokens
 from apps.candidates.models import CandidatePreference
 
-from . import eligibility
+from . import currency, eligibility
 from .models import JobMatch
 
 DEFAULT_WEIGHTS = {"skills": 30, "experience": 25, "education": 15, "location": 15, "preferences": 10, "preferred": 5}
@@ -64,9 +64,10 @@ def compute(candidate, job, evidence: Evidence | None = None, weights: dict | No
     )
 
     preference_parts = []
-    salary = analysis.get("salary")
-    if salary and preference.min_salary and salary.get("currency") == preference.salary_currency:
-        preference_parts.append(100 if salary["max"] >= preference.min_salary else 0)
+    if job.salary_max and preference.min_salary:
+        pay = currency.convert(job.salary_max, job.salary_currency, preference.salary_currency)
+        if pay is not None:
+            preference_parts.append(100 if pay >= preference.min_salary else 0)
     if preference.employment_types and analysis.get("employment_types"):
         preference_parts.append(100 if set(preference.employment_types) & set(analysis["employment_types"]) else 0)
     if preference.work_modes:

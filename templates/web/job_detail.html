@@ -1,5 +1,11 @@
 {% extends "base.html" %}{% load ui %}{% block content %}<h1>{{ job.title }}</h1>
 <p>{{ job.company }} · {{ job.location }} {% if job.is_remote %}<span class="badge">remote</span>{% endif %} <span class="badge">{{ job.status }}</span></p>
+<ul class="my-2">{% if job.salary_max %}<li>Pay per year: {{ job.salary_currency }} {{ job.salary_min }}–{{ job.salary_max }}{% for c in converted %} (about {{ c.currency }} {{ c.min }}–{{ c.max }}){% endfor %}{% if converted %} <span class="muted">{{ rates_credit }}, {{ rates.as_of }}</span>{% endif %}</li>{% endif %}
+{% if job.analysis.deadline %}<li>Apply by {{ job.analysis.deadline }}</li>{% endif %}{% if job.expires_at %}<li>Listing ends {{ job.expires_at|date:"j M Y" }}</li>{% endif %}
+<li>Visa sponsorship: {% if job.analysis.sponsorship == "yes" %}offered{% elif job.analysis.sponsorship == "no" %}not offered{% else %}not stated{% endif %}{% if job.analysis.sponsorship_evidence %} <span class="muted">“{{ job.analysis.sponsorship_evidence }}”</span>{% endif %}</li>
+{% if job.analysis.remote_scope %}<li>Remote limited to {{ job.analysis.remote_scope|join:", " }}</li>{% endif %}
+{% if source_credit %}<li>Source: <a href="{{ job.url }}" target="_blank" rel="noopener">{{ source_credit }}</a></li>{% endif %}
+{% for s in job.also_seen %}<li>Also listed at <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.origin }}</a></li>{% endfor %}</ul>
 <form class="row my-2" method="post" action="{% url 'job_action' job.pk %}">{% csrf_token %}<button class="btn-ghost" name="action" value="{{ job.saved|yesno:'unsave,save' }}">{{ job.saved|yesno:"Unsave,Save" }}</button><button class="btn-ghost" name="action" value="{{ job.excluded|yesno:'include,exclude' }}">{{ job.excluded|yesno:"Include again,Exclude" }}</button>{% if job.url %}<a class="btn-ghost" href="{{ job.url }}" rel="noopener noreferrer" target="_blank">Original posting</a>{% endif %}</form>
 {% if job.risk_reasons %}<div class="alert"><b>{{ job.risk_status }}</b> (indicators, not verified findings): {{ job.risk_reasons|join:"; " }}</div>{% endif %}
 {% for m in matches %}<div class="card"><div class="row justify-between"><h2>{{ m.candidate.full_name }}: {{ m.score }}/100 <span class="badge">{{ m.eligibility }}</span> <span class="badge">{{ m.action|label }}</span></h2>

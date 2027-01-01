@@ -196,6 +196,7 @@ CELERY_BEAT_SCHEDULE = {
     "discover-jobs": {"task": "apps.jobs.tasks.run_due_sources", "schedule": 900.0},
     "expire-jobs": {"task": "apps.jobs.tasks.expire_jobs", "schedule": 3600.0},
     "deliver-outbox": {"task": "apps.notifications.tasks.deliver_outbox", "schedule": 60.0},
+    "exchange-rates": {"task": "apps.jobs.tasks.refresh_exchange_rates", "schedule": 86400.0},
     "daily-summary": {"task": "apps.notifications.tasks.daily_summaries", "schedule": 86400.0},
     "reconcile-stuck-submissions": {"task": "apps.applications.tasks.reconcile_stuck", "schedule": 600.0},
 }

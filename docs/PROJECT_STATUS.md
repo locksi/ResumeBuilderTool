@@ -12,7 +12,7 @@ Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). Origin
 | M11 Implementation audit and baseline | done: matrix written; baseline 123 passed, 4 live passed separately, 92% coverage |
 | M12 Real AI integration | done for Ollama (real inference verified); Anthropic, OpenAI, Gemini tested with mocks only, no keys |
 | M13 Independent ATS validation | done, with a limit: the 110/110 set is developer-authored; third-party labels cover skill spans only ([ATS_EVALUATION.md](ATS_EVALUATION.md)) |
-| M14 Job discovery expansion | IN_PROGRESS |
+| M14 Job discovery expansion | done except CaribbeanJobs (no permitted feed found) ([JOB_SOURCES.md](JOB_SOURCES.md)) |
 | M15 Application integration readiness | NOT_STARTED |
 | M16 Email integration | NOT_STARTED |
 | M17 Interface and browser acceptance | NOT_STARTED |
