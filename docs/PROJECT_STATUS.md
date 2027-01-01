@@ -13,8 +13,8 @@ Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). Origin
 | M12 Real AI integration | done for Ollama (real inference verified); Anthropic, OpenAI, Gemini tested with mocks only, no keys |
 | M13 Independent ATS validation | done, with a limit: the 110/110 set is developer-authored; third-party labels cover skill spans only ([ATS_EVALUATION.md](ATS_EVALUATION.md)) |
 | M14 Job discovery expansion | done except CaribbeanJobs (no permitted feed found) ([JOB_SOURCES.md](JOB_SOURCES.md)) |
-| M15 Application integration readiness | NOT_STARTED |
-| M16 Email integration | NOT_STARTED |
+| M15 Application integration readiness | done for assisted applications; no platform permits applicant API submission ([APPLICATION_INTEGRATIONS.md](APPLICATION_INTEGRATIONS.md)) |
+| M16 Email integration | IN_PROGRESS |
 | M17 Interface and browser acceptance | NOT_STARTED |
 | M18 Production readiness | NOT_STARTED |
 | M19 End-to-end acceptance | NOT_STARTED |

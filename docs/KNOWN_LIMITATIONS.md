@@ -27,3 +27,5 @@
 - The larger evaluation set was written by the developer; no third party has validated it and no real applicants'
   documents were used.
 - No load, accessibility or independent security testing. UI checked by HTTP tests, not by a person across browsers.
+- No real platform submission exists: Greenhouse, Lever and Ashby need the employer's key. Applications there are
+  completed by the person, and their record of it is not independently verified.

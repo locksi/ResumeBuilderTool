@@ -15,6 +15,9 @@ class ApplicationPolicy(BaseModel):
     mode = models.CharField(max_length=10, choices=Mode.choices, default=Mode.HYBRID)
     automatic_submission_enabled = models.BooleanField(default=False)
     dry_run = models.BooleanField(default=True, help_text="Fill forms but never press submit")
+    auto_prepare = models.BooleanField(
+        default=False, help_text="Hybrid and automatic modes: build packages for qualifying vacancies as they are found"
+    )
     min_match_score = models.PositiveSmallIntegerField(default=80)
     min_ats_score = models.PositiveSmallIntegerField(default=85)
     max_per_day = models.PositiveSmallIntegerField(default=10)

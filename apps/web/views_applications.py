@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -9,6 +10,7 @@ from apps.applications import engine
 from apps.applications.automation import CAPABILITIES
 from apps.applications.models import Application, ApplicationDocument
 from apps.applications.policy import global_kill_switch, set_global_kill_switch
+from apps.applications.routes import email_draft, route_for
 from apps.applications.states import TRANSITIONS, InvalidTransition, transition
 from apps.core import audit
 from apps.core.models import AuditEvent
@@ -74,6 +76,7 @@ def application_detail(request, pk):
         {
             "a": a,
             "manual_states": manual,
+            "route": route_for(a.job),
             "can_cancel": {"CANCELLED", "WITHDRAWN"} & TRANSITIONS[a.state],
             "attempts": a.attempts.order_by("-created_at"),
         },
@@ -90,11 +93,18 @@ def application_action(request, pk):
             engine.approve(a, request.user)
             messages.success(request, "Approved and queued.")
         elif action == "prepare":
-            engine.prepare(a, request.user)
+            engine.prepare(a, request.user, regenerate=bool(request.POST.get("regenerate")))
         elif action == "cancel":
             engine.cancel(a, request.user)
         elif action == "manual_submitted":
-            engine.record_manual_submission(a, request.user, request.POST.get("reference", ""))
+            proof = request.FILES.get("proof")
+            engine.record_manual_submission(
+                a,
+                request.user,
+                request.POST.get("reference", ""),
+                request.POST.get("note", ""),
+                proof.read(5 * 1024 * 1024 + 1) if proof else b"",
+            )
         elif action in ("reconcile_yes", "reconcile_no"):
             engine.reconcile(a, request.user, action == "reconcile_yes", request.POST.get("note", ""))
         elif action == "status":
@@ -116,7 +126,21 @@ def evidence_screenshot(request, pk, evidence):
     item = get_object_or_404(a.evidence, pk=evidence)
     if not item.screenshot_path or not private_storage().exists(item.screenshot_path):
         return redirect("application", pk)
-    return download(item.screenshot_path, "evidence.png", "image/png")
+    extension = item.screenshot_path.rsplit(".", 1)[-1]
+    kinds = {"png": "image/png", "jpg": "image/jpeg", "pdf": "application/pdf"}
+    return download(item.screenshot_path, f"evidence.{extension}", kinds.get(extension, "application/octet-stream"))
+
+
+@login_required
+def application_email_draft(request, pk):
+    a = _application(request, pk)
+    route = route_for(a.job)
+    if not route.email or not a.documents.exists():
+        return redirect("application", pk)
+    response = HttpResponse(email_draft(a, route.email), content_type="message/rfc822")
+    response["Content-Disposition"] = 'attachment; filename="application.eml"'
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @login_required

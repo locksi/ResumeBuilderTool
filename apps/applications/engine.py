@@ -9,18 +9,21 @@ from django.utils import timezone
 
 from apps.ats_engine.integrity import Evidence
 from apps.ats_engine.models import ATSAssessment
-from apps.ats_engine.optimizer import optimise
+from apps.ats_engine.optimizer import assess, optimise
 from apps.core import audit
 from apps.core.storage import private_storage, read_private, save_private
 from apps.jobs import matching
+from apps.jobs.models import JobMatch
 from apps.notifications import service as notifications
 from apps.resumes.builder import from_profile
+from apps.resumes.schema import ResumeContent
 from apps.resumes.services import create_resume, export_version, save_version
 
 from . import cover_letters, screening
-from .automation import GenericFormAdapter, Plan, host_allowed
-from .models import Application, ApplicationAttempt, ApplicationDocument, SubmissionEvidence
-from .policy import automation_reasons, hard_blocks, policy_for, unresolved_questions
+from .automation import GenericFormAdapter, Plan
+from .models import Application, ApplicationAttempt, ApplicationDocument, ApplicationPolicy, CoverLetter, SubmissionEvidence
+from .policy import automation_reasons, global_kill_switch, hard_blocks, policy_for, unresolved_questions
+from .routes import route_for
 from .states import SUBMITTED_STATES, transition
 
 log = logging.getLogger(__name__)
@@ -52,8 +55,36 @@ def _attach(application, kind: str, data: bytes, filename: str):
     ApplicationDocument.objects.create(application=application, kind=kind, filename=filename, path=path, sha256=digest)
 
 
-def prepare(application: Application, actor=None, template: str = "ats_standard") -> Application:
-    """Build the whole package, then either queue it or ask for review."""
+def _edited_resume(application):
+    """A version the person saved after the one this application last used."""
+    current = application.resume_version
+    if current is None:
+        return None
+    latest = current.resume.versions.first()
+    return latest if latest.number > current.number else (current if current.meta.get("edited") else None)
+
+
+def _edited_letter(application):
+    letter = CoverLetter.objects.filter(candidate=application.candidate, job=application.job).first()
+    return letter if letter and letter.meta.get("source") == "user_edited" else None
+
+
+def _tailor(application, evidence, actor, template):
+    candidate, job = application.candidate, application.job
+    page = {"page_size": "Letter" if job.country in ("US", "CA") else "A4"}
+    content, report = optimise(from_profile(candidate, template), job.analysis, candidate, template, page)
+    resume = create_resume(candidate, f"{job.title} — {job.company}"[:160], template, content=content, job=job, user=actor)
+    resume.settings.update(page)
+    resume.save(update_fields=["settings"])
+    meta = {"job_version": job.version, "ai": report["ai"], "optimiser_changes": report["improvements"]}
+    return save_version(resume, user=actor, note="Tailored for job", meta=meta), report
+
+
+def prepare(application: Application, actor=None, template: str = "ats_standard", regenerate: bool = False) -> Application:
+    """Build the whole package, then either queue it or ask for review.
+
+    Documents the person has edited are kept unless they ask for them to be regenerated.
+    """
     candidate, job = application.candidate, application.job
     if application.state in ("DISCOVERED", "INELIGIBLE", "REVIEW_REQUIRED"):
         transition(application, "ELIGIBILITY_PENDING", "prepare", actor)
@@ -68,31 +99,33 @@ def prepare(application: Application, actor=None, template: str = "ats_standard"
         return transition(application, "INELIGIBLE", "eligibility", actor, "; ".join(failed))
     transition(application, "MATCHED", "eligibility", actor)
     transition(application, "RESUME_GENERATING", "prepare", actor)
-    content, report = optimise(
-        from_profile(candidate, template),
-        job.analysis,
-        candidate,
-        template,
-        {"page_size": "Letter" if job.country in ("US", "CA") else "A4"},
-    )
-    resume = create_resume(candidate, f"{job.title} — {job.company}"[:160], template, content=content, job=job, user=actor)
-    resume.settings["page_size"] = "Letter" if job.country in ("US", "CA") else "A4"
-    resume.save(update_fields=["settings"])
-    version = save_version(
-        resume,
-        user=actor,
-        note="Tailored for job",
-        meta={"job_version": job.version, "ai": report["ai"], "optimiser_changes": report["improvements"]},
-    )
+    version = None if regenerate else _edited_resume(application)
+    letter = None if regenerate else _edited_letter(application)
+    edited_resume, edited_letter = version is not None, letter is not None
+    problems: list[str] = []
+    if version is None:
+        version, report = _tailor(application, evidence, actor, template)
+        result = report["result"]
+    else:
+        # The person's wording is theirs to assert; it is checked so that it cannot be sent without them seeing this.
+        result = assess(ResumeContent.model_validate(version.content), job.analysis, candidate, version.template, version.settings)
+        problems += result["integrity_problems"]
+        version.meta = {**version.meta, "edited": True}
+        version.save(update_fields=["meta"])
+        report = {"original_score": result["overall"], "optimised_score": result["overall"], "comparison": []}
+        report |= {"improvements": ["Kept your edited resume"], "keywords_added": [], "rejected": [], "ai": {}}
+        report["missing_qualifications"] = [m["term"] for m in matching.compute(candidate, job, evidence)["missing_requirements"]]
     transition(application, "ATS_VALIDATING", "prepare", actor)
     export = export_version(version, "pdf")
-    if not export.validation["ok"]:
-        application.review_reasons = ["The generated resume failed export validation"]
-    result = report["result"]
     ATSAssessment.objects.create(
         candidate=candidate, resume_version=version, job=job, overall=result["overall"], result=result, scoring_version=result["version"]
     )
-    letter = cover_letters.create(candidate, job)
+    if letter is None:
+        letter = cover_letters.create(candidate, job)
+    else:
+        template_text = "\n\n".join(cover_letters.draft(candidate, job, letter.style, evidence=evidence))
+        unsupported = cover_letters.check_text(letter.text, template_text, candidate, job, evidence)
+        problems += [f"Your edited cover letter: {p}" for p in unsupported]
     base = _slug(candidate.full_name)
     _attach(application, "resume", read_private(export.path), f"{base}_Resume_{_slug(job.company)}.pdf")
     _attach(application, "cover_letter", cover_letters.render(letter, "pdf"), f"{base}_Cover_Letter_{_slug(job.company)}.pdf")
@@ -111,11 +144,11 @@ def prepare(application: Application, actor=None, template: str = "ats_standard"
             "ai",
         )
     }
+    application.report |= {"edited_resume": edited_resume, "edited_letter": edited_letter}
     application.save()
     transition(application, "PACKAGE_READY", "prepare", actor)
-    reasons = (
-        hard_blocks(application) + automation_reasons(application) + report["result"]["blocking"] + report["result"]["integrity_problems"]
-    )
+    reasons = hard_blocks(application) + automation_reasons(application) + result["blocking"]
+    reasons += problems if edited_resume or edited_letter else result["integrity_problems"]
     if not export.validation["ok"]:
         reasons.append("The generated resume failed export validation")
     application.review_reasons = reasons
@@ -195,9 +228,10 @@ def submit(application_id) -> str:
     if not application.approved_by_id and (reasons := automation_reasons(application)):
         _to_review(application, "; ".join(reasons), reasons)
         return "blocked"
-    url = job.apply_url or job.url
-    if not url or not host_allowed(url):
-        _to_review(application, "Manual hand-off: download the documents and apply on the employer's site")
+    route = route_for(job)
+    url = route.url
+    if route.method != "automated_form":
+        _to_review(application, f"Manual hand-off ({route.platform}): apply yourself. {route.why}")
         application.adapter = "manual_handoff"
         application.save(update_fields=["adapter", "updated_at"])
         return "handoff"
@@ -283,14 +317,24 @@ def reconcile(application: Application, user, submitted: bool, note: str):
     return transition(application, "SUBMISSION_FAILED", "reconciliation", user, note)
 
 
-def record_manual_submission(application: Application, user, reference: str = ""):
-    """The user applied on the employer's site themselves."""
+EVIDENCE_TYPES = {"png": b"\x89PNG", "jpg": b"\xff\xd8\xff", "pdf": b"%PDF-"}
+
+
+def record_manual_submission(application: Application, user, reference: str = "", note: str = "", proof: bytes = b""):
+    """The person applied themselves. What they attach is stored as their report, not as verified confirmation."""
     if application.state != "REVIEW_REQUIRED":
         raise ApplicationError("Only applications awaiting review can be marked as submitted")
+    path = ""
+    if proof:
+        extension = next((ext for ext, magic in EVIDENCE_TYPES.items() if proof.startswith(magic)), "")
+        if not extension or len(proof) > 5 * 1024 * 1024:
+            raise ApplicationError("Attach a PNG, JPEG or PDF of at most 5 MB")
+        path = save_private(f"evidence/{application.pk}", extension, proof)[0]
     application.submitted_at, application.confirmation_reference, application.adapter = timezone.now(), reference[:200], "manual_handoff"
     application.review_reasons = []
     application.save()
-    SubmissionEvidence.objects.create(application=application, kind="user_reported", text=f"Reported by {user.email}")
+    text = f"Reported by {user.email}" + (f": {note[:1000]}" if note.strip() else "")
+    SubmissionEvidence.objects.create(application=application, kind="user_reported", text=text, screenshot_path=path)
     transition(application, "SUBMITTED_CONFIRMED", "user_reported", user)
     notifications.application_submitted(application)
     return transition(application, "AWAITING_RESPONSE", "user_reported", user)
@@ -310,3 +354,29 @@ def reconcile_stuck(minutes: int = 15) -> int:
             transition(application, "REVIEW_REQUIRED", "reconciler", reason="Worker stopped before submission")
         count += 1
     return count
+
+
+def auto_prepare(candidate) -> int:
+    """Prepare packages for qualifying vacancies, for candidates who switched that on. Submission gates still apply."""
+    policy = policy_for(candidate)
+    if not policy.auto_prepare or policy.mode == ApplicationPolicy.Mode.MANUAL or candidate.kill_switch or global_kill_switch():
+        return 0
+    today = candidate.applications.filter(created_at__gt=timezone.now() - dt.timedelta(days=1)).count()
+    eligible = {"ELIGIBLE"} if policy.require_verified_eligibility else {"ELIGIBLE", "LIKELY_ELIGIBLE"}
+    matches = (
+        JobMatch.objects.filter(candidate=candidate, eligibility__in=eligible, score__gte=policy.min_match_score)
+        .filter(job__status="open", job__excluded=False, job__risk_status="LOW_RISK")
+        .exclude(job__applications__candidate=candidate)
+        .select_related("job")
+        .order_by("-score")[: max(0, policy.max_per_day - today)]
+    )
+    prepared = 0
+    for match in matches:
+        try:
+            prepare(create_application(candidate, match.job))
+            prepared += 1
+        except ApplicationError:
+            continue
+        except Exception:
+            log.exception("automatic preparation failed for job %s", match.job_id)
+    return prepared

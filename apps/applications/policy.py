@@ -100,6 +100,20 @@ def automation_reasons(application: Application) -> list[str]:
     if application.job.risk_status != "LOW_RISK":
         reasons.append("Vacancy has risk indicators")
     reasons += unresolved_questions(application)
+    reasons += _gaps(application, policy.mode)
+    return reasons
+
+
+def _gaps(application: Application, mode: str) -> list[str]:
+    """Both automatic modes stop on an unmet mandatory requirement; hybrid also stops on anything else ambiguous."""
+    match = application.candidate.matches.filter(job=application.job).first()
+    missing = match.details.get("missing_requirements", []) if match else []
+    reasons = [f"Mandatory requirement not evidenced: {m['term']}" for m in missing if m["level"] == "mandatory"]
+    if mode == ApplicationPolicy.Mode.HYBRID:
+        if any(m["level"] != "mandatory" for m in missing):
+            reasons.append("Hybrid mode: the vacancy asks for things your profile does not show")
+        if (application.report.get("ai") or {}).get("provider") not in (None, "", "mock"):
+            reasons.append("Hybrid mode: AI wording was used; read it before it is sent")
     return reasons
 
 

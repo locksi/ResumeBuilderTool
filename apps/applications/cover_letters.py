@@ -7,7 +7,7 @@ from docx import Document as Docx
 
 from apps.ai_engine import gateway
 from apps.ai_engine.schemas import CoverLetterDraft
-from apps.ats_engine.integrity import PARTIAL, Evidence, rewrite_problems, unsupported_in_text
+from apps.ats_engine.integrity import PARTIAL, Evidence, rewrite_problems, statement_problems
 from apps.ats_engine.similarity import cosine
 from apps.ats_engine.taxonomy import find_terms
 from apps.resumes.render import html_to_pdf
@@ -107,8 +107,8 @@ def create(candidate, job, style: str = "formal", motivation: str = "", use_ai: 
 
 def check_text(text: str, source: str, candidate, job, evidence: Evidence) -> list[str]:
     """Anything already in the template draft (job title, company, motivation) is allowed."""
-    allowed = set(unsupported_in_text(source, evidence))
-    return [p for p in unsupported_in_text(text, evidence) if p not in allowed]
+    allowed = set(statement_problems(source, evidence))
+    return [p for p in statement_problems(text, evidence) if p not in allowed]
 
 
 def render(letter: CoverLetter, fmt: str) -> bytes:

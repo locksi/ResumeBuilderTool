@@ -74,6 +74,7 @@ urlpatterns = [
     path("applications/documents/<uuid:pk>/", app.application_document, name="application_document"),
     path("applications/<uuid:pk>/", app.application_detail, name="application"),
     path("applications/<uuid:pk>/do/", app.application_action, name="application_action"),
+    path("applications/<uuid:pk>/email-draft/", app.application_email_draft, name="application_email_draft"),
     path("applications/<uuid:pk>/evidence/<uuid:evidence>/", app.evidence_screenshot, name="evidence_screenshot"),
     path("notifications/", app.notification_list, name="notifications"),
     path("analytics/", app.analytics, name="analytics"),

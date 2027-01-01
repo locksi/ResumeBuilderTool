@@ -270,6 +270,11 @@ The ATS and parsing rows above were written before the evaluation in [ATS_EVALUA
 column-aware PDF reading, overlap detection, unrecognised requirement phrases, unsupported-qualification checks,
 and per-category before-and-after reports (tests: `tests/test_ats_evaluation.py`).
 
+## M15 update
+
+Audit defects A1 (modes) and A8 (edits not attached) are fixed; assisted applications added
+(`tests/test_assisted.py`, [APPLICATION_INTEGRATIONS.md](APPLICATION_INTEGRATIONS.md)).
+
 ## Baseline (before any Phase 2 code change)
 
 Run on 2027-01-01 against commit `8629c3c`, PostgreSQL and Redis on localhost, Chromium installed.

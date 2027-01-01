@@ -339,19 +339,19 @@ class GenericFormAdapter:
 
 CAPABILITIES = [
     # platform, discovery, details, form preparation, submission, confirmation, notes
-    ("Greenhouse", "yes", "yes", "no", "no", "no", "Public job board API (read only). Submit by hand."),
-    ("Lever", "yes", "yes", "no", "no", "no", "Public postings API (read only). Submit by hand."),
-    ("Ashby", "yes", "yes", "no", "no", "no", "Public job board API (read only). Submit by hand."),
-    ("Remotive", "yes", "yes", "no", "no", "no", "Public API; attribute and link back."),
-    ("Manual URL / pasted text", "n/a", "yes", "no", "no", "no", "User supplies the vacancy."),
+    ("Greenhouse, Lever, Ashby", "yes", "yes", "assisted", "by you", "you record it", "Submission APIs need the employer's key."),
+    ("Remotive, Remote OK, We Work Remotely", "yes", "yes", "assisted", "by you", "you record it", "No applicant submission API."),
+    ("Job Bank (Canada)", "yes", "yes", "assisted", "by you", "you record it", "Follow the posting's instructions."),
+    ("Jamaican government (OSC)", "yes", "yes", "assisted", "by you (email)", "you record it", "Unsent email draft provided."),
+    ("Employer careers pages, feeds, URL, paste", "yes", "varies", "assisted", "by you", "you record it", "Only public data is read."),
     ("Generic HTML form", "n/a", "n/a", "yes", "allow-listed hosts only", "yes", "Tested against local mock sites only."),
     (
         "LinkedIn, Indeed, Glassdoor, Workday, iCIMS, Taleo, SuccessFactors",
         "no",
         "no",
-        "no",
-        "no",
-        "no",
-        "Not implemented; automation restricted or unverified.",
+        "assisted",
+        "by you",
+        "you record it",
+        "Automation is restricted or unverified.",
     ),
 ]

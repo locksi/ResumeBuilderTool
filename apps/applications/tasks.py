@@ -1,5 +1,7 @@
 from celery import shared_task
 
+from apps.candidates.models import Candidate
+
 from . import engine
 
 
@@ -12,3 +14,8 @@ def submit_application(application_id: str):
 @shared_task
 def reconcile_stuck():
     return engine.reconcile_stuck()
+
+
+@shared_task
+def auto_prepare():
+    return sum(engine.auto_prepare(c) for c in Candidate.objects.filter(policy__auto_prepare=True))
