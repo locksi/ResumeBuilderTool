@@ -231,10 +231,10 @@ def check(content: ResumeContent, candidate, evidence: Evidence | None = None) -
                 elif (item.start, item.end) != (month(job.start_date), "Present" if job.is_current else month(job.end_date)):
                     problems.append(f"Dates changed for {item.title} at {item.subtitle}")
             elif section.type == "education":
-                found = [e for e in evidence.education if e.degree.lower() == item.title.lower()]
-                if not found:
+                degrees = [e for e in evidence.education if e.degree.lower() == item.title.lower()]
+                if not degrees:
                     problems.append(f"Qualification not in profile: {item.title}")
-                elif all(e.in_progress for e in found) and not STUDYING.search(item.end):
+                elif all(e.in_progress for e in degrees) and not STUDYING.search(item.end):
                     problems.append(f"Qualification shown as completed but still in progress: {item.title}")
             elif section.type in ("certifications",) or section.title == "Awards and Honors":
 

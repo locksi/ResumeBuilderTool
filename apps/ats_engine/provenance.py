@@ -89,12 +89,12 @@ def claims(content: ResumeContent, candidate, evidence: Evidence | None = None) 
             name = keyword.removesuffix(" (familiar)")
             found = set(find_terms(name)) | {canonical_of(name)}
             listed = name.lower() in evidence.text.lower() or found & evidence.terms
-            add("technical_skill", keyword, section.title, (sources_for(name, evidence, 1) or [None])[0] if listed else None)
+            add("technical_skill", keyword, section.title, next(iter(sources_for(name, evidence, 1)), None) if listed else None)
         statements = [(section.text, section.title)] if section.text else []
         statements += [(bullet, f"{section.title}: {item.title}") for item in section.items for bullet in item.bullets]
         for text, where in statements:
             problems = statement_problems(text, evidence)
-            source = (sources_for(text, evidence, 1) or [None])[0]
+            source = next(iter(sources_for(text, evidence, 1)), None)
             kinds = (
                 ("numerical_achievement", NUMBER.search(text)),
                 ("management", PEOPLE_MANAGEMENT.search(text)),

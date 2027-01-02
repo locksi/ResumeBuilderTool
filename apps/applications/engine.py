@@ -336,6 +336,8 @@ def _submit_email(application: Application) -> str:
         _to_review(application, "; ".join(blocks), blocks)
         return "blocked"
     account = email_application.account_for(candidate)
+    if view is None or account is None:  # both are already reported as blocks above
+        return "blocked"
     message = email_application.build(account, candidate, view)
     dry_run = policy_for(candidate).dry_run
     attempt = ApplicationAttempt.objects.create(application=application, adapter="email", dry_run=dry_run)

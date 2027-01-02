@@ -1,9 +1,10 @@
 """Applications sent by email to the address a vacancy publishes for them. Separate from notifications."""
 
 from email import policy as email_policy
-from email.message import EmailMessage
+from email.message import EmailMessage, Message
 from email.parser import BytesParser
 from email.utils import formataddr, make_msgid
+from typing import cast
 
 from apps.candidates.models import CandidateConsent, has_consent
 from apps.core.storage import read_private
@@ -59,7 +60,7 @@ def preview(application) -> dict | None:
     account = account_for(candidate)
     if account is None:
         problems.append("No sending account is connected for this candidate")
-    if not has_consent(candidate, CandidateConsent.Kind.SEND_EMAIL):
+    if not has_consent(candidate, CandidateConsent.Kind.SEND_EMAIL):  # type: ignore[arg-type]
         problems.append("The candidate has not authorised sending applications by email")
     subject = subject_for(found, job, candidate)
     earlier = EmailApplication.objects.filter(
@@ -112,7 +113,7 @@ def _report(data: bytes) -> tuple[str, str]:
     for part in message.walk():
         if part.get_content_type() != "message/delivery-status":
             continue
-        for block in part.get_payload():
+        for block in cast(list[Message], part.get_payload()):
             action = str(block.get("Action", "")).strip().lower()
             if action in ("failed", "delivered"):
                 return action, str(block.get("Diagnostic-Code", block.get("Status", "")))[:200]
