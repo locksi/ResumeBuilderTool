@@ -1,0 +1,44 @@
+{
+ "cores": 4,
+ "results": {
+  "rules (what the application uses)": {
+   "job_requirements": {
+    "precision": 0.732,
+    "recall": 0.872,
+    "f1": 0.796
+   },
+   "unsupported_claims_caught": "10/10",
+   "supported_claims_accepted": "8/10"
+  },
+  "qwen2.5:0.5b": {
+   "bullets_accepted_by_fact_check": "8/20",
+   "job_requirements": {
+    "precision": 0.933,
+    "recall": 0.894,
+    "f1": 0.913
+   },
+   "cover_letters_without_unsupported_claims": "0/5",
+   "screening_questions_classified": "9/12",
+   "unsupported_claims_caught": "5/10",
+   "supported_claims_accepted": "10/10",
+   "seconds_per_call": 0.8,
+   "output_tokens_per_second": 37.9,
+   "failed_calls": "0/52"
+  },
+  "qwen2.5:1.5b": {
+   "bullets_accepted_by_fact_check": "18/20",
+   "job_requirements": {
+    "precision": 0.842,
+    "recall": 0.681,
+    "f1": 0.753
+   },
+   "cover_letters_without_unsupported_claims": "0/5",
+   "screening_questions_classified": "8/12",
+   "unsupported_claims_caught": "10/10",
+   "supported_claims_accepted": "4/10",
+   "seconds_per_call": 5.5,
+   "output_tokens_per_second": 5.8,
+   "failed_calls": "3/52"
+  }
+ }
+}

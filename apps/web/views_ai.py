@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q, Sum
+from django.db.models import Avg, Count, Q, Sum
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
@@ -155,6 +155,7 @@ def ai_settings(request):
             tokens_in=Sum("input_tokens"),
             tokens_out=Sum("output_tokens"),
             cost=Sum("cost_usd"),
+            latency=Avg("latency_ms", filter=Q(status="ok")),
         )
         .order_by("task", "provider")
     )
@@ -166,6 +167,7 @@ def ai_settings(request):
             "providers": providers,
             "routes": routes,
             "usage": usage,
+            "local": config.local_models() if operator else None,
             "budgets": config.budgets(),
             "names": [(n, p.label) for n, p in PROVIDERS.items()],
         },

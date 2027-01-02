@@ -30,6 +30,12 @@ Providers marked "external" receive candidate text and need that candidate's con
 {% if c.model %} · model {{ c.model }}{% endif %}{% if c.latency_ms %} · {{ c.latency_ms }} ms{% endif %}{% if c.reply %} · replied “{{ c.reply }}”{% endif %}
 {% if c.error %} · {{ c.error }}{% endif %} <span class="muted">{{ p.saved.last_check_at }}</span>
 {% if c.models %}<p class="muted">Available models: {{ c.models|slice:":40"|join:", " }}</p>{% endif %}</div>{% endif %}{% endwith %}</div>{% endfor %}
+<div class="card" id="local-models"><h2>Local models on this server</h2>
+<p class="muted">{{ local.cores }} CPU cores, {{ local.memory_gb }} GB memory. No graphics card is needed. Measured speed and accuracy per model are in docs/MODEL_BENCHMARK.md.</p>
+{% if local.error %}<div class="alert" role="status">Ollama did not answer: {{ local.error }}</div>{% else %}
+<table><tr><th>Model</th><th>Parameters</th><th>Quantisation</th><th>Disk (GB)</th><th>Memory needed (GB, estimate)</th></tr>
+{% for m in local.models %}<tr><td>{{ m.name }}</td><td>{{ m.parameters }}</td><td>{{ m.quantization }}</td><td>{{ m.gb }}</td><td>{{ m.needs_gb }}{% if not m.fits %} <span class="badge">too large for this machine</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No models downloaded.</td></tr>{% endfor %}</table>{% endif %}</div>
 <div class="card fields"><h2>Spending and rate limits</h2><form method="post" class="row">{% csrf_token %}<input type="hidden" name="action" value="budgets">
 <label>Daily USD <input name="daily" value="{{ budgets.daily }}" inputmode="decimal"></label>
 <label>Monthly USD <input name="monthly" value="{{ budgets.monthly }}" inputmode="decimal"></label>
@@ -37,6 +43,6 @@ Providers marked "external" receive candidate text and need that candidate's con
 <label>Requests per minute per provider (0 = no limit) <input name="requests_per_minute" value="{{ budgets.requests_per_minute }}" inputmode="numeric"></label>
 <button class="btn">Save limits</button></form><p class="muted">Costs are estimates from token counts and the prices above. Unpriced external models are counted high on purpose.</p></div>
 {% else %}<p class="muted">Only a server operator can change these settings.</p>{% endif %}
-<div class="card"><h2>Usage this month</h2><table><tr><th>Task</th><th>Provider</th><th>Model</th><th>Requests</th><th>Failed</th><th>Tokens in / out</th><th>Cost (USD)</th></tr>
-{% for u in usage %}<tr><td>{{ u.task|label }}</td><td>{{ u.provider }}{% if u.provider == "mock" %} <span class="badge">simulated</span>{% endif %}</td><td>{{ u.model }}</td><td>{{ u.requests }}</td><td>{{ u.failures }}</td><td>{{ u.tokens_in }} / {{ u.tokens_out }}</td><td>{{ u.cost }}</td></tr>
-{% empty %}<tr><td colspan="7" class="muted">No AI requests yet.</td></tr>{% endfor %}</table></div>{% endblock %}
+<div class="card"><h2>Usage this month</h2><table><tr><th>Task</th><th>Provider</th><th>Model</th><th>Requests</th><th>Failed</th><th>Tokens in / out</th><th>Average ms</th><th>Cost (USD)</th></tr>
+{% for u in usage %}<tr><td>{{ u.task|label }}</td><td>{{ u.provider }}{% if u.provider == "mock" %} <span class="badge">simulated</span>{% endif %}</td><td>{{ u.model }}</td><td>{{ u.requests }}</td><td>{{ u.failures }}</td><td>{{ u.tokens_in }} / {{ u.tokens_out }}</td><td>{{ u.latency|floatformat:0|default:"—" }}</td><td>{{ u.cost }}</td></tr>
+{% empty %}<tr><td colspan="8" class="muted">No AI requests yet.</td></tr>{% endfor %}</table></div>{% endblock %}

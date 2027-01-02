@@ -175,12 +175,32 @@ def job_detail(request, pk):
     )
 
 
+def _suggest_requirements(request, job) -> None:
+    if rate_limited(f"ai-suggest:{request.user.pk}", 20):
+        messages.error(request, "Too many model requests; wait a few minutes.")
+        return
+    try:
+        result = assist.missed_requirements(job)
+    except gateway.AIError as exc:
+        messages.error(request, str(exc))
+        return
+    if result["meta"]["simulated"]:
+        messages.info(request, "No AI model is configured, so nothing was read. Choose a local model in AI settings.")
+    elif result["phrases"]:
+        messages.info(request, f"The model also noticed (not scored; check them yourself): {', '.join(result['phrases'])}")
+    else:
+        messages.info(request, "The model found nothing beyond what is listed.")
+
+
 @login_required
 @require_POST
 def job_action(request, pk):
     require_write_role(request)
     job = get_job(request, pk)
     action = request.POST.get("action")
+    if action == "suggest":
+        _suggest_requirements(request, job)
+        return redirect("job", pk)
     if action in ("save", "unsave"):
         job.saved = action == "save"
     elif action in ("exclude", "include"):

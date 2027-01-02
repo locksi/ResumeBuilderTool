@@ -11,6 +11,7 @@
 {% for m in matches %}<div class="card"><div class="row justify-between"><h2>{{ m.candidate.full_name }}: {{ m.score }}/100 <span class="badge">{{ m.eligibility }}</span> <span class="badge">{{ m.action|label }}</span></h2>
 <span class="row"><a class="btn-ghost" href="{% url 'interview' m.candidate_id job.pk %}">Interview prep</a><form method="post" action="{% url 'application_create' m.candidate_id job.pk %}">{% csrf_token %}<button class="btn">Prepare application</button></form></span></div>
 <ul>{% for line in m.details.explanation %}<li>{{ line }}</li>{% endfor %}</ul></div>{% empty %}<div class="card muted">No candidate profiles in this workspace.</div>{% endfor %}
-<div class="grid2"><div class="card"><h2>Requirements found</h2><table>{% for r in job.analysis.requirements %}<tr><td>{{ r.term }}</td><td>{{ r.level }}</td><td class="muted">{{ r.evidence }}</td></tr>{% empty %}<tr><td class="muted">None recognised.</td></tr>{% endfor %}</table></div>
+<div class="grid2"><div class="card"><h2>Requirements found</h2>
+<form method="post" action="{% url 'job_action' job.pk %}" class="mb-2">{% csrf_token %}<button class="btn-ghost" name="action" value="suggest">Ask the local model for missed requirements</button></form><table>{% for r in job.analysis.requirements %}<tr><td>{{ r.term }}</td><td>{{ r.level }}</td><td class="muted">{{ r.evidence }}</td></tr>{% empty %}<tr><td class="muted">None recognised.</td></tr>{% endfor %}</table></div>
 <div class="card"><h2>Original description</h2><pre class="whitespace-pre-wrap">{{ job.description }}</pre></div></div>
 {% if similar %}<div class="card"><h2>Similar jobs</h2><ul>{% for s in similar %}<li><a href="{% url 'job' s.pk %}">{{ s }}</a></li>{% endfor %}</ul></div>{% endif %}{% endblock %}

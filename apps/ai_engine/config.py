@@ -1,5 +1,6 @@
 """Effective AI configuration: what is saved in the database, falling back to environment settings."""
 
+import os
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
@@ -8,13 +9,14 @@ from apps.accounts.services import decrypt
 from apps.core.models import SystemSetting
 
 from .models import ProviderSetting, TaskRoute
-from .providers import PROVIDERS, ProviderConfig
+from .providers import PROVIDERS, ProviderConfig, ProviderError
 
 TASKS = {
     "rewrite_bullets": "Reword resume bullet points",
     "professional_summary": "Draft a professional summary",
     "cover_letter": "Polish a cover letter",
     "interview_questions": "Suggest interview questions",
+    "extract_requirements": "Suggest requirements the built-in extraction missed",
     "embeddings": "Embeddings for semantic similarity",
 }
 BUDGET_KEY = "ai_budgets"
@@ -81,3 +83,21 @@ def describe(task: str) -> dict:
     model = model or config.model or provider.default_model
     label = "Simulated AI (no model runs)" if provider.simulated else f"{provider.label} {model}".strip()
     return {"provider": name, "model": model, "simulated": provider.simulated, "external": provider.is_external(config), "label": label}
+
+
+def local_models() -> dict:
+    """What Ollama has downloaded and whether this machine's memory could hold each model."""
+    memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+    out: dict = {"cores": os.cpu_count(), "memory_gb": round(memory, 1), "models": [], "error": ""}
+    config = provider_config("ollama")
+    if not config.enabled:
+        out["error"] = "Ollama is disabled."
+        return out
+    try:
+        models = PROVIDERS["ollama"].installed(config)  # type: ignore[attr-defined]
+    except ProviderError as exc:
+        out["error"] = str(exc)[:200]
+        return out
+    # Weights plus about 30% for context and runtime. An estimate, and this host is assumed to be where Ollama runs.
+    out["models"] = [{**m, "needs_gb": round(m["gb"] * 1.3 + 0.3, 1), "fits": m["gb"] * 1.3 + 0.3 < memory} for m in models]
+    return out

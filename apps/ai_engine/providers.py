@@ -136,6 +136,8 @@ class MockProvider(Provider):
                 "technical": [f"Describe how you have worked with {t}." for t in payload.get("requirements", [])[:5]],
                 "behavioural": ["Tell me about a time you had to learn something quickly."],
             }
+        elif task == "extract_requirements":
+            out = {"skills": []}  # there is no model to read the advertisement
         elif task == "connection_test":
             out = {"reply": "ok"}
         else:
@@ -303,6 +305,22 @@ class OllamaProvider(Provider):
             return Completion(
                 data["message"]["content"], data.get("prompt_eval_count", 0), data.get("eval_count", 0), data.get("model", model)
             )
+        except (KeyError, TypeError) as exc:
+            raise ProviderError("malformed response") from exc
+
+    def installed(self, config) -> list[dict]:
+        """Downloaded models with their size on disk, which is roughly the memory each needs, plus a margin."""
+        data = _request("GET", self._url(config, "tags"), headers=self._headers(config), timeout=5)
+        try:
+            return [
+                {
+                    "name": m["name"],
+                    "gb": round(m["size"] / 1e9, 2),
+                    "parameters": m.get("details", {}).get("parameter_size", ""),
+                    "quantization": m.get("details", {}).get("quantization_level", ""),
+                }
+                for m in sorted(data["models"], key=lambda m: m["name"])
+            ]
         except (KeyError, TypeError) as exc:
             raise ProviderError("malformed response") from exc
 

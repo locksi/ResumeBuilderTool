@@ -22,5 +22,9 @@ class InterviewQuestions(_Out):
     behavioural: list[str]
 
 
+class JobSkills(_Out):
+    skills: list[str] = Field(description="Phrases copied word for word from the advertisement")
+
+
 class ConnectionReply(_Out):
     reply: str

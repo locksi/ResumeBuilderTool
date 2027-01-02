@@ -4,7 +4,7 @@ from apps.ats_engine.integrity import Evidence, rewrite_problems, unsupported_in
 from apps.resumes.schema import ResumeContent, Section
 
 from . import gateway
-from .schemas import InterviewQuestions, SummaryDraft
+from .schemas import InterviewQuestions, JobSkills, SummaryDraft
 
 
 def _facts(candidate, evidence: Evidence) -> dict:
@@ -54,3 +54,22 @@ def interview_questions(candidate, job) -> dict:
         "behavioural": [q[:300] for q in result.behavioural[:5]],  # type: ignore[attr-defined]
         "meta": meta,
     }
+
+
+def missed_requirements(job) -> dict:
+    """A model's reading of the advertisement, cut down to phrases that are in it and not already listed.
+
+    These are suggestions to read, not requirements: nothing is scored or submitted from them. The payload holds no
+    candidate, so the gateway only lets a model running on this server see it.
+    """
+    payload = {"title": job.title, "advertisement": job.description[:8000]}
+    result, meta = gateway.complete("extract_requirements", payload, JobSkills)
+    text = job.description.lower()
+    listed = [r["term"].lower() for r in job.analysis.get("requirements", [])]
+    found: dict[str, str] = {}
+    for phrase in result.skills:  # type: ignore[attr-defined]
+        phrase = " ".join(phrase.split()).strip(" .,;:")
+        key = phrase.lower()
+        if 2 <= len(phrase) <= 80 and key in text and not any(key in term or term in key for term in listed):
+            found.setdefault(key, phrase)
+    return {"phrases": list(found.values())[:15], "meta": meta}

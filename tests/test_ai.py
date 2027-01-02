@@ -203,3 +203,29 @@ def test_real_local_model_answers_through_the_gateway(alex):
     TaskRoute.objects.create(task="embeddings", provider="ollama")
     vectors, _ = gateway.embed(["Linux servers", "pastry chef"], alex)
     assert len(vectors) == 2 and len(vectors[0]) == 384
+
+
+def test_model_suggestions_keep_only_phrases_from_the_advertisement(candidates, monkeypatch):
+    from apps.ai_engine import assist
+    from apps.ai_engine.schemas import JobSkills
+    from apps.jobs.models import Job
+
+    job = Job(
+        title="Clerk", description="You will file invoices and use a franking machine.", analysis={"requirements": [{"term": "invoices"}]}
+    )
+    reply = JobSkills(skills=["franking machine", "Kubernetes", "file invoices", "franking machine."])
+    monkeypatch.setattr(assist.gateway, "complete", lambda *a, **k: (reply, {"simulated": False}))
+    assert assist.missed_requirements(job)["phrases"] == ["franking machine"]
+
+
+def test_local_models_are_listed_with_a_memory_estimate(monkeypatch, db):
+    from apps.ai_engine import config
+    from apps.ai_engine.providers import PROVIDERS
+
+    rows = [
+        {"name": "tiny", "gb": 0.4, "parameters": "0.5B", "quantization": "Q4"},
+        {"name": "vast", "gb": 9000, "parameters": "", "quantization": ""},
+    ]
+    monkeypatch.setattr(PROVIDERS["ollama"], "installed", lambda conf: rows)
+    result = config.local_models()
+    assert [(m["name"], m["fits"]) for m in result["models"]] == [("tiny", True), ("vast", False)] and result["cores"]
