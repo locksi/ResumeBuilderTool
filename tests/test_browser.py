@@ -551,3 +551,32 @@ def test_limited_access_covers_one_candidate_and_errors_have_pages(browser, worl
     b.go(f"/candidates/{alex.pk}/")
     b.click("Match open jobs")  # read-only grant
     assert "do not have access" in page.inner_text("body")
+
+
+def test_phase_three_screens_fit_desktop_tablet_and_mobile(browser, world):
+    from apps.applications import timeline  # noqa: F401 - the application page renders its timeline
+    from apps.resumes import services
+
+    b = browser
+    resume = services.create_resume(world["alex"], "Review me", user=world["user"])
+    services.propose(resume, world["job"], use_ai=False)
+    pages = {
+        "suggested-changes": f"/resumes/{resume.pk}/",
+        "saved-searches": "/searches/",
+        "application-timeline": f"/applications/{world['application'].pk}/",
+        "analytics": "/analytics/",
+        "ai-settings": "/settings/ai/",
+        "extension-access": "/settings/extension/",
+        "members": "/settings/members/",
+        "account": "/settings/",
+    }
+    sign_in(b)
+    failures = []
+    for name, path in pages.items():
+        for size, (width, height) in VIEWPORTS.items():
+            b.page.set_viewport_size({"width": width, "height": height})
+            b.go(path)
+            failures += [f"{size} {path}: {p}" for p in _layout_problems(b.page)]
+            b.shot(f"{name}-{size}")
+    assert not failures, "\n".join(failures)
+    assert not b.errors, "\n".join(b.errors[:20])
