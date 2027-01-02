@@ -2,7 +2,8 @@
 
 Resume engineering, ATS-compatibility analysis, job matching and a controlled application workflow, built with Django.
 It keeps a verified master profile, builds resumes only from facts in that profile, finds vacancies through permitted
-public APIs and feeds, monitors a mailbox if you connect one, and prepares applications that a person approves. Automatic submission exists, is off by default, and only
+public APIs and feeds, monitors a mailbox if you connect one, and prepares applications that a person approves (sent
+by web form on allowed hosts, or by email from your own account). A browser extension helps fill forms. Automatic submission exists, is off by default, and only
 runs against hosts an operator has explicitly allowed.
 
 Current state: see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
@@ -59,6 +60,10 @@ uv sync && cp .env.example .env
 ```
 
 ```bash
+uv run python scripts/fetch_models.py
+```
+
+```bash
 uv run python manage.py migrate && uv run python manage.py runserver
 ```
 
@@ -93,6 +98,8 @@ See [docs/TESTING.md](docs/TESTING.md).
 | Data model and API | [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md), [docs/API_REFERENCE.md](docs/API_REFERENCE.md) |
 | ATS engine, AI providers | [docs/ATS_ENGINE.md](docs/ATS_ENGINE.md), [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md) |
 | Job sources, submission adapters | [docs/JOB_SOURCES.md](docs/JOB_SOURCES.md), [docs/APPLICATION_ADAPTERS.md](docs/APPLICATION_ADAPTERS.md) |
-| Readiness and results | [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md), [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Readiness and results | [docs/PHASE_3_FINAL_REPORT.md](docs/PHASE_3_FINAL_REPORT.md), [docs/REAL_WORLD_CAPABILITIES.md](docs/REAL_WORLD_CAPABILITIES.md), [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md), [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Evaluations | [docs/EXTERNAL_ATS_BENCHMARK.md](docs/EXTERNAL_ATS_BENCHMARK.md), [docs/JOB_RANKING_EVALUATION.md](docs/JOB_RANKING_EVALUATION.md), [docs/MODEL_BENCHMARK.md](docs/MODEL_BENCHMARK.md) |
+| Email applications, browser extension | [docs/EMAIL_APPLICATIONS.md](docs/EMAIL_APPLICATIONS.md), [docs/BROWSER_EXTENSION.md](docs/BROWSER_EXTENSION.md) |
 | Operations | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/RECOVERY.md](docs/RECOVERY.md) |
 | Security and privacy | [SECURITY.md](SECURITY.md), [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), [docs/PRIVACY.md](docs/PRIVACY.md) |

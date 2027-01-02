@@ -8,6 +8,9 @@ CP_SCREENSHOTS=docs/screenshots uv run pytest tests/test_browser.py
 
 Recorded run, 2027-01-01: full suite 184 passed, 5 skipped, including the 5 browser tests.
 
+Phase 3, 2027-01-02: one more test opens the new screens (suggested changes, saved searches, application timeline,
+analytics, AI settings, extension access, members, account) at the three sizes.
+
 ## What is exercised
 
 | Area | Actions in the browser |
@@ -57,3 +60,12 @@ All show synthetic data.
 | ![mobile-menu](screenshots/mobile-menu.png)<br>mobile-menu | ![notifications](screenshots/notifications.png)<br>notifications |
 | ![recruiter-messages](screenshots/recruiter-messages.png)<br>recruiter-messages | ![resume-editor](screenshots/resume-editor.png)<br>resume-editor |
 | ![review-extraction](screenshots/review-extraction.png)<br>review-extraction | |
+
+### Phase 3
+
+| | |
+|---|---|
+| ![suggested changes](screenshots/suggested-changes-desktop.png)<br>suggested changes | ![saved searches](screenshots/saved-searches-desktop.png)<br>saved searches |
+| ![AI settings](screenshots/ai-settings-desktop.png)<br>AI settings | ![extension access](screenshots/extension-access-desktop.png)<br>extension access |
+| ![members](screenshots/members-tablet.png)<br>members, tablet | ![account](screenshots/account-mobile.png)<br>account, mobile |
+| ![timeline](screenshots/application-timeline-mobile.png)<br>application timeline, mobile | |

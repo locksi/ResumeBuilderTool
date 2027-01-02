@@ -1,6 +1,12 @@
 # Project status
 
-As of 2027-01-01. Branch `claude/stoic-franklin-n3e3uj`. No release tag yet.
+As of 2027-01-02. Branch `claude/stoic-franklin-n3e3uj`. No release tag yet.
+
+## Phase 3: accuracy, applications and operations
+
+M20 to M30 are implemented, with two accuracy targets missed and external integrations tested only against local
+stand-ins. Results: [PHASE_3_FINAL_REPORT.md](PHASE_3_FINAL_REPORT.md). What runs for real:
+[REAL_WORLD_CAPABILITIES.md](REAL_WORLD_CAPABILITIES.md).
 
 ## Phase 2: functional completion and independent validation
 

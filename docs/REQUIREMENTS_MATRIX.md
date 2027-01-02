@@ -25,13 +25,14 @@ Test files are abbreviated: `apps` = `tests/test_applications.py`, `ats` = `test
 `mailbox`, `concurrency`, `acceptance` = `test_<name>.py`, `ops` = `test_operations.py`, `ats_eval` =
 `test_ats_evaluation.py`.
 
-Rows were first filled in by the M11 audit and brought up to date at M19.
+Rows were first filled in by the M11 audit, brought up to date at M19 and again at M29 (2027-01-02).
+Totals include the Phase 3 additions table.
 
 ## Totals
 
 | VLE | PART | DEF | NS | TWM | BLOCKED | IU |
 |---|---|---|---|---|---|---|
-| 88 | 48 | 3 | 7 | 12 | 2 | 1 |
+| 101 | 45 | 3 | 3 | 16 | 2 | 1 |
 
 ## Defects found by this audit
 
@@ -52,10 +53,10 @@ These are places where the product behaves differently from what its interface o
 
 | Req | Implementation | Verification | Status | Remaining |
 |---|---|---|---|---|
-| No fabricated candidate facts | `ats_engine/integrity.py`, applied to resumes, letters, answers | `ats`, `docs`, `apps` | VLE | Measure on independent data (M13) |
+| No fabricated candidate facts | `ats_engine/integrity.py`, `resumes/changes.py` | `ats`, `docs`, `apps`, `test_claims.py`, `test_acceptance_scenarios.py` (G) | VLE | Unsupported-claim recall 0.945, target 0.95 |
 | No hard-coded or committed secrets | `config/settings.py` env only; `.env.example` | gitleaks in CI | VLE | |
 | Pinned, reproducible build | `pyproject.toml`, `uv.lock`, `docker/Dockerfile` | CI, image build | VLE | |
-| Comprehensive audit log | `core/audit.py`, `AuditEvent` | `web`, `apps` | PART | Reads of documents and login failures are not recorded |
+| Comprehensive audit log | `core/audit.py`, `AuditEvent` | `web`, `apps`, `test_members.py`, `test_account_security.py` | VLE | Page views of documents in the interface are not recorded; downloads are |
 | §4 documents | `docs/`, root | read | VLE | |
 | §5 Django, DRF, Postgres, pgvector, Celery, Redis, templates, HTMX, Tailwind, Chart.js | as listed | test suite | VLE | |
 | §5 Alpine.js "where necessary" | not used (CSP forbids eval) | DECISIONS | DEF | |
@@ -69,17 +70,17 @@ These are places where the product behaves differently from what its interface o
 |---|---|---|---|---|
 | Registration, login, password reset | `web/views_accounts.py` | `web`, `svc` | VLE | Delivery to a real inbox BLOCKED |
 | Email verification | signed link | `web::test_register_and_verify` | PART | Not required for anything |
-| Optional MFA (TOTP) | `accounts/services.py` | `web`, `svc` | VLE | No recovery codes |
+| Optional MFA (TOTP) | `accounts/services.py`, `accounts/security.py` | `web`, `svc`, `test_account_security.py` | VLE |  |
 | Role-based access | `Membership.Role`, `Candidate.objects.for_user` | `iso` | VLE | |
-| Workspace/member management UI | `web/views_candidates.py` | `browser` | PART | Per-candidate access has a screen; members and roles are still edited in Django admin |
+| Workspace/member management UI | `accounts/members.py`, `web/views_accounts.py` | `test_members.py`, `browser` | VLE | No invitation for people without an account |
 | Candidate-level permissions | `CandidateAccess`, candidate page | `iso`, `browser` | VLE | |
 | Consent records | `CandidateConsent` | `web`, `svc`, `ats` | VLE | |
 | Account settings, timezone, notification preferences | `/settings/`, `TimezoneMiddleware` | `svc` | VLE | Preferences are per user, not per candidate |
 | Multiple candidates per account | yes | `iso`, `web` | VLE | |
 | Candidate export and deletion | `candidates/services.py` (JSON and ZIP) | `svc`, `ops`, `browser` | VLE | |
-| Account deletion and account data export | none | none | NS | Not built |
-| Session management (list/revoke) | none (logout and password change only) | none | NS | Not built |
-| Tenant isolation tests | `iso` | 6 tests | VLE | |
+| Account deletion and account data export | `accounts/security.py` | `test_account_security.py` | VLE | Backups are not rewritten |
+| Session management (list/revoke) | `accounts/security.py`, `core/middleware.py` | `test_account_security.py` | VLE |  |
+| Tenant isolation tests | `iso` | `iso`, `test_tenant_isolation.py` | VLE | The sweep covers web routes |
 
 ## §8–§10 Profile, import, resume builder
 
@@ -108,10 +109,10 @@ These are places where the product behaves differently from what its interface o
 
 | Req | Implementation | Verification | Status | Remaining |
 |---|---|---|---|---|
-| Job fields: title, seniority, skills, education, certs, years, responsibilities, location, authorisation, sponsorship, type, salary, clearance, questions, deadline | `job_analysis.py` | `ats`, corpus | PART | Preferred education and industry not separated |
+| Job fields: title, seniority, skills, education, certs, years, responsibilities, location, authorisation, sponsorship, type, salary, clearance, questions, deadline | `job_analysis.py` | `ats`, corpus, [benchmark](EXTERNAL_ATS_BENCHMARK.md) | PART | Preferred education and industry not separated |
 | Mandatory/preferred/desirable/unclear with evidence | same | `ats` | VLE | |
 | Exact, phrase, acronym, synonym, taxonomy matching | `taxonomy.py` | `ats` | VLE | Taxonomy is small and IT/admin-leaning (M13) |
-| Semantic and context-aware matching | `similarity.py`: stem overlap, not embeddings | `ats` | PART | Matching is lexical; embeddings scored better in evaluation but are not used |
+| Semantic and context-aware matching | `similarity.py`, `jobs/ranking.py`, `ats_engine/nlp/` | `ats`, `test_ranking.py`, ranking evaluation | PART | Embeddings order recommended jobs; the ATS estimate is lexical |
 | Placement, duplicate, stuffing analysis | `scoring.stuffing` | `ats` | PART | No placement analysis |
 | Format checks: extraction, order, headings, columns, tables, text boxes, images, headers, hidden text, clipping, corruption, size, length | `document_checks.py` | `ats`, `docs` | PART | Fonts, hyperlinks, bullets not checked |
 | AI screening compatibility | semantic, experience, education categories; readability | `ats` | PART | Seniority, industry, consistency not scored |
@@ -128,13 +129,13 @@ These are places where the product behaves differently from what its interface o
 |---|---|---|---|---|
 | Anthropic, OpenAI, Gemini, compatible | `ai_engine/providers.py` | fake HTTP (`test_services`, `test_ai`) | TWM | Live calls BLOCKED (no keys) |
 | Ollama | native API adapter | `test_ai` live test, `scripts/evaluate_ai.py` | VLE | One 1.5B model on CPU measured |
-| Local embedding models | `ai_engine` (Ollama all-minilm) | live run, evaluation | VLE | Not used by matching |
+| Local embedding models | `ats_engine/nlp/` (ONNX MiniLM), Ollama | ranking evaluation, `test_ai` live | VLE |  |
 | Mock provider | `MockProvider` | whole suite | VLE | |
 | Per-task provider/model configuration, switching | Settings → AI Providers; `TaskRoute` | `test_ai` | VLE |  |
 | Structured output, schema validation, retry, timeout, fallback | `gateway.py` | `ats` | TWM | |
 | Rate limiting | per-provider requests per minute | `test_ai` | VLE |  |
 | Token and cost accounting, daily/monthly limits | `AIRequest`, global and per-candidate budgets, usage table | `test_ai`, `test_ats` | TWM | Prices for unpriced models are over-estimates; no paid call made |
-| Caching, prompt versioning | `gateway.py` | `ats` | PART | Cache hit path has no test |
+| Caching, prompt versioning | `gateway.py` | `test_members.py::test_an_identical_request_is_answered_from_the_cache` | VLE |  |
 | Health checks | connection test button with model discovery | `test_ai`, live run | VLE | No scheduled health check (M18) |
 | Consent, redaction | gateway | `ats` | PART | Redacts email and phone only; not configurable |
 | AI used per task (extraction, job analysis, screening, interview prep) | rewrite, summary, cover letter, interview questions, embeddings | `test_ai`, real-model run | PART | Extraction and job analysis stay deterministic; embeddings unused by matching (M13) |
@@ -144,8 +145,8 @@ These are places where the product behaves differently from what its interface o
 
 | Req | Implementation | Verification | Status | Remaining |
 |---|---|---|---|---|
-| Greenhouse, Lever, Ashby, Remotive | `jobs/sources.py` | `jobs` fixtures + live | VLE | |
-| SmartRecruiters, Workable, Recruitee, Remote OK, We Work Remotely, Canada Job Bank, USAJOBS, EURES, CaribbeanJobs, Jamaican government, employer career sites | `jobs/feeds.py` (Remote OK, WWR, Job Bank, Jamaican OSC, employer pages) | `discovery`, `acceptance` | PART | SmartRecruiters, Workable, Recruitee, USAJOBS, EURES not built; CaribbeanJobs has no permitted feed |
+| Greenhouse, Lever, Ashby, Remotive | `jobs/sources.py` | `jobs` fixtures + live | VLE |  |
+| SmartRecruiters, Workable, Recruitee, Remote OK, We Work Remotely, Canada Job Bank, USAJOBS, EURES, CaribbeanJobs, Jamaican government, employer career sites | `jobs/feeds.py` (SmartRecruiters, Recruitee, Remote OK, WWR, Job Bank, Jamaican OSC, employer pages) | `discovery`, `acceptance`, live (SmartRecruiters, Recruitee) | PART | Workable, USAJOBS, EURES not built; CaribbeanJobs has no permitted feed |
 | LinkedIn, Indeed, Glassdoor, ZipRecruiter, Wellfound | manual paste/URL only | `svc` | DEF | No permitted access |
 | Manual and scheduled discovery, URL import, paste | tasks, views | `jobs`, `svc` | VLE | |
 | RSS ingestion, pagination, source rate limits | `jobs/feeds.py` | `discovery` | VLE | |
@@ -157,7 +158,7 @@ These are places where the product behaves differently from what its interface o
 | Sponsorship classification | yes/no/unknown from text | `jobs` | VLE | |
 | §14 eligibility checks and five statuses | `eligibility.py` | `jobs` | PART | Employment classification not checked |
 | Remote is not worldwide | `remote_region` check | `jobs` | VLE | |
-| §15 weights 30/25/15/15/10/5, explanation, actions | `matching.py` | `jobs` | PART | Weights and action thresholds not configurable |
+| §15 weights 30/25/15/15/10/5, explanation, actions | `matching.py` | `jobs`, `test_search.py` | PART | Weights and action thresholds not configurable |
 | Gates before automatic submission | `policy.py` | `apps` | VLE | |
 | §30 indicators and four levels | `risk.py` | `jobs` | PART | Impersonation, redirects, block-list configuration missing |
 
@@ -176,17 +177,17 @@ These are places where the product behaves differently from what its interface o
 
 | Req | Implementation | Verification | Status | Remaining |
 |---|---|---|---|---|
-| Manual mode | `policy.py` | `apps` | VLE | |
+| Manual mode | `policy.py` | `apps` | VLE |  |
 | Hybrid and Automatic modes | `policy.py`, `engine.auto_prepare` | `assisted` | TWM | Auto-preparation is opt-in; submission only to allowed hosts |
 | 18-step workflow | `engine.py` | `apps`, `web` | TWM | Vacancy is not re-fetched before submission |
 | Daily/weekly/company limits, cooldown, thresholds, exclusions, duplicates | `policy.hard_blocks` | `apps` | VLE | A4 |
-| Idempotency, locking, audit, kill switches (global, candidate, source), recheck before submit | `engine.submit`, `states.py` | `apps` | VLE | No `Idempotency-Key` header in the API; queue suspension is the global switch |
+| Idempotency, locking, audit, kill switches (global, candidate, source), recheck before submit | `engine.submit`, `states.py` | `apps`, `concurrency`, `test_acceptance_scenarios.py` (J) | VLE | No `Idempotency-Key` header in the API; queue suspension is the global switch |
 | No retry of ambiguous submission | `tasks.py`, `_guard_network`, reconciler | `apps` | VLE | |
 | Common typed adapter interface with the listed methods | `routes.py`, `automation.py` | `assisted`, `apps` | PART | Routing plus one form adapter; no common interface with further implementations |
 | Authorised API adapter | none | none | BLOCKED | Every platform reviewed needs an employer key |
 | Generic HTML form adapter (Playwright) | `automation.py` | `apps` against mock sites | TWM | Allow-listed hosts only |
 | Greenhouse/Lever/Ashby/etc. submission | none | none | BLOCKED | Employer-side API keys (M15 assisted workflow) |
-| Email-based application adapter | `routes.email_draft` | `assisted`, `browser` | PART | Produces an unsent draft; the person sends it |
+| Email-based application adapter | `applications/email_application.py`, `email_instructions.py` | `test_email_applications.py`, acceptance scenario D | TWM | Local SMTP server only; never sent to an employer |
 | Manual hand-off | `routes.py`, application page | `assisted`, `browser` | VLE | The person’s report is not independently verified |
 | Capability matrix | `CAPABILITIES`, admin page | `iso` | VLE | Not the nine columns of §20 |
 | Pause on CAPTCHA, MFA, login, unknown, unclear | `automation.py` | `apps` | TWM | |
@@ -201,12 +202,12 @@ These are places where the product behaves differently from what its interface o
 | IMAP monitoring | `notifications/mailbox.py` | `mailbox` (GreenMail) | VLE | Against a local server only |
 | Success notification content and attachments/links | `notifications/service.py` | `apps` | TWM | |
 | Review, failure, daily summary, recruiter notifications | same, tasks | `apps`, `svc` | TWM | |
-| Weekly summary, eligibility concern, follow-up reminder, source failure, AI limit, security alert | `service.follow_up_reminders` | `mailbox` | PART | Follow-up reminders only; weekly, eligibility, source, AI-limit and security notices not built |
+| Weekly summary, eligibility concern, follow-up reminder, source failure, AI limit, security alert | `notifications/service.py`, `tasks.py` | `mailbox`, `test_members.py`, `test_followup.py` | PART | No notice for eligibility concerns |
 | Outbox, dedupe, retry, delivery status | `NotificationOutbox` | `apps`, `celery` | VLE | |
 | Eight classifications | `inbox.RULES` | `apps` | PART | Accuracy not measured on independent data |
 | Association with confidence | company, title, reference, domain | `apps` | PART | Thread ids and timestamps unused |
 | Review before ambiguous status change; no auto replies | yes | `apps` | VLE | |
-| Draft replies and follow-ups | none | none | NS | Not built |
+| Draft replies and follow-ups | `applications/timeline.py` | `test_followup.py` | VLE | Follow-up drafts only; replies to a recruiter are written by the person |
 
 ## §24–§26 Interface, analytics, preparation
 
@@ -220,7 +221,7 @@ These are places where the product behaves differently from what its interface o
 | Dashboard metrics from stored data, demo labelled | `metrics.dashboard` | `web` | PART | No automation-health or AI-spend chart |
 | Breakdowns by source, country, title, candidate, company, template, match, ATS, month | `metrics.GROUPS` | `web` | PART | Industry and date missing |
 | Rates with sample warnings and intervals, maturity window | `metrics.py` | `web` | VLE | |
-| Response time, failure rate, AI cost per application | none | none | NS | Not built |
+| Response time, failure rate, AI cost per application | `applications/timeline.py`, `analytics/metrics.py` | `test_followup.py`, `web` | VLE |  |
 | Date filter, CSV/XLSX | analytics view | `web` | VLE | |
 | Outcome analysis of summaries, length, keyword bands | partial via groups | none | PART | Partial through analytics groups |
 | Interview pack and skill gaps | `analytics/preparation.py` | `web` | PART | Effort and eligibility impact not estimated |
@@ -236,7 +237,7 @@ These are places where the product behaves differently from what its interface o
 | Password hashing, CSRF, XSS, SQL injection, SSRF, cookies, CSP | settings, middleware, `core/net.py` | `web`, `jobs`, `svc` | VLE | DNS rebinding residual; cookie `Secure` off by default |
 | HTTPS-ready | `compose.prod.yaml`, `tls.conf` | recorded run (M18) | VLE | Checked with a self-signed certificate |
 | Auth rate limiting, download authorisation | `common.rate_limited`, queryset scoping | `web`, `iso` | VLE | |
-| Credential encryption | Fernet (TOTP secrets) | `web` | VLE | Falls back to a key derived from `SECRET_KEY` |
+| Credential encryption | MultiFernet, `rotate_encryption_key` | `web`, `test_account_security.py` | VLE | Falls back to a key derived from `SECRET_KEY` |
 | Upload limits, redaction, audit | yes | `docs`, `web` | VLE | |
 | Dependency and secret scanning | CI | CI | VLE | Pillow advisory open (M18) |
 | Backup encryption, retention policies | `core/retention.py` | `ops` | PART | Retention built (off by default); backups are not encrypted |
@@ -246,7 +247,7 @@ These are places where the product behaves differently from what its interface o
 
 | Req | Implementation | Verification | Status | Remaining |
 |---|---|---|---|---|
-| Discovery, expiry, delivery, daily summary, reconciliation schedules | `CELERY_BEAT_SCHEDULE` | `svc`, `celery` | VLE | |
+| Discovery, expiry, delivery, daily summary, reconciliation schedules | `CELERY_BEAT_SCHEDULE` | `svc`, `celery` | VLE |  |
 | Retention, backup, DB maintenance, source health, mail monitoring schedules | `CELERY_BEAT_SCHEDULE` | `ops` | PART | Retention, mail and discovery schedules exist; backup and DB maintenance are not scheduled |
 | Per-candidate and cron schedules | `jobs/tasks.py` | `discovery` | PART | Per-source intervals; no cron expressions |
 | Retries, backoff, timeouts, locks, idempotency, separate submission queue | tasks, compose | `apps`, `svc`, `concurrency`, `ops` | PART | No dead-letter view |
@@ -256,13 +257,13 @@ These are places where the product behaves differently from what its interface o
 | Compose services, volumes, health checks, restart, non-root | `compose.yaml` | smoke test, CI build | VLE | Resource limits (A5) |
 | Object storage (S3) | `core/storage.py` | `ops` | TWM | Tested with moto only |
 | Backup/restore scripts | `scripts/` | run once by hand | VLE | Not automated in tests |
-| Upgrade, rollback, distro, ARM64, hardware notes | brief | none | PART | Installation notes in FINAL_REPORT.md; not tried on a fresh distribution or ARM64 |
+| Upgrade, rollback, distro, ARM64, hardware notes | brief | none | PART | Upgrade notes in DEPLOYMENT.md; not tried on a fresh distribution or ARM64 |
 
 ## §34–§42 Milestones, tests, workflow, demo
 
 | Req | Implementation | Verification | Status | Remaining |
 |---|---|---|---|---|
-| Mock recruitment sites for all listed scenarios | `tests/mock_site` | `apps` | VLE | |
+| Mock recruitment sites for all listed scenarios | `tests/mock_site` | `apps` | VLE |  |
 | Unit, integration, end-to-end, security tests | `tests/` | suite | VLE | Security testing is the project’s own only |
 | Failure injection: AI, job source, email, expiry, network, ambiguous | reconciler, requeue | `apps`, `ops`, M18 run | PART | Browser timeout not injected |
 | Failure injection: database, Redis, worker restart, browser timeout | reconciler only | `apps` | PART | M18 |
@@ -273,6 +274,23 @@ These are places where the product behaves differently from what its interface o
 | Example policy YAML (§37) | model defaults match; no YAML file or loader | none | PART | No YAML loader; `require_verified_screening_answers` etc. are fixed in code |
 | Performance and cost rules (§38) | filtering, caching, budgets | `ats` | PART | No embedding cache, batch or per-job budget |
 | Milestone SaaS (M10) | plans/billing absent | none | DEF | No payments authorised |
+
+## Phase 3 additions
+
+Requirements added by the Phase 3 prompt, beyond the original specification.
+
+| Req | Implementation | Verification | Status | Remaining |
+|---|---|---|---|---|
+| M20 hybrid extraction, external evaluation | `ats_engine/nlp/` | `test_ats.py`, `test_ats_evaluation.py`, [benchmark](EXTERNAL_ATS_BENCHMARK.md) | PART | GREEN recall 0.75 against 0.80; field accuracy met; claim recall 0.945 against 0.95 |
+| M21 claim provenance and change approval | `resumes/changes.py` | `test_claims.py` | VLE | Cannot verify every kind of claim |
+| M22 ranking | `jobs/ranking.py` | [evaluation](JOB_RANKING_EVALUATION.md) | VLE | Developer-authored set |
+| M23 international search | `jobs/search.py` | `test_search.py` | VLE | Reads wording; exchange rates need a current table |
+| M24 email applications | `applications/email_application.py` | `test_email_applications.py` | TWM | Live SMTP, Gmail and Graph not run |
+| M25 browser extension | `extension/` | `test_extension.py` | TWM | Mock forms only; Firefox and the toolbar prompt untested |
+| M26 local models | `ai_engine/` | `test_ai.py`, [benchmark](MODEL_BENCHMARK.md) | VLE | Two small models; neither usable for cover letters |
+| M27 follow-up | `applications/timeline.py` | `test_followup.py` | VLE | Nothing is sent automatically |
+| M28 account security | `accounts/security.py` | `test_account_security.py` | VLE | No independent review |
+| M30 acceptance A-J | tests | `test_acceptance_scenarios.py`, `test_extension.py`, `test_concurrency.py` | TWM | External parties are local stand-ins |
 
 ## Baseline (before any Phase 2 code change)
 
