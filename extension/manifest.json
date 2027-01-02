@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "CareerPilot Assistant",
+  "version": "1.0.0",
+  "description": "Assess the vacancy you are viewing and fill its form from your CareerPilot profile. You press submit.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "action": { "default_popup": "popup.html", "default_title": "CareerPilot Assistant" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'" },
+  "browser_specific_settings": { "gecko": { "id": "assistant@careerpilot.local", "strict_min_version": "128.0" } }
+}

@@ -20,3 +20,4 @@ backups/
 dump.rdb
 eval_data/
 /models/
+dist/

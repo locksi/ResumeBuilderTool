@@ -66,3 +66,17 @@ class Membership(BaseModel):
 
     def __str__(self):
         return f"{self.user} in {self.organization} ({self.role})"
+
+
+class ExtensionToken(BaseModel):
+    """Access for one installation of the browser extension. Only a hash is stored; it can be revoked at any time."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="extension_tokens")
+    name = models.CharField(max_length=80)
+    digest = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]

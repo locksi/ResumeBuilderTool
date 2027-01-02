@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CareerPilot Assistant settings</title><link rel="stylesheet" href="style.css"></head>
+<body class="wide"><h1>CareerPilot Assistant</h1>
+<form id="form">
+<label>CareerPilot address <input id="server" type="url" required placeholder="https://careerpilot.example.org"></label>
+<label>Extension token <input id="token" type="password" required autocomplete="off"></label>
+<button>Connect</button> <button type="button" id="disconnect">Disconnect</button>
+</form>
+<p id="status" role="status"></p>
+<p class="muted">Create the token in CareerPilot under Browser Extension. Use https unless the server runs on this computer.</p>
+<script src="common.js"></script><script src="options.js"></script></body></html>

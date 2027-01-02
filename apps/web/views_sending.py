@@ -5,10 +5,12 @@ import io
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.accounts.services import encrypt
+from apps.api.extension import issue_token
 from apps.applications.models import ApplicationDocument, SendingAccount, SupportingDocument
 from apps.core import audit
 from apps.core.storage import read_private, save_private
@@ -104,3 +106,18 @@ def application_attachment(request, pk):
         application.documents.filter(kind=chosen.kind).delete()
         ApplicationDocument.objects.create(application=application, kind=chosen.kind, filename=chosen.filename, path=path, sha256=digest)
     return redirect("application", pk)
+
+
+@login_required
+def extension_access(request):
+    """Create and revoke the tokens the browser extension signs in with."""
+    token = ""
+    if request.method == "POST":
+        if revoke := request.POST.get("revoke"):
+            request.user.extension_tokens.filter(pk=revoke, revoked_at__isnull=True).update(revoked_at=timezone.now())
+            audit.record("extension.token_revoked", actor=request.user)
+            return redirect("extension_access")
+        token = issue_token(request.user, request.POST.get("name", ""))
+    response = render(request, "web/extension.html", {"token": token, "tokens": request.user.extension_tokens.all()})
+    response["Cache-Control"] = "no-store"
+    return response

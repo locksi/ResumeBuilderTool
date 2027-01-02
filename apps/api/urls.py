@@ -4,7 +4,7 @@ from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
 from rest_framework.throttling import AnonRateThrottle
 
-from . import views
+from . import extension, views
 
 router = DefaultRouter()
 router.register("candidates", views.CandidateViewSet)
@@ -36,5 +36,13 @@ urlpatterns = [
     path("token/", TokenView.as_view()),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("analytics/", views.analytics),
+    path("extension/me/", extension.me),
+    path("extension/analyze/", extension.analyze),
+    path("extension/import/", extension.import_vacancy),
+    path("extension/prepare/", extension.prepare),
+    path("extension/applications/", extension.applications),
+    path("extension/applications/<uuid:pk>/fill/", extension.fill),
+    path("extension/applications/<uuid:pk>/answer/", extension.answer),
+    path("extension/applications/<uuid:pk>/submitted/", extension.submitted),
     path("", include(router.urls)),
 ]

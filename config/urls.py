@@ -89,6 +89,7 @@ urlpatterns = [
     path("settings/email/", mail.email_settings, name="email_settings"),
     path("settings/email/oauth/<str:kind>/callback/", mail.email_oauth_callback, name="email_oauth_callback"),
     path("settings/email/sending/", sending.sending_account, name="sending_account"),
+    path("settings/extension/", sending.extension_access, name="extension_access"),
     path("candidates/<uuid:pk>/documents/", sending.supporting_upload, name="supporting_upload"),
     path("applications/<uuid:pk>/attachments/", sending.application_attachment, name="application_attachment"),
     path("settings/email/<uuid:pk>/", mail.mailbox_action, name="mailbox_action"),
