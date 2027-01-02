@@ -180,7 +180,17 @@ def test_scam_indicators():
 
 
 @pytest.mark.live
-@pytest.mark.parametrize("kind,identifier", [("greenhouse", "gitlab"), ("lever", "leverdemo"), ("ashby", "ashby"), ("remotive", "python")])
+@pytest.mark.parametrize(
+    "kind,identifier",
+    [
+        ("greenhouse", "gitlab"),
+        ("lever", "leverdemo"),
+        ("ashby", "ashby"),
+        ("remotive", "python"),
+        ("smartrecruiters", "smartrecruiters"),
+        ("recruitee", "bunq"),
+    ],
+)
 def test_live_public_job_apis(kind, identifier):
     jobs = sources.fetch(kind, identifier)
     assert jobs and jobs[0].title and jobs[0].url.startswith("https://") and len(jobs[0].description) > 20

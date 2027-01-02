@@ -10,6 +10,8 @@ class JobSource(BaseModel):
         GREENHOUSE = "greenhouse"
         LEVER = "lever"
         ASHBY = "ashby"
+        SMARTRECRUITERS = "smartrecruiters", "SmartRecruiters"
+        RECRUITEE = "recruitee"
         REMOTIVE = "remotive"
         REMOTEOK = "remoteok", "Remote OK"
         WEWORKREMOTELY = "weworkremotely", "We Work Remotely"
@@ -22,7 +24,7 @@ class JobSource(BaseModel):
     kind = models.CharField(max_length=20, choices=Kind.choices)
     identifier = models.CharField(
         max_length=400,
-        help_text="Board name (Greenhouse, Lever, Ashby); search words (Remotive, Job Bank); tag, category or 'all' "
+        help_text="Board name (Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee); search words (Remotive, Job Bank); tag, category or 'all' "
         "(Remote OK, We Work Remotely, OSC); or the page or feed address",
     )
     company_name = models.CharField(max_length=160, blank=True)

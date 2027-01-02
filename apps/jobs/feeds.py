@@ -206,6 +206,92 @@ def jobbank(term: str, known: set[str]) -> list[RawJob]:
     return _details(stubs, known, lambda stub: jobbank_detail(_get(stub.url).text, stub))
 
 
+SMARTRECRUITERS = "https://api.smartrecruiters.com/v1/companies/{company}/postings"
+
+
+def _smartrecruiters_place(location: dict) -> str:
+    return location.get("fullLocation") or ", ".join(p for p in (location.get("city"), location.get("region")) if p)
+
+
+def smartrecruiters_job(data: dict, company: str) -> RawJob:
+    """One posting from the public Posting API. The company's own introduction is left out of the description."""
+    sections = (data.get("jobAd") or {}).get("sections") or {}
+    parts = []
+    for key in ("jobDescription", "qualifications", "additionalInformation"):
+        section = sections.get(key) or {}
+        if section.get("text"):
+            parts += [section.get("title", ""), html_to_text(section["text"])]
+    location = data.get("location") or {}
+    return RawJob(
+        external_id=str(data["id"]),
+        title=data["name"],
+        company=company or (data.get("company") or {}).get("name", ""),
+        location=_smartrecruiters_place(location),
+        description="\n".join(p for p in parts if p),
+        url=data.get("postingUrl", ""),
+        apply_url=data.get("applyUrl", ""),
+        is_remote=bool(location.get("remote")),
+        country=(location.get("country") or "").upper()[:2],
+        posted_at=iso_datetime(data.get("releasedDate")),
+    )
+
+
+def smartrecruiters(identifier: str, company: str, known: set[str]) -> list[RawJob]:
+    """Every listed posting. The details of new ones are read a few at a time, on this and later runs."""
+    base = SMARTRECRUITERS.format(company=quote(identifier, safe=""))
+    rows: list[dict] = []
+    while len(rows) < 1000:
+        page = _get(f"{base}?limit=100&offset={len(rows)}").json()
+        rows += page["content"]
+        if not page["content"] or len(rows) >= page["totalFound"]:
+            break
+    stubs = [
+        RawJob(
+            external_id=str(r["id"]),
+            title=r["name"],
+            company=company or r["company"]["name"],
+            location=_smartrecruiters_place(r.get("location") or {}),
+            description="",
+            url=f"https://jobs.smartrecruiters.com/{quote(identifier, safe='')}/{quote(str(r['id']), safe='')}",
+        )
+        for r in rows
+    ]
+    return _details(stubs, known, lambda stub: smartrecruiters_job(_get(f"{base}/{quote(stub.external_id, safe='')}").json(), company))
+
+
+def parse_recruitee(data: dict, company: str) -> list[RawJob]:
+    """The public Careers Site API, which returns every published offer in one response."""
+    jobs = []
+    for item in data["offers"]:
+        if item.get("status", "published") != "published":
+            continue
+        parts = [html_to_text(item.get("description", ""))]
+        if item.get("requirements"):
+            parts += ["Requirements", html_to_text(item["requirements"])]
+        salary = item.get("salary") or {}
+        if salary.get("min") and salary.get("currency"):
+            top = f" - {salary['max']}" if salary.get("max") else ""
+            parts.append(f"Salary: {salary['currency']} {salary['min']}{top} per {salary.get('period') or 'year'}")
+        remote = bool(item.get("remote"))
+        place = item.get("location", "")
+        jobs.append(
+            RawJob(
+                external_id=str(item["id"]),
+                title=item["title"],
+                company=company or item.get("company_name", ""),
+                location=f"Remote - {place}" if remote and place else place or ("Remote" if remote else ""),
+                description="\n".join(p for p in parts if p),
+                url=item["careers_url"],
+                apply_url=item.get("careers_apply_url", ""),
+                is_remote=remote,
+                country=(item.get("country_code") or "")[:2],
+                posted_at=iso_datetime(str(item.get("published_at", "")).replace(" UTC", "+00:00")),
+                expires_at=iso_datetime(str(item["close_at"]).replace(" UTC", "+00:00")) if item.get("close_at") else None,
+            )
+        )
+    return jobs
+
+
 OSC_URL = "https://osc.gov.jm/index.php/government-of-jamaica-job-listing/"
 
 

@@ -187,3 +187,55 @@ def test_country_codes_in_structured_data_are_understood(code, iso):
     data = {"@type": "JobPosting", "title": "Clerk", "jobLocation": {"address": {"addressLocality": "Town", "addressCountry": code}}}
     posting = job_posting(f'<script type="application/ld+json">{json.dumps(data)}</script>', "https://example.org/j")
     assert countries_in(posting.location) == [iso]
+
+
+def test_smartrecruiters_and_recruitee_postings_are_read(monkeypatch):
+    posting = {
+        "id": "71",
+        "name": "Network Technician",
+        "company": {"name": "Island Net", "identifier": "islandnet"},
+        "location": {"city": "Kingston", "country": "jm", "remote": False, "fullLocation": "Kingston, Jamaica"},
+        "releasedDate": "2026-12-20T07:00:00.000Z",
+        "postingUrl": "https://jobs.smartrecruiters.com/islandnet/71",
+        "applyUrl": "https://jobs.smartrecruiters.com/islandnet/71?oga=true",
+        "jobAd": {
+            "sections": {
+                "companyDescription": {"title": "About us", "text": "<p>Long history.</p>"},
+                "jobDescription": {"title": "Job Description", "text": "<p>Maintain switches.</p>"},
+                "qualifications": {"title": "Qualifications", "text": "<ul><li>CCNA</li></ul>"},
+            }
+        },
+    }
+    job = feeds.smartrecruiters_job(posting, "")
+    assert (job.title, job.company, job.country, job.is_remote) == ("Network Technician", "Island Net", "JM", False)
+    assert "CCNA" in job.description and "Long history" not in job.description and job.posted_at.year == 2026
+
+    offers = {
+        "offers": [
+            {
+                "id": 5,
+                "title": "Support Agent",
+                "status": "published",
+                "company_name": "Shoal",
+                "location": "Anywhere",
+                "country_code": "CA",
+                "remote": True,
+                "description": "<p>Answer tickets.</p>",
+                "requirements": "<p>Linux</p>",
+                "salary": {"min": "60000", "max": "70000", "currency": "CAD", "period": "year"},
+                "careers_url": "https://shoal.example/o/support",
+                "published_at": "2026-12-31 08:41:59 UTC",
+                "close_at": None,
+            },
+            {"id": 6, "title": "Hidden", "status": "draft"},
+        ]
+    }
+    (job,) = feeds.parse_recruitee(offers, "")
+    assert job.location == "Remote - Anywhere" and "Linux" in job.description and "CAD 60000 - 70000 per year" in job.description
+    assert job.posted_at.year == 2026 and job.expires_at is None
+
+
+def test_a_recruitee_identifier_cannot_point_somewhere_else():
+    for identifier in ("evil.example/x", "a.b", "127.0.0.1", "x#"):
+        with pytest.raises(sources.SourceError):
+            sources.fetch("recruitee", identifier)

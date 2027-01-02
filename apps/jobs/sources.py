@@ -2,6 +2,7 @@
 
 import datetime as dt
 import html
+import re
 from urllib.parse import quote
 
 from bs4 import BeautifulSoup
@@ -113,7 +114,7 @@ ADAPTERS = {
 
 
 # A listing that is complete: a vacancy that is no longer in it has closed.
-COMPLETE = {"greenhouse", "lever", "ashby", "jamaica_osc", "careers"}
+COMPLETE = {"greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "jamaica_osc", "careers"}
 # The shortest polite interval between reads of each source, in hours.
 MIN_INTERVAL = {"remotive": 6, "remoteok": 1, "weworkremotely": 1, "jobbank": 6, "jamaica_osc": 12, "careers": 12}
 ATTRIBUTION = {"remotive": "Remotive", "remoteok": "Remote OK", "weworkremotely": "We Work Remotely", "jobbank": "Job Bank"}
@@ -128,6 +129,13 @@ def fetch(kind: str, identifier: str, company: str = "", known: set[str] | None 
             response = feeds._get(url_template.format(id=quote(identifier, safe="")), max_bytes=30 * 1024 * 1024, timeout=40)
             return parser(response.json(), company or (identifier if kind != "remotive" else ""))  # type: ignore[operator]
         term = "" if identifier.lower() == "all" else identifier.lower()
+        if kind == "smartrecruiters":
+            return feeds.smartrecruiters(identifier, company, known)
+        if kind == "recruitee":
+            if not re.fullmatch(r"[a-z0-9-]{1,60}", identifier.lower()):
+                raise SourceError("A Recruitee identifier is the subdomain, for example 'acme' for acme.recruitee.com")
+            url = f"https://{identifier.lower()}.recruitee.com/api/offers/"
+            return feeds.parse_recruitee(feeds._get(url, max_bytes=30 * 1024 * 1024, timeout=40).json(), company)
         if kind == "remoteok":
             return feeds.parse_remoteok(feeds._get("https://remoteok.com/api", timeout=40).json(), term)
         if kind == "weworkremotely":
