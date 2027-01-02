@@ -57,6 +57,19 @@ class CoverLetter(BaseModel):
         constraints = [models.UniqueConstraint(fields=["candidate", "job", "number"], name="uniq_letter_version")]
 
 
+class SendingAccount(BaseModel):
+    """The candidate's own outgoing mail, used only for their applications."""
+
+    candidate = models.OneToOneField(Candidate, on_delete=models.CASCADE, related_name="sending_account")
+    kind = models.CharField(max_length=12, choices=[("smtp", "SMTP"), ("gmail", "Gmail"), ("microsoft", "Microsoft 365 / Outlook")])
+    address = models.EmailField()
+    host = models.CharField(max_length=253, blank=True)
+    port = models.PositiveIntegerField(default=587)
+    security = models.CharField(max_length=8, default="starttls", choices=[("starttls", "STARTTLS"), ("ssl", "SSL"), ("none", "None")])
+    username = models.CharField(max_length=254, blank=True)
+    secret_encrypted = models.TextField(blank=True)  # SMTP password or OAuth refresh token
+
+
 class Application(BaseModel):
     candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name="applications")
     job = models.ForeignKey("jobs.Job", on_delete=models.PROTECT, related_name="applications")
@@ -113,3 +126,39 @@ class SubmissionEvidence(BaseModel):
     kind = models.CharField(max_length=30)
     text = models.TextField(blank=True)
     screenshot_path = models.CharField(max_length=255, blank=True)
+
+
+class EmailApplication(BaseModel):
+    """One message. "accepted" means a mail server took it, which is not proof that anyone received or read it."""
+
+    application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="emails")
+    recipient = models.EmailField()
+    subject = models.CharField(max_length=200)
+    message_id = models.CharField(max_length=255, unique=True)
+    status = models.CharField(max_length=12, default="queued")  # queued/dry_run/accepted/delivered/acknowledged/bounced/failed/unknown
+    detail = models.CharField(max_length=200, blank=True)
+    attachments = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class SupportingDocument(BaseModel):
+    """A certificate, transcript or similar that the candidate may choose to attach to a particular application."""
+
+    candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name="supporting_documents")
+    kind = models.CharField(
+        max_length=12,
+        choices=[
+            ("certificates", "Certificates"),
+            ("transcript", "Transcript"),
+            ("identity", "Identification / police record"),
+            ("references", "References"),
+        ],
+    )
+    filename = models.CharField(max_length=160)
+    path = models.CharField(max_length=255)
+    sha256 = models.CharField(max_length=64)
+
+    def __str__(self):
+        return f"{self.get_kind_display()}: {self.filename}"

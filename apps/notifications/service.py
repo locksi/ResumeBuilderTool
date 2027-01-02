@@ -72,7 +72,7 @@ def application_submitted(application):
             user,
             "application_submitted",
             f"submitted:{application.pk}",
-            f"Successfully Applied — {job.title} — {job.company}",
+            f"{'Application emailed' if application.state == 'EMAIL_SENT' else 'Successfully Applied'} — {job.title} — {job.company}",
             "\n".join(lines + extra),
             candidate,
             files,
@@ -127,7 +127,9 @@ def delivery_allowed() -> bool:
 
 def follow_up_reminders() -> int:
     """One reminder per application that has had no reply for the candidate's chosen number of days."""
-    waiting = Application.objects.filter(state="AWAITING_RESPONSE", submitted_at__isnull=False).select_related("job", "candidate__policy")
+    waiting = Application.objects.filter(state__in=["AWAITING_RESPONSE", "EMAIL_SENT"], submitted_at__isnull=False).select_related(
+        "job", "candidate__policy"
+    )
     count = 0
     for application in waiting:
         policy = getattr(application.candidate, "policy", None)

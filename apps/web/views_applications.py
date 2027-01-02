@@ -6,10 +6,10 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.analytics import metrics
-from apps.applications import engine
+from apps.applications import email_application, engine
 from apps.applications.automation import CAPABILITIES
 from apps.applications.models import Application, ApplicationDocument
-from apps.applications.policy import global_kill_switch, set_global_kill_switch
+from apps.applications.policy import global_kill_switch, policy_for, set_global_kill_switch
 from apps.applications.routes import email_draft, route_for
 from apps.applications.states import TRANSITIONS, InvalidTransition, transition
 from apps.core import audit
@@ -70,13 +70,19 @@ def application_detail(request, pk):
         )
         if s in TRANSITIONS[a.state]
     ]
+    route = route_for(a.job)
+    email = None
+    if route.method == "email" and a.documents.exists() and email_application.account_for(a.candidate):
+        email = email_application.preview(a) if a.state in ("REVIEW_REQUIRED", "APPROVED", "QUEUED") else None
     return render(
         request,
         "web/application_detail.html",
         {
+            "email": email,
+            "dry_run": policy_for(a.candidate).dry_run,
             "a": a,
             "manual_states": manual,
-            "route": route_for(a.job),
+            "route": route,
             "can_cancel": {"CANCELLED", "WITHDRAWN"} & TRANSITIONS[a.state],
             "attempts": a.attempts.order_by("-created_at"),
         },
@@ -158,7 +164,11 @@ def recruiter_messages(request):
                 if upload := request.FILES.get("eml"):
                     if upload.size > 2 * 1024 * 1024:
                         raise ValueError("Message file is too large")
-                    inbox.ingest(candidate, **inbox.parse_eml(upload.read()))
+                    data = upload.read()
+                    if record := email_application.delivery_report(candidate, data):
+                        messages.info(request, f"Delivery notice applied: {record.status} for {record.recipient}.")
+                    else:
+                        inbox.ingest(candidate, **inbox.parse_eml(data))
                 else:
                     inbox.ingest(candidate, request.POST.get("sender", ""), request.POST.get("subject", ""), request.POST.get("body", ""))
         except (inbox.ConsentMissing, ValueError, InvalidTransition) as exc:

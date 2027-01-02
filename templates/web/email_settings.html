@@ -28,4 +28,17 @@
 <div class="card fields"><h2>Connect Gmail or Microsoft</h2>
 {% for kind, label, ready, env in oauth %}<form method="post" class="mb-3">{% csrf_token %}<input type="hidden" name="action" value="{{ kind }}">
 <p><label for="{{ kind }}-cand">Candidate for {{ label }}</label><select id="{{ kind }}-cand" name="candidate">{% for c in candidates %}<option value="{{ c.pk }}">{{ c.full_name }}</option>{% endfor %}</select></p>
-<button class="btn" {% if not ready %}disabled{% endif %}>Connect {{ label }}</button>{% if not ready %}<p class="muted">Not set up: the operator must provide {{ env.0 }} and {{ env.1 }}.</p>{% endif %}</form>{% endfor %}</div></div>{% endblock %}
+<button class="btn" {% if not ready %}disabled{% endif %}>Connect {{ label }}</button>{% if not ready %}<p class="muted">Not set up: the operator must provide {{ env.0 }} and {{ env.1 }}.</p>{% endif %}</form>{% endfor %}</div></div>
+
+<div class="card"><h2>Sending applications by email</h2><p class="muted">A candidate's own mail account, used only for vacancies that ask for applications by email. The candidate must also authorise sending on their profile.</p>
+<table>{% for a in sending %}<tr><td>{{ a.candidate }}</td><td>{{ a.get_kind_display }} {{ a.address }}</td><td><form method="post" action="{% url 'sending_account' %}">{% csrf_token %}<input type="hidden" name="candidate" value="{{ a.candidate_id }}"><button class="btn-ghost" name="action" value="disconnect">Disconnect</button></form></td></tr>{% empty %}<tr><td class="muted">None connected.</td></tr>{% endfor %}</table>
+<form method="post" action="{% url 'sending_account' %}" class="fields mt-3">{% csrf_token %}<input type="hidden" name="action" value="smtp">
+<p><label for="send-cand">Candidate</label><select id="send-cand" name="candidate">{% for c in candidates %}<option value="{{ c.pk }}">{{ c.full_name }}</option>{% endfor %}</select></p>
+<p><label for="send-address">Your email address</label><input id="send-address" name="address" type="email" required></p>
+<p><label for="send-host">SMTP server</label><input id="send-host" name="host" required></p>
+<p><label for="send-port">Port</label><input id="send-port" name="port" type="number" value="587"></p>
+<p><label for="send-security">Security</label><select id="send-security" name="security"><option value="starttls">STARTTLS</option><option value="ssl">SSL</option><option value="none">None (local test server)</option></select></p>
+<p><label for="send-user">User name</label><input id="send-user" name="username" autocomplete="off"></p>
+<p><label for="send-pass">App password</label><input id="send-pass" name="password" type="password" autocomplete="new-password"></p>
+<button class="btn">Save sending account</button></form>
+{% for kind, label, ready in send_providers %}<form method="post" action="{% url 'sending_account' %}" class="row mt-2">{% csrf_token %}<input type="hidden" name="action" value="{{ kind }}"><select name="candidate" aria-label="Candidate for {{ label }}" class="!w-64">{% for c in candidates %}<option value="{{ c.pk }}">{{ c.full_name }}</option>{% endfor %}</select><button class="btn-ghost" {% if not ready %}disabled{% endif %}>Connect {{ label }}</button></form>{% endfor %}</div>{% endblock %}

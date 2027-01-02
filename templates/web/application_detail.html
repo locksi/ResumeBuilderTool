@@ -8,7 +8,7 @@
 {% if a.state == "SUBMISSION_UNCERTAIN" %}<form method="post" action="{% url 'application_action' a.pk %}" class="row">{% csrf_token %}<input name="note" placeholder="How did you confirm?" aria-label="Note" class="!w-72" required><button class="btn" name="action" value="reconcile_yes">It was received</button><button class="btn-ghost" name="action" value="reconcile_no">It was not received</button></form>{% endif %}
 {% if manual_states %}<form method="post" action="{% url 'application_action' a.pk %}" class="row">{% csrf_token %}<input type="hidden" name="action" value="status"><select name="state" aria-label="New status" class="!w-64">{% for s in manual_states %}<option>{{ s }}</option>{% endfor %}</select><button class="btn-ghost">Update status</button></form>{% endif %}
 {% if can_cancel %}<form method="post" action="{% url 'application_action' a.pk %}">{% csrf_token %}<button class="btn-ghost" name="action" value="cancel">Cancel / withdraw</button></form>{% endif %}</div></div>
-{% if a.state == "REVIEW_REQUIRED" and a.documents.all and route.method != "automated_form" %}
+{% if a.state == "REVIEW_REQUIRED" and a.documents.all and route.method != "automated_form" and not email %}
 <div class="card fields"><h2>Apply yourself: {{ route.platform }}</h2><p>{{ route.why }} Nothing is sent from here.</p>
 <ol class="list-decimal pl-5">
 <li>Download your documents: {% for d in a.documents.all %}<a href="{% url 'application_document' d.pk %}">{{ d.kind|label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</li>
@@ -22,6 +22,16 @@
 <p><label for="how">Note</label><input id="how" name="note" placeholder="e.g. sent by email, confirmation page shown"></p>
 <p><label for="proof">Screenshot or receipt (optional)</label><input id="proof" name="proof" type="file" accept=".png,.jpg,.jpeg,.pdf"></p>
 <button class="btn">I applied myself</button></form></div>{% endif %}
+{% if email %}<div class="card fields"><h2>Email application</h2>
+<p><b>To:</b> {{ email.recipient }} <span class="muted">{{ email.domain_reason }}</span></p>
+<p><b>Subject:</b> {{ email.subject }}</p><pre class="whitespace-pre-wrap">{{ email.body }}</pre>
+<p><b>Attachments:</b> {% for kind, name, size in email.files %}{{ name }} ({{ size|filesizeformat }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+<p class="muted">The posting says: “{{ email.text }}”</p>
+{% if email.problems %}<div class="alert"><ul>{% for p in email.problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+{% if a.state == "REVIEW_REQUIRED" %}{% for d in a.documents.all %}{% if d.kind != "resume" and d.kind != "cover_letter" %}<form method="post" action="{% url 'application_attachment' a.pk %}">{% csrf_token %}<button class="btn-ghost" name="remove" value="{{ d.pk }}">Remove {{ d.filename }}</button></form>{% endif %}{% endfor %}
+{% if a.candidate.supporting_documents.all %}<form method="post" action="{% url 'application_attachment' a.pk %}" class="row">{% csrf_token %}<select name="document" aria-label="Supporting document" class="!w-64">{% for s in a.candidate.supporting_documents.all %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select><button class="btn-ghost">Attach</button></form>{% endif %}{% endif %}
+<p class="muted">Approving sends this message{% if dry_run %}, except that dry run is on, so it is only prepared{% endif %}.</p></div>{% endif %}
+{% if a.emails.all %}<div class="card"><h2>Messages</h2><table>{% for m in a.emails.all %}<tr><td>{{ m.created_at|date:"Y-m-d H:i" }}</td><td>{{ m.recipient }}</td><td><span class="badge">{% if m.status == "accepted" %}accepted by mail server{% else %}{{ m.status|label }}{% endif %}</span></td><td class="muted">{{ m.detail }}</td></tr>{% endfor %}</table></div>{% endif %}
 <div class="grid2">
 <div class="card"><h2>Package</h2><ul>{% for d in a.documents.all %}<li><a href="{% url 'application_document' d.pk %}">{{ d.filename }}</a> <span class="muted">sha256 {{ d.sha256|slice:":12" }}</span></li>{% empty %}<li class="muted">No documents.</li>{% endfor %}</ul>
 {% if a.resume_version %}<p class="mt-2"><a href="{% url 'resume' a.resume_version.resume_id %}">Open tailored resume</a></p>{% endif %}{% if a.cover_letter %}<p><a href="{% url 'letter' a.cover_letter_id %}">Open cover letter</a></p>{% endif %}

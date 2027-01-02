@@ -19,9 +19,17 @@ from apps.resumes.builder import from_profile
 from apps.resumes.schema import ResumeContent
 from apps.resumes.services import create_resume, export_version, save_version
 
-from . import cover_letters, screening
+from . import cover_letters, email_application, mail_transport, screening
 from .automation import GenericFormAdapter, Plan
-from .models import Application, ApplicationAttempt, ApplicationDocument, ApplicationPolicy, CoverLetter, SubmissionEvidence
+from .models import (
+    Application,
+    ApplicationAttempt,
+    ApplicationDocument,
+    ApplicationPolicy,
+    CoverLetter,
+    EmailApplication,
+    SubmissionEvidence,
+)
 from .policy import automation_reasons, global_kill_switch, hard_blocks, policy_for, unresolved_questions
 from .routes import route_for
 from .states import SUBMITTED_STATES, transition
@@ -241,6 +249,8 @@ def submit(application_id) -> str:
         return "blocked"
     route = route_for(job)
     url = route.url
+    if route.method == "email" and email_application.account_for(candidate):
+        return _submit_email(application)
     if route.method != "automated_form":
         _to_review(application, f"Manual hand-off ({route.platform}): apply yourself. {route.why}")
         application.adapter = "manual_handoff"
@@ -314,6 +324,81 @@ def submit(application_id) -> str:
         application.save()
         _to_review(application, result.reason, [result.reason, *[f"Unanswered question: {q}" for q in result.unanswered]])
     return result.status
+
+
+def _submit_email(application: Application) -> str:
+    candidate = application.candidate
+    view = email_application.preview(application)
+    blocks = view["problems"] if view else ["The vacancy no longer asks for applications by email"]
+    if view and not application.approved_by_id:
+        blocks = blocks + email_application.unattended_blocks(view)
+    if blocks:
+        _to_review(application, "; ".join(blocks), blocks)
+        return "blocked"
+    account = email_application.account_for(candidate)
+    message = email_application.build(account, candidate, view)
+    dry_run = policy_for(candidate).dry_run
+    attempt = ApplicationAttempt.objects.create(application=application, adapter="email", dry_run=dry_run)
+    application.adapter = "email"
+    application.save(update_fields=["adapter", "updated_at"])
+    record = EmailApplication(
+        application=application,
+        recipient=view["recipient"],
+        subject=view["subject"],
+        message_id=message["Message-ID"],
+        status="dry_run" if dry_run else "queued",
+        attachments=[name for _, name, _ in view["attachments_data"]],
+    )
+
+    def finish(status: str, detail: str):
+        attempt.outcome, attempt.log = status, [detail]
+        attempt.save()
+        record.status, record.detail = status, detail[:200]
+        record.save()
+        SubmissionEvidence.objects.create(
+            application=application, kind=f"email_{status}", text=f"{detail}. To {record.recipient}; Message-ID {record.message_id}"
+        )
+
+    if dry_run:
+        finish("dry_run", "Dry run: the message was built and not sent")
+        _to_review(application, "Dry run: the email was prepared and not sent. Turn dry run off to send it.")
+        return "dry_run"
+
+    # The last check, immediately before sending: approval, limits and switches may have changed while queued.
+    fresh = Application.objects.select_related("candidate", "job").get(pk=application.pk)
+    if fresh.state != "PREPARING":
+        return f"skipped: {fresh.state}"
+    blocks = hard_blocks(fresh) + (email_application.preview(fresh) or {"problems": ["Instructions changed"]})["problems"]
+    if not fresh.approved_by_id:
+        blocks += automation_reasons(fresh)
+    if blocks:
+        _to_review(application, "; ".join(blocks), blocks)
+        return "blocked"
+    transition(application, "READY_TO_SUBMIT", "email")
+    transition(application, "SUBMITTING", "email")
+    record.save()  # recorded before sending, so a crash from here on leaves a trace
+    try:
+        detail = mail_transport.send(account, message)
+    except mail_transport.NotSent as exc:
+        finish("failed", str(exc))
+        application.review_reasons = [str(exc)]
+        application.save(update_fields=["review_reasons", "updated_at"])
+        transition(application, "SUBMISSION_FAILED", "email", reason=str(exc))
+        notifications.submission_problem(application, str(exc))
+        return "failed"
+    except Exception as exc:  # anything else may have happened after the server took the message
+        reason = str(exc) if isinstance(exc, mail_transport.Unknown) else f"Unexpected error while sending ({type(exc).__name__})"
+        logger.warning("email application %s has an unknown outcome: %s", application.pk, reason)
+        finish("unknown", reason)
+        transition(application, "SUBMISSION_UNCERTAIN", "email", reason=reason)
+        notifications.submission_problem(application, reason)
+        return "uncertain"
+    finish("accepted", detail[0].upper() + detail[1:])
+    application.submitted_at, application.review_reasons = timezone.now(), []
+    application.save(update_fields=["submitted_at", "review_reasons", "updated_at"])
+    transition(application, "EMAIL_SENT", "email", evidence={"message_id": record.message_id})
+    notifications.application_submitted(application)
+    return "sent"
 
 
 def reconcile(application: Application, user, submitted: bool, note: str):

@@ -11,6 +11,7 @@ from apps.web import views_candidates as cand
 from apps.web import views_email as mail
 from apps.web import views_jobs as jobs
 from apps.web import views_resumes as res
+from apps.web import views_sending as sending
 
 urlpatterns = [
     path("health/", core.health),
@@ -87,6 +88,9 @@ urlpatterns = [
     path("analytics/", app.analytics, name="analytics"),
     path("settings/email/", mail.email_settings, name="email_settings"),
     path("settings/email/oauth/<str:kind>/callback/", mail.email_oauth_callback, name="email_oauth_callback"),
+    path("settings/email/sending/", sending.sending_account, name="sending_account"),
+    path("candidates/<uuid:pk>/documents/", sending.supporting_upload, name="supporting_upload"),
+    path("applications/<uuid:pk>/attachments/", sending.application_attachment, name="application_attachment"),
     path("settings/email/<uuid:pk>/", mail.mailbox_action, name="mailbox_action"),
     path("administration/", app.administration, name="administration"),
 ]

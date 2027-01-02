@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.accounts.services import encrypt
+from apps.applications.models import SendingAccount
 from apps.candidates.models import CandidateConsent, has_consent
 from apps.core import audit
 from apps.notifications import mailbox, smtp
@@ -89,7 +90,7 @@ def email_settings(request):
                     raise ConsentMissing("Record this candidate's consent to email monitoring first (on their profile).")
                 if action == "imap":
                     _save_imap(request, candidate)
-                elif action in mailbox.OAUTH:
+                elif action in mailbox.OAUTH and not action.endswith("_send"):
                     state, verifier = mailbox.new_state()
                     url = mailbox.authorization_url(action, state, verifier)
                     request.session["mail_oauth"] = {"state": state, "verifier": verifier, "candidate": str(candidate.pk), "kind": action}
@@ -105,7 +106,15 @@ def email_settings(request):
             "delivery_allowed": delivery_allowed(),
             "candidates": candidates,
             "accounts": MailAccount.objects.filter(candidate__in=candidates).select_related("candidate"),
-            "oauth": [(k, v["label"], bool(mailbox.client_credentials(k)[0]), v["env"]) for k, v in mailbox.OAUTH.items()],
+            "oauth": [
+                (k, v["label"], bool(mailbox.client_credentials(k)[0]), v["env"])
+                for k, v in mailbox.OAUTH.items()
+                if not k.endswith("_send")
+            ],
+            "sending": SendingAccount.objects.filter(candidate__in=candidates).select_related("candidate"),
+            "send_providers": [
+                (k, v["label"], bool(mailbox.client_credentials(k)[0])) for k, v in mailbox.OAUTH.items() if k.endswith("_send")
+            ],
         },
     )
 
@@ -122,6 +131,12 @@ def email_oauth_callback(request, kind):
         return redirect("email_settings")
     try:
         token = mailbox.exchange_code(kind, request.GET["code"], pending["verifier"])
+        if kind.endswith("_send"):
+            values = {"kind": kind.removesuffix("_send"), "address": candidate.email, "secret_encrypted": encrypt(token)}
+            SendingAccount.objects.update_or_create(candidate=candidate, defaults=values)
+            audit.record("email.sending_connected", actor=request.user, target=candidate, provider=values["kind"])
+            messages.success(request, "Connected for sending. Nothing has been sent.")
+            return redirect("email_settings")
         MailAccount.objects.update_or_create(candidate=candidate, kind=kind, defaults={"secret_encrypted": encrypt(token)})
         audit.record("email.mailbox_connected", actor=request.user, target=candidate, provider=kind)
         messages.success(request, "Connected. Messages are checked every 15 minutes, or use Check now.")

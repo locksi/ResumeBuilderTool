@@ -6,6 +6,7 @@ import hashlib
 import re
 from email import policy
 
+from apps.applications.email_application import acknowledged
 from apps.applications.states import SUBMITTED_STATES, TRANSITIONS, transition
 from apps.candidates.models import CandidateConsent, has_consent
 from apps.jobs.sources import html_to_text
@@ -121,6 +122,10 @@ def ingest(candidate, sender: str, subject: str, body: str, message_id: str = ""
         confidence=confidence,
         association_confidence=strength,
     )
+    # A reply from the address the application was sent to, about that application, confirms it arrived.
+    if application is not None and classification == "acknowledgement" and strength >= 0.7:
+        if application.emails.filter(recipient__iendswith="@" + sender.rsplit("@", 1)[-1].strip("> ")).exists():
+            acknowledged(application)
     # A sender address can be forged: only modest, unambiguous updates happen automatically.
     target = NEW_STATE.get(classification)
     certain = application is not None and confidence >= 0.85 and strength >= 0.7

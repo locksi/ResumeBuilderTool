@@ -82,6 +82,7 @@ class CandidateConsent(BaseModel):
         EXTERNAL_AI = "external_ai", "Send profile data to an external AI provider"
         AUTO_SUBMIT = "auto_submit", "Submit applications automatically"
         EMAIL_MONITORING = "email_monitoring", "Analyse recruiter emails"
+        SEND_EMAIL = "send_email", "Send applications by email from my account"
 
     candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name="consents")
     kind = models.CharField(max_length=20, choices=Kind.choices)

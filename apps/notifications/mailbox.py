@@ -22,6 +22,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from apps.accounts.services import decrypt, encrypt
+from apps.applications import email_application
 from apps.candidates.models import CandidateConsent, has_consent
 
 from . import inbox
@@ -57,6 +58,12 @@ OAUTH: dict[str, dict[str, Any]] = {
         "env": ("MS_CLIENT_ID", "MS_CLIENT_SECRET"),
     },
 }
+
+
+# Sending is a separate authorisation with its own narrow scope.
+SEND_SCOPES = {"gmail": "https://www.googleapis.com/auth/gmail.send", "microsoft": "offline_access https://graph.microsoft.com/Mail.Send"}
+for _kind, _scope in SEND_SCOPES.items():
+    OAUTH[f"{_kind}_send"] = {**OAUTH[_kind], "scope": _scope, "label": f"{OAUTH[_kind]['label']} (sending)"}
 
 
 def client_credentials(kind: str) -> tuple[str, str]:
@@ -213,6 +220,9 @@ def sync(account: MailAccount) -> dict:
     counts = {"read": len(raws), "kept": 0, "ignored": 0}
     for raw in raws:
         try:
+            if email_application.delivery_report(account.candidate, raw):
+                counts["kept"] += 1
+                continue
             message = inbox.parse_eml(raw)
             if not relevant(account.candidate, message):
                 counts["ignored"] += 1
