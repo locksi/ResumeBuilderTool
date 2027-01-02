@@ -90,6 +90,22 @@ class JobVersion(BaseModel):
         constraints = [models.UniqueConstraint(fields=["job", "number"], name="uniq_job_version")]
 
 
+class SavedSearch(BaseModel):
+    candidate = models.ForeignKey("candidates.Candidate", on_delete=models.CASCADE, related_name="searches")
+    name = models.CharField(max_length=120)
+    preset = models.CharField(max_length=24, default="any")
+    titles = models.JSONField(default=list, blank=True)
+    min_salary = models.PositiveBigIntegerField(null=True, blank=True, help_text="Per year")
+    salary_currency = models.CharField(max_length=3, default="USD")
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["candidate", "name"], name="uniq_saved_search")]
+
+    def __str__(self):
+        return self.name
+
+
 class JobMatch(BaseModel):
     candidate = models.ForeignKey("candidates.Candidate", on_delete=models.CASCADE, related_name="matches")
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="matches")

@@ -14,7 +14,8 @@ from apps.candidates.models import (
     Project,
     Skill,
 )
-from apps.jobs.models import JobSource
+from apps.jobs.models import JobSource, SavedSearch
+from apps.jobs.search import PRESETS
 
 DATE = forms.DateInput(attrs={"type": "date"})
 
@@ -164,6 +165,16 @@ class ScreeningForm(forms.ModelForm):
         model = ScreeningAnswer
         fields = ["question", "answer", "evidence", "expires_at", "approved"]
         widgets = {"expires_at": DATE, "question": forms.Textarea(attrs={"rows": 2}), "answer": forms.Textarea(attrs={"rows": 2})}
+
+
+class SavedSearchForm(forms.ModelForm):
+    preset = forms.ChoiceField(choices=[(key, label) for key, (label, _) in PRESETS.items()], label="Kind of role")
+    titles = LinesField(help_text="One job title per line; empty means any title")
+    salary_currency = forms.CharField(max_length=3, min_length=3, initial="USD")
+
+    class Meta:
+        model = SavedSearch
+        fields = ["name", "preset", "titles", "min_salary", "salary_currency"]
 
 
 class SourceForm(forms.ModelForm):

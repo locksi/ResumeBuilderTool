@@ -14,12 +14,12 @@ from apps.applications import cover_letters
 from apps.applications.models import CoverLetter
 from apps.ats_engine.job_analysis import REGIONS
 from apps.core.net import UnsafeURL
-from apps.jobs import currency, eligibility, ingest, matching, ranking
-from apps.jobs.models import Job, JobMatch, JobSource
+from apps.jobs import currency, eligibility, ingest, matching, ranking, search
+from apps.jobs.models import Job, JobMatch, JobSource, SavedSearch
 from apps.jobs.sources import ATTRIBUTION, RawJob, SourceError, fetch_url
 
 from .common import candidates_for, get_candidate, paginate, rate_limited, require_write_role
-from .forms import PasteJobForm, SourceForm
+from .forms import PasteJobForm, SavedSearchForm, SourceForm
 
 MARKETS = {"jamaica": ["JM"], "canada": ["CA"], "caribbean": sorted(REGIONS["CARIBBEAN"])}
 
@@ -292,3 +292,40 @@ def letter_export(request, pk, fmt):
     response["Content-Disposition"] = f'attachment; filename="cover_letter.{fmt}"'
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+@login_required
+def searches(request):
+    candidates = candidates_for(request)
+    if request.method == "POST":
+        candidate = get_candidate(request, request.POST.get("candidate"))  # enforces write access
+        form = SavedSearchForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            defaults = {k: data[k] for k in ("preset", "titles", "min_salary")}
+            defaults["salary_currency"] = data["salary_currency"].upper()
+            saved, _ = SavedSearch.objects.update_or_create(candidate=candidate, name=data["name"], defaults=defaults)
+            return redirect("search", saved.pk)
+    else:
+        form = SavedSearchForm()
+    return render(
+        request,
+        "web/searches.html",
+        {
+            "form": form,
+            "candidates": candidates,
+            "searches": SavedSearch.objects.filter(candidate__in=candidates).select_related("candidate"),
+        },
+    )
+
+
+@login_required
+def search_results(request, pk):
+    saved = get_object_or_404(SavedSearch.objects.filter(candidate__in=candidates_for(request)), pk=pk)
+    if request.method == "POST":
+        get_candidate(request, saved.candidate_id)
+        saved.delete()
+        return redirect("searches")
+    found = search.run(saved)
+    groups = [{"key": key, "label": label, "rows": found[key]} for key, label in search.CATEGORIES]
+    return render(request, "web/search_results.html", {"saved": saved, "groups": groups, "rates": currency.table()})

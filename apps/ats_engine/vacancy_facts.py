@@ -24,6 +24,7 @@ SALARY = re.compile(
 SYMBOLS = {"US$": "USD", "CA$": "CAD", "C$": "CAD", "J$": "JMD", "TT$": "TTD", "£": "GBP", "€": "EUR", "$": ""}
 PERIODS = {
     "hour": (r"per hour|an hour|/\s?h(?:ou)?r\b|\bhourly\b", 2080),
+    "day": (r"per day|a day\b|/\s?day\b|\bday rate\b|\bdaily rate\b", 260),
     "biweekly": (r"bi-?weekly|every two weeks|fortnightly", 26),
     "week": (r"per week\b|/\s?week\b|\bweekly\b(?! hours)", 52),
     "month": (r"per month|a month|/\s?month\b|\bmonthly\b", 12),
@@ -74,7 +75,9 @@ def salary(text: str) -> dict | None:
         if not period or high < low:
             continue
         currency = (match[4] or SYMBOLS.get(match[1].upper(), match[1])).upper()
-        return {"min": low, "max": high, "currency": currency, "period": period, "evidence": match[0].strip()}
+        total = re.search(r"\bOTE\b|on[- ]target|total (?:compensation|package|rewards)", around, re.I)
+        basis = "total" if total else "base" if re.search(r"\bbase (?:salary|pay|compensation)\b", around, re.I) else "unstated"
+        return {"min": low, "max": high, "currency": currency, "period": period, "basis": basis, "evidence": match[0].strip()}
     return None
 
 
