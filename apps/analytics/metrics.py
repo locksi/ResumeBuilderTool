@@ -3,6 +3,7 @@
 import csv
 import datetime as dt
 import io
+import json
 import math
 from collections import Counter
 
@@ -168,6 +169,16 @@ def _rows(applications):
                 a.confirmation_reference,
             )
         ]
+
+
+def audit_csv(events) -> bytes:
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["at", "who", "action", "target", "details"])
+    for e in events:
+        row = (e.created_at.isoformat(), e.actor.email if e.actor else "", e.action, f"{e.target_type} {e.target_id}".strip())
+        writer.writerow([_safe(v) for v in (*row, json.dumps(e.details))])
+    return buffer.getvalue().encode()
 
 
 def export(applications, fmt: str) -> bytes:

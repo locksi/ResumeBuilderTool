@@ -65,7 +65,7 @@ class RegisterForm(forms.Form):
 class LoginForm(forms.Form):
     email = forms.EmailField()
     password = forms.CharField(widget=forms.PasswordInput)
-    code = forms.CharField(required=False, label="Authenticator code (if enabled)")
+    code = forms.CharField(required=False, label="Authenticator or recovery code (if enabled)")
 
 
 class AccountForm(forms.ModelForm):

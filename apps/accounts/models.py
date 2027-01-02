@@ -80,3 +80,24 @@ class ExtensionToken(BaseModel):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class UserSession(BaseModel):
+    """One signed-in browser, so that a person can see and end their sessions."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="browser_sessions")
+    session_key = models.CharField(max_length=40, unique=True)
+    user_agent = models.CharField(max_length=200, blank=True)
+    address = models.GenericIPAddressField(null=True, blank=True)
+    last_seen_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-last_seen_at"]
+
+
+class RecoveryCode(BaseModel):
+    """A single-use replacement for the authenticator code. Only a hash is stored."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    digest = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)

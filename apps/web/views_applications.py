@@ -285,13 +285,20 @@ def administration(request):
         audit.record("system.kill_switch", actor=request.user, on=request.POST.get("kill") == "1")
         return redirect("administration")
     orgs = request.user.memberships.filter(role__in=["owner", "admin"]).values_list("organization_id", flat=True)
+    events = AuditEvent.objects.filter(organization_id__in=orgs)
+    if request.GET.get("export") == "csv":
+        audit.record("audit.exported", actor=request.user)
+        response = HttpResponse(metrics.audit_csv(events.select_related("actor")[:50000]), content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="audit-log.csv"'
+        response["Cache-Control"] = "private, no-store"
+        return response
     return render(
         request,
         "web/administration.html",
         {
             "is_operator": owner,
             "kill": global_kill_switch(),
-            "events": AuditEvent.objects.filter(organization_id__in=orgs)[:100],
+            "events": events[:100],
             "capabilities": CAPABILITIES,
         },
     )

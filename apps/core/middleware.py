@@ -1,7 +1,11 @@
 import uuid
 import zoneinfo
 
+from django.core.cache import cache
 from django.utils import timezone
+
+from apps.accounts.models import UserSession
+from apps.web.common import client_ip
 
 from .logging import request_id_var
 
@@ -50,4 +54,27 @@ class SecurityHeadersMiddleware:
             response.headers.setdefault("Content-Security-Policy", self.CSP)
         response.headers.setdefault("Referrer-Policy", "same-origin")
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        return response
+
+
+class SessionRegistryMiddleware:
+    """Keeps one row per signed-in browser, refreshed at most every five minutes."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        user = getattr(request, "user", None)
+        key = getattr(getattr(request, "session", None), "session_key", None)
+        if user is not None and user.is_authenticated and key and cache.add(f"session-seen:{key}", 1, 300):
+            UserSession.objects.update_or_create(
+                session_key=key,
+                defaults={
+                    "user": user,
+                    "user_agent": request.headers.get("User-Agent", "")[:200],
+                    "address": client_ip(request) or None,
+                    "last_seen_at": timezone.now(),
+                },
+            )
         return response

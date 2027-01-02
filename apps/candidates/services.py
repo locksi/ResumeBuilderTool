@@ -56,12 +56,28 @@ def export_candidate(candidate) -> dict:
         for a in candidate.applications.select_related("job")
     ]
     data["screening_answers"] = [model_to_dict(a) for a in candidate.screening_answers.all()]
+    data["consents"] = [{"kind": c.kind, "granted_at": c.created_at, "revoked_at": c.revoked_at} for c in candidate.consents.all()]
+    data["supporting_documents"] = [{"kind": d.kind, "filename": d.filename} for d in candidate.supporting_documents.all()]
+    data["recruiter_messages"] = [
+        {"received": m.created_at, "sender": m.sender, "subject": m.subject, "body": m.body} for m in candidate.recruiter_messages.all()
+    ]
+    data["appointments"] = [
+        {"job": a.job.title, "kind": item.kind, "due_at": item.due_at, "details": item.details, "done_at": item.done_at}
+        for a in candidate.applications.select_related("job")
+        for item in a.appointments.all()
+    ]
+    data["application_emails"] = [
+        {"job": a.job.title, "recipient": e.recipient, "subject": e.subject, "status": e.status, "created_at": e.created_at}
+        for a in candidate.applications.select_related("job")
+        for e in a.emails.all()
+    ]
     return json.loads(json.dumps(data, cls=DjangoJSONEncoder))
 
 
 def export_archive(candidate) -> bytes:
     """The JSON export plus every stored file, as a ZIP."""
     files = [(f"documents/{d.pk}-{d.original_name}", d.path) for d in candidate.documents.all()]
+    files += [(f"supporting/{d.pk}-{d.filename}", d.path) for d in candidate.supporting_documents.all()]
     for application in candidate.applications.all():
         files += [(f"applications/{application.pk}/{d.filename}", d.path) for d in application.documents.all()]
         files += [
@@ -84,6 +100,7 @@ def export_archive(candidate) -> bytes:
 def delete_candidate(candidate: Candidate, actor) -> None:
     """Delete the candidate and every stored file belonging to them."""
     paths = [d.path for d in candidate.documents.all()]
+    paths += [d.path for d in candidate.supporting_documents.all()]
     paths += [e.path for r in candidate.resumes.all() for v in r.versions.all() for e in v.exports.all()]
     for application in candidate.applications.all():
         paths += [d.path for d in application.documents.all()]

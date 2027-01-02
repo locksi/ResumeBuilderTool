@@ -2,7 +2,7 @@ import base64
 import hashlib
 
 import pyotp
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, MultiFernet
 from django.conf import settings
 from django.core import signing
 from django.db import transaction
@@ -10,12 +10,13 @@ from django.db import transaction
 from .models import Membership, Organization, User
 
 
-def _fernet() -> Fernet:
+def _fernet() -> MultiFernet:
     key = settings.FIELD_ENCRYPTION_KEY
     if not key:
         # Derived fallback so development works; production should set FIELD_ENCRYPTION_KEY.
         key = base64.urlsafe_b64encode(hashlib.sha256(f"field:{settings.SECRET_KEY}".encode()).digest()).decode()
-    return Fernet(key)
+    # Older keys only decrypt. `manage.py rotate_encryption_key` rewrites every value with the current one.
+    return MultiFernet([Fernet(k) for k in (key, *settings.FIELD_ENCRYPTION_OLD_KEYS)])
 
 
 def encrypt(value: str) -> str:
