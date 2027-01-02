@@ -39,6 +39,21 @@ class ResumeVersion(BaseModel):
         constraints = [models.UniqueConstraint(fields=["resume", "number"], name="uniq_resume_version")]
 
 
+class ChangeProposal(BaseModel):
+    """Suggested edits for one vacancy, waiting for the candidate to accept or reject each."""
+
+    resume = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name="proposals")
+    job = models.ForeignKey("jobs.Job", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    base = models.JSONField()
+    changes = models.JSONField(default=list)
+    rejected = models.JSONField(default=list)  # suggestions the fact check refused, with the reason
+    status = models.CharField(max_length=10, default="open")  # open / applied / discarded
+    accepted = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class ResumeExport(BaseModel):
     version = models.ForeignKey(ResumeVersion, on_delete=models.CASCADE, related_name="exports")
     format = models.CharField(max_length=5)

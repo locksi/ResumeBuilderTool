@@ -21,16 +21,22 @@ def trusted(queryset):
 def total_experience_years(candidate, today: dt.date | None = None) -> float:
     """Union of trusted employment date ranges, so overlapping jobs are not double counted."""
     today = today or dt.date.today()
-    spans = sorted(
-        (job.start_date, job.end_date or (today if job.is_current else None))
-        for job in trusted(candidate.employment.all())
-        if job.start_date and (job.end_date or job.is_current)
+    return union_years(
+        [
+            (job.start_date, job.end_date or today)
+            for job in trusted(candidate.employment.all())
+            if job.start_date and (job.end_date or job.is_current)
+        ]
     )
+
+
+def union_years(periods: list[tuple[dt.date, dt.date]]) -> float:
+    """Length of the union of date ranges, so that overlapping ones are counted once."""
     days, cursor = 0, None
-    for start, end in spans:
+    for start, end in sorted(periods):
         start = max(start, cursor) if cursor else start
-        if end > start:  # type: ignore[operator]
-            days += (end - start).days  # type: ignore[operator]
+        if end > start:
+            days += (end - start).days
             cursor = end
     return round(days / 365.25, 1)
 

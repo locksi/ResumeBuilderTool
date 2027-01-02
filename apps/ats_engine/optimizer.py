@@ -96,7 +96,7 @@ def _transforms(content: ResumeContent, job: dict, candidate, evidence: Evidence
     if changed:
         yield "Ordered each role's bullets by relevance to the job", reordered
 
-    matched = [t for t in wanted if t in evidence.terms][:6]
+    matched = [t for t in wanted if t in evidence.terms and t not in evidence.exposure][:6]
     if matched and evidence.jobs:
         summary = content.section("summary")
         sentence = f"Experience includes {', '.join(matched)}."

@@ -10,6 +10,20 @@ def month(value) -> str:
     return value.strftime("%b %Y") if value else ""
 
 
+def standing_label(certification) -> str:
+    """What the date column says, so that a lapsed or unfinished certification never reads as a current one."""
+    standing = certification.standing()
+    if standing == "in_progress":
+        return "In progress"
+    if standing == "expired":
+        return f"Expired {month(certification.expires)}"
+    return month(certification.issued)
+
+
+def skill_label(skill) -> str:
+    return f"{skill.name} (familiar)" if skill.level == "exposure" else skill.name
+
+
 def profile_header(candidate, headline: str = "") -> Header:
     return Header(
         name=candidate.full_name,
@@ -29,7 +43,7 @@ def from_profile(candidate, template: str = "ats_standard", headline: str = "") 
             sections.setdefault(section.type, []).append(section)
 
     add(Section(type="summary", title="Professional Summary", text=candidate.summary))
-    add(Section(type="skills", title="Skills", keywords=[s.name for s in trusted(candidate.skills.all())]))
+    add(Section(type="skills", title="Skills", keywords=[skill_label(s) for s in trusted(candidate.skills.all())]))
     groups = {"work": "Experience", "military": "Military Service", "volunteer": "Volunteer Experience"}
     jobs = list(trusted(candidate.employment.all()))
     for kind, title in groups.items():
@@ -80,7 +94,7 @@ def from_profile(candidate, template: str = "ats_standard", headline: str = "") 
         Section(
             type="certifications",
             title="Certifications and Training",
-            items=[Item(title=c.name, subtitle=c.issuer, end=month(c.issued)) for c in certs if c.kind != "award"],
+            items=[Item(title=c.name, subtitle=c.issuer, end=standing_label(c)) for c in certs if c.kind != "award"],
         )
     )
     add(

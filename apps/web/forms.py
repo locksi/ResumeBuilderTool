@@ -150,10 +150,10 @@ SECTION_FORMS = {
     "education": section_form(Education, ["degree", "institution", "end_date", "in_progress", "details"]),
     "certifications": section_form(
         Certification,
-        ["name", "issuer", "issued", "expires", "kind"],
+        ["name", "issuer", "issued", "expires", "in_progress", "kind"],
         kind=forms.ChoiceField(choices=[(k, k.title()) for k in ("certification", "license", "training", "award")]),
     ),
-    "skills": section_form(Skill, ["name", "category", "years"]),
+    "skills": section_form(Skill, ["name", "category", "years", "level"]),
     "projects": section_form(Project, ["name", "url", "bullets"], bullets=LinesField()),
     "languages": section_form(Language, ["name", "level"]),
 }

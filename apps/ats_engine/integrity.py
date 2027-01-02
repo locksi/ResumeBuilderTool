@@ -100,8 +100,40 @@ def unsupported_wording(text: str, evidence: "Evidence") -> list[str]:
     return problems
 
 
+CLEARANCE = re.compile(r"\b(security clearance|secret clearance|top secret|ts/sci|cleared to|polygraph)\b", re.I)
+PEOPLE_MANAGEMENT = re.compile(
+    r"\b(manag|supervis|direct|led|lead|leads|leading|head(?:ed|s|ing)?|mentor|coach)\w*\b[^.]{0,40}?"
+    r"\b(team|staff|people|employees|reports|crew|department|technicians|engineers|agents|officers|assistants)\b",
+    re.I,
+)
+DEGREE_WORDS = re.compile(r"\b(bachelor|master|doctorate|phd|mba|degree|b\.?sc|m\.?sc|diploma)\b", re.I)
+STUDYING = re.compile(r"\b(pursuing|studying|candidate|expected|in progress|towards|enrolled|completing|student)\b", re.I)
+PROFICIENCY = re.compile(r"\b(expert|proficient|extensive|advanced|strong|deep|experienced|skilled|speciali[sz]\w+|mastery)\b", re.I)
+
+
+def material_problems(text: str, evidence: "Evidence") -> list[str]:
+    """Clearances, management of people, unfinished qualifications and exposure presented as proficiency."""
+    problems = []
+    if (match := CLEARANCE.search(text)) and not evidence.clearances:
+        problems.append(f"Unsupported claim: no security clearance is recorded ({match[0]})")
+    if (match := PEOPLE_MANAGEMENT.search(text)) and not any(PEOPLE_MANAGEMENT.search(line) for line in evidence.text.split("\n")):
+        problems.append(f"Unsupported claim: nothing in the profile shows managing people ({match[0]})")
+    if DEGREE_WORDS.search(text) and not STUDYING.search(text):
+        if evidence.education and all(e.in_progress for e in evidence.education):
+            problems.append("Unsupported claim: the qualification is still being studied for")
+    if PROFICIENCY.search(text):
+        for term in sorted(set(find_terms(text)) & evidence.exposure):
+            problems.append(f"Overstated: {term} is recorded as exposure only")
+    return problems
+
+
 def statement_problems(text: str, evidence: "Evidence", context: str = "") -> list[str]:
-    return unsupported_in_text(text, evidence, context) + overclaims(text, evidence) + unsupported_wording(text, evidence)
+    return (
+        unsupported_in_text(text, evidence, context)
+        + overclaims(text, evidence)
+        + unsupported_wording(text, evidence)
+        + material_problems(text, evidence)
+    )
 
 
 class Evidence:
@@ -110,9 +142,15 @@ class Evidence:
     def __init__(self, candidate):
         self.jobs = list(trusted(candidate.employment.all()))
         self.education = list(trusted(candidate.education.all()))
-        self.certifications = list(trusted(candidate.certifications.all()))
+        held = list(trusted(candidate.certifications.all()))
+        self.certifications = [c for c in held if c.standing() == "held"]
+        self.unheld_certifications = [c for c in held if c.standing() != "held"]
+        preference = getattr(candidate, "preference", None)
+        self.clearances = list(preference.security_clearances) if preference else []
         self.projects = list(trusted(candidate.projects.all()))
-        self.skills = [s.name for s in trusted(candidate.skills.all())]
+        skills = list(trusted(candidate.skills.all()))
+        self.skills = [s.name for s in skills]
+        self.exposure = {canonical_of(s.name) for s in skills if s.level == "exposure"}
         self.languages = [lang.name for lang in trusted(candidate.languages.all())]
         self.years = total_experience_years(candidate)
         parts = [candidate.summary, candidate.headline, *self.skills, *self.languages]
@@ -120,6 +158,11 @@ class Evidence:
             parts += [job.title, job.employer, *job.bullets]
         for edu in self.education:
             parts += [edu.degree, edu.institution, edu.details]
+        # "degree" is how people refer to a bachelor's or higher; "studying" is how they refer to an unfinished one.
+        if any(re.search(r"\b(bachelor|master|doctor|associate|b\.?sc|m\.?sc|mba|ph\.?d)", e.degree, re.I) for e in self.education):
+            parts.append("degree")
+        if any(e.in_progress for e in self.education) or any(c.in_progress for c in self.unheld_certifications):
+            parts.append("studying pursuing")
         for cert in self.certifications:
             parts += [cert.name, cert.issuer]
         for project in self.projects:
@@ -173,6 +216,9 @@ def check(content: ResumeContent, candidate, evidence: Evidence | None = None) -
                 if keyword.split(" (")[0] not in evidence.languages:
                     problems.append(f"Unsupported language: {keyword}")
                 continue
+            labelled, keyword = keyword.endswith(" (familiar)"), keyword.removesuffix(" (familiar)")
+            if canonical_of(keyword) in evidence.exposure and not labelled:
+                problems.append(f"Overstated: {keyword} is recorded as exposure only")
             found = find_terms(keyword)
             known = canonical_of(keyword) in evidence.terms or (found and set(found) <= evidence.terms)
             if not known and keyword.lower() not in evidence.text.lower():
@@ -185,14 +231,23 @@ def check(content: ResumeContent, candidate, evidence: Evidence | None = None) -
                 elif (item.start, item.end) != (month(job.start_date), "Present" if job.is_current else month(job.end_date)):
                     problems.append(f"Dates changed for {item.title} at {item.subtitle}")
             elif section.type == "education":
-                if not any(e.degree.lower() == item.title.lower() for e in evidence.education):
+                found = [e for e in evidence.education if e.degree.lower() == item.title.lower()]
+                if not found:
                     problems.append(f"Qualification not in profile: {item.title}")
+                elif all(e.in_progress for e in found) and not STUDYING.search(item.end):
+                    problems.append(f"Qualification shown as completed but still in progress: {item.title}")
             elif section.type in ("certifications",) or section.title == "Awards and Honors":
-                if not any(
-                    canonical_of(c.name) == canonical_of(item.title) or c.name.lower() == item.title.lower()
-                    for c in evidence.certifications
-                ):
-                    problems.append(f"Certification not in profile: {item.title}")
+
+                def matches(c, title=item.title):
+                    return canonical_of(c.name) == canonical_of(title) or c.name.lower() == title.lower()
+
+                if not any(matches(c) for c in evidence.certifications):
+                    unheld = next((c for c in evidence.unheld_certifications if matches(c)), None)
+                    if unheld is None:
+                        problems.append(f"Certification not in profile: {item.title}")
+                    elif not re.match(r"(in progress|expired)", item.end, re.I):
+                        state = "expired" if unheld.standing() == "expired" else "still in progress"
+                        problems.append(f"Certification is {state} but not shown that way: {item.title}")
             elif section.type == "projects":
                 if not any(p.name.lower() == item.title.lower() for p in evidence.projects):
                     problems.append(f"Project not in profile: {item.title}")

@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -9,18 +11,20 @@ from django.views.decorators.http import require_POST
 
 from apps.ai_engine import assist, gateway
 from apps.ai_engine import config as ai_config
+from apps.ats_engine import provenance
 from apps.ats_engine.document_checks import check_docx, check_pdf, parsing_score
 from apps.ats_engine.integrity import check
 from apps.ats_engine.job_analysis import analyze_job
 from apps.ats_engine.models import ATSAssessment
 from apps.ats_engine.optimizer import ai_rewrite, assess, optimise
 from apps.ats_engine.scoring import score
+from apps.candidates.services import union_years
 from apps.documents.files import InvalidDocument, validate_upload
 from apps.documents.parsing import parse_resume
 from apps.jobs.models import Job
 from apps.resumes import services
 from apps.resumes.builder import from_profile
-from apps.resumes.models import Resume, ResumeVersion
+from apps.resumes.models import ChangeProposal, Resume, ResumeVersion
 from apps.resumes.render import FORMATS, render_html
 from apps.resumes.schema import Header, Item, ResumeContent, Section
 from apps.resumes.templates_catalog import FONTS, PAGE_SIZES, TEMPLATES, clean_settings
@@ -72,6 +76,8 @@ def resume_edit(request, pk):
             "page_sizes": PAGE_SIZES,
             "settings": clean_settings(resume.settings),
             "versions": resume.versions.all(),
+            "jobs": Job.objects.filter(organization_id=resume.candidate.organization_id, status="open")[:200],
+            "proposal": resume.proposals.filter(status="open").first(),
             "problems": check(content, resume.candidate),
             "ai_bullets": ai_config.describe("rewrite_bullets"),
             "ai_summary": ai_config.describe("professional_summary"),
@@ -243,13 +249,12 @@ def ats_analyzer(request):
                         Section(type="custom", title="Full text", text=text[:20000]),
                     ],
                 )
-                years = sum(
-                    (
-                        (int((e["end_date"] or str(timezone.now().year))[:4]) - int(e["start_date"][:4]))
+                years = union_years(
+                    [
+                        (date.fromisoformat(e["start_date"]), date.fromisoformat(e["end_date"]) if e["end_date"] else timezone.localdate())
                         for e in parsed["employment"]
                         if e["start_date"]
-                    ),
-                    0,
+                    ]
                 )
                 context["result"] = score(content, analysis, issues, years, None)
                 context["result"]["parsing_only_score"] = parsing_score(issues)
@@ -283,3 +288,41 @@ def ats_analyzer(request):
 
 def _version_for_analysis(request, pk):
     return get_object_or_404(ResumeVersion.objects.filter(resume__candidate__in=candidates_for(request)), pk=pk)
+
+
+@login_required
+@require_POST
+def proposal_create(request, pk):
+    resume = _resume(request, pk)
+    job = get_object_or_404(Job, pk=request.POST.get("job") or None, organization_id=resume.candidate.organization_id)
+    try:
+        proposal = services.propose(resume, job, use_ai=bool(request.POST.get("ai")))
+    except gateway.AIError as exc:
+        messages.error(request, str(exc))
+        return redirect("resume", pk)
+    return redirect("proposal", proposal.pk)
+
+
+def _proposal(request, pk) -> ChangeProposal:
+    proposal = get_object_or_404(ChangeProposal.objects.filter(resume__candidate__in=candidates_for(request)), pk=pk)
+    get_candidate(request, proposal.resume.candidate_id)  # enforces write access on POST
+    return proposal
+
+
+@login_required
+def proposal_review(request, pk):
+    proposal = _proposal(request, pk)
+    if request.method == "POST":
+        accepted = set(request.POST.getlist("accept"))
+        try:
+            version = services.apply_proposal(proposal, accepted, request.user)
+        except ValueError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, f"Saved version {version.number} with your choices." if version else "No changes were made.")
+        return redirect("resume", proposal.resume_id)
+    return render(
+        request,
+        "web/proposal.html",
+        {"proposal": proposal, "claims": provenance.claims(ResumeContent.model_validate(proposal.base), proposal.resume.candidate)},
+    )

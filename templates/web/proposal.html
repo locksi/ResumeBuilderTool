@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}<h1>Suggested changes: {{ proposal.resume.name }}</h1>
+<p class="muted">{% if proposal.job %}For {{ proposal.job.title }}, {{ proposal.job.company }}. {% endif %}Nothing changes until you accept it. Unticked changes are left out.</p>
+{% if proposal.status != "open" %}<div class="alert">These suggestions have already been decided.</div>{% endif %}
+<form method="post">{% csrf_token %}
+{% for c in proposal.changes %}<div class="card">
+<label class="row"><input type="checkbox" name="accept" value="{{ c.id }}" {% if c.problems or proposal.status != "open" %}disabled{% endif %}> <strong>{{ c.reason }}</strong>{% if c.target.name %} <span class="muted">{{ c.target.name }}</span>{% endif %}</label>
+<div class="grid2 mt-2"><div><h3>Original</h3><p class="whitespace-pre-line">{{ c.before|default:"(nothing)" }}</p></div>
+<div><h3>Suggested</h3><p class="whitespace-pre-line">{{ c.after }}</p></div></div>
+<h3>Source in your profile</h3><ul>{% for e in c.evidence %}<li>{{ e.text }}</li>{% empty %}<li class="muted">No profile line shares this wording.</li>{% endfor %}</ul>
+<p><strong>Job requirement:</strong> {% if c.requirements %}{{ c.requirements|join:", " }}{% else %}<span class="muted">none in particular</span>{% endif %}</p>
+{% if c.problems %}<div class="alert">Cannot be accepted: {{ c.problems|join:"; " }}</div>{% endif %}
+</div>{% empty %}<div class="card"><p>No changes are suggested.</p></div>{% endfor %}
+{% if proposal.status == "open" %}<div class="row"><button class="btn">Apply the ticked changes</button> <a href="{% url 'resume' proposal.resume_id %}">Keep the resume as it is</a></div>{% endif %}
+</form>
+{% if proposal.rejected %}<div class="card"><h2>Rejected before reaching you</h2><ul>{% for r in proposal.rejected %}<li>{% if r.before %}<span class="muted">{{ r.before }} →</span> {% endif %}{{ r.after }}<br><span class="muted">{{ r.reasons|join:"; " }}</span></li>{% endfor %}</ul></div>{% endif %}
+<div class="card"><h2>Where each claim in the current resume comes from</h2><table><tr><th>Claim</th><th>Type</th><th>Source</th><th>Status</th></tr>
+{% for c in claims %}<tr><td>{{ c.text }}</td><td>{{ c.type }}</td><td>{{ c.source.text|default:"none" }}</td><td>{% if c.supported %}Supported{% else %}<strong>Not supported</strong>{% if c.problem %}: {{ c.problem }}{% endif %}{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,5 +1,7 @@
 """Master candidate profile: the only authoritative source for generated documents."""
 
+import datetime as dt
+
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
@@ -157,6 +159,13 @@ class Certification(Provenance):
     issued = models.DateField(null=True, blank=True)
     expires = models.DateField(null=True, blank=True)
     kind = models.CharField(max_length=14, default="certification")  # certification/license/training/award
+    in_progress = models.BooleanField(default=False, help_text="Being studied for; not yet awarded")
+
+    def standing(self, today: dt.date | None = None) -> str:
+        """held, in_progress or expired."""
+        if self.in_progress:
+            return "in_progress"
+        return "expired" if self.expires and self.expires < (today or dt.date.today()) else "held"
 
 
 class Skill(Provenance):
@@ -164,6 +173,9 @@ class Skill(Provenance):
     name = models.CharField(max_length=100)
     category = models.CharField(max_length=40, blank=True)
     years = models.FloatField(null=True, blank=True)
+    level = models.CharField(
+        max_length=12, blank=True, choices=[("", "Working skill"), ("exposure", "Exposure only"), ("proficient", "Proficient")]
+    )
 
     class Meta:
         ordering = ["name"]
