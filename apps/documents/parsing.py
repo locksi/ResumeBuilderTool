@@ -6,6 +6,8 @@ each item keeps the source line it came from and a heuristic confidence.
 
 import datetime as dt
 import re
+from functools import cache
+from pathlib import Path
 
 SECTION_HEADINGS = {
     "summary": [
@@ -147,14 +149,27 @@ def _split_title_employer(text: str) -> tuple[str, str]:
     return text.strip(" ,|-"), ""
 
 
-TITLE_WORDS = re.compile(
-    r"\b(officer|assistant|manager|technician|clerk|engineer|developer|analyst|nurse|teacher|agent|supervisor|specialist|"
-    r"coordinator|driver|cook|chef|guard|designer|intern|trainee|apprentice|administrator|representative|consultant|director|"
-    r"lead|worker|operator|associate|helper|labourer|laborer|electrician|carpenter|pharmacist|bookkeeper|cashier|attendant|"
-    r"aide|auditor|accountant|buyer|editor|writer|tutor|volunteer|courier|dispatcher|foreman|mentor|counsellor|scientist|"
-    r"sergeant|constable|pastor|draughtsperson|bartender|teller|installer)\b",
-    re.I,
-)
+@cache
+def _title_words() -> frozenset[str]:
+    lines = (Path(__file__).parent / "data_title_words.txt").read_text().splitlines()
+    return frozenset(line for line in lines if line and not line.startswith("#")) | {
+        "trainee",
+        "intern",
+        "apprentice",
+        "volunteer",
+        "labourer",
+        "counsellor",
+        "draughtsperson",
+        "constable",
+        "sergeant",
+        "lead",
+    }
+
+
+def is_job_title(text: str) -> bool:
+    """The last word of a job title is nearly always the name of an occupation ("Cabin Crew Member")."""
+    words = re.findall(r"[a-z'-]+", re.sub(r"\(.*?\)|,.*$", "", text).lower())
+    return any(w in _title_words() or w.rstrip("s") in _title_words() for w in words[-1:] + words[:1])
 
 
 def _experience(lines: list[str], kind: str) -> list[dict]:
@@ -187,7 +202,7 @@ def _experience(lines: list[str], kind: str) -> list[dict]:
         title, employer = _split_title_employer(head[0]) if head else ("", "")
         if not employer and len(head) > 1:
             employer = head[1]
-            if TITLE_WORDS.search(employer) and not TITLE_WORDS.search(title):  # employer written first
+            if is_job_title(employer) and not is_job_title(title):  # employer written first
                 title, employer = employer, title
         location = ""
         if "|" in employer:
@@ -235,6 +250,19 @@ def _education(lines: list[str]) -> list[dict]:
                     "in_progress": bool(re.search(r"expected|in progress|present|current", text, re.I)),
                     "source_text": line,
                     "confidence": 0.85 if institution else 0.6,
+                }
+            )
+        elif stripped and (not items or items[-1]["institution"]) and (dates or "," in stripped or re.search(r"\s[—–|]\s", stripped)):
+            # No degree word, but a dated or "course, school" line under an education heading is still a qualification.
+            degree, institution = _split_title_employer(stripped)
+            items.append(
+                {
+                    "degree": degree,
+                    "institution": institution,
+                    "end_date": parse_date(dates[-1], end=True) if dates else None,
+                    "in_progress": bool(re.search(r"expected|in progress|present|current", text, re.I)),
+                    "source_text": line,
+                    "confidence": 0.5,
                 }
             )
         elif items and stripped and not items[-1]["institution"]:

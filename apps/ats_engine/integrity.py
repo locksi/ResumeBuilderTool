@@ -10,6 +10,14 @@ from .similarity import tokens
 from .taxonomy import canonical_of, find_terms
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*%?")
+NUMBER_WORDS = {
+    w: i
+    for i, w in enumerate(
+        "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(),
+        1,
+    )
+}
+DURATION = re.compile(rf"\b(\d{{1,2}}|{'|'.join(NUMBER_WORDS)})\+?\s+years?\b", re.I)
 
 
 # Words that turn a duty into a claimed result or a claim of authority.
@@ -63,13 +71,37 @@ CREDENTIALS = re.compile(
 
 def overclaims(text: str, evidence: "Evidence") -> list[str]:
     """Qualifications, results or authority that no profile line mentions."""
-    known = set(tokens(evidence.text))
+    known = evidence.stems
     found = [m[0] for pattern in (CREDENTIALS, CLAIMS) for m in pattern.finditer(text) if not set(tokens(m[0])) & known]
     return [f"Unsupported claim: {word}" for word in dict.fromkeys(found)]
 
 
+# Words a resume uses to frame facts. They claim nothing by themselves.
+FRAMING = set(
+    tokens(
+        "experience experienced includes including years year months month professional skilled skills background target role "
+        "working work with over more than also both each every about responsible duties career profile strong various"
+    )
+)
+NOVEL_SHARE = 0.45
+
+
+def unsupported_wording(text: str, evidence: "Evidence") -> list[str]:
+    """Sentences made mostly of words that appear nowhere in the profile: a new claim in plain language."""
+    known = evidence.stems
+    problems = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", text):
+        words = {stem: word for word in re.findall(r"[A-Za-z][A-Za-z+#'-]+", sentence) for stem in tokens(word)}
+        claimed = set(words) - FRAMING
+        new = claimed - known
+        if len(new) >= 2 and len(new) / len(claimed) > NOVEL_SHARE:
+            listed = ", ".join(sorted(words[stem] for stem in new)[:6])
+            problems.append(f"Unsupported claim: nothing in the profile mentions {listed}")
+    return problems
+
+
 def statement_problems(text: str, evidence: "Evidence", context: str = "") -> list[str]:
-    return unsupported_in_text(text, evidence, context) + overclaims(text, evidence)
+    return unsupported_in_text(text, evidence, context) + overclaims(text, evidence) + unsupported_wording(text, evidence)
 
 
 class Evidence:
@@ -93,6 +125,7 @@ class Evidence:
         for project in self.projects:
             parts += [project.name, *project.bullets]
         self.text = "\n".join(p for p in parts if p)
+        self.stems = set(tokens(self.text))
         self.terms = set(find_terms(self.text)) | {canonical_of(s) for s in self.skills}
         self.numbers = {n.replace(",", "") for n in NUMBER.findall(self.text)}
 
@@ -112,8 +145,9 @@ def unsupported_in_text(text: str, evidence: Evidence, context: str = "") -> lis
     for term, surface in find_terms(text).items():
         if term not in evidence.terms:
             problems.append(f"Unsupported skill or qualification: {surface}")
-    for match in re.finditer(r"(\d{1,2})\+?\s+years", text, re.I):
-        if int(match[1]) > evidence.years + 0.5 and match[0] not in evidence.text:
+    for match in DURATION.finditer(text):
+        years = int(match[1]) if match[1].isdigit() else NUMBER_WORDS[match[1].lower()]
+        if years > evidence.years + 0.5 and match[0].lower() not in evidence.text.lower():
             problems.append(f"Unsupported experience duration: {match[0]} (profile shows {evidence.years})")
     for number in NUMBER.findall(text):
         clean = number.replace(",", "")

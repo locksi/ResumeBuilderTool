@@ -5,6 +5,7 @@ SkillSpan (Zhang et al., NAACL 2022) and GREEN (Green et al., LREC 2022), both C
 Revisions and checksums are pinned so the evaluation is repeatable.
 """
 
+import argparse
 import hashlib
 from pathlib import Path
 
@@ -20,16 +21,28 @@ FILES = {
 }
 
 
+# Development splits are for tuning; test splits are for reporting only.
+DEV = {
+    "skillspan": "3732937c6869fe191c749b4efe7ffd597ce84eea1192f09b7fe3bd1eb459e2b4",
+    "green": "fdb6eff1a70c9d85a616380956030d2d7676e2098179c8204ea32dfefcd70f0f",
+}
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dir", type=Path, default=ROOT / "eval_data")
+    args = parser.parse_args()
     for name, (revision, digest) in FILES.items():
-        url = f"https://huggingface.co/datasets/jjzha/{name}/resolve/{revision}/test.json"
-        data = httpx.get(url, follow_redirects=True, timeout=60).raise_for_status().content
-        if hashlib.sha256(data).hexdigest() != digest:
-            raise SystemExit(f"{name}: checksum mismatch")
-        target = ROOT / "eval_data" / name / "test.json"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        print(target)
+        for split, expected in (("test", digest), ("dev", DEV[name])):
+            url = f"https://huggingface.co/datasets/jjzha/{name}/resolve/{revision}/{split}.json"
+            data = httpx.get(url, follow_redirects=True, timeout=60).raise_for_status().content
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise SystemExit(f"{name} {split}: checksum mismatch")
+            # eval_data/<name>/test.json is what evaluate_ats.py reads; the flat names are for the extraction benchmark.
+            for target in (args.dir / name / f"{split}.json", args.dir / f"{name}-{split}.json"):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            print(args.dir / f"{name}-{split}.json")
 
 
 if __name__ == "__main__":

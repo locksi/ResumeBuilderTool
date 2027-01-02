@@ -170,21 +170,26 @@ def variants(canonical: str) -> list[str]:
     return [canonical, *ALL_TERMS.get(canonical, [])]
 
 
-def find_terms(text: str) -> dict[str, str]:
-    """Return {canonical: surface form found}. Longer names win over names nested inside them."""
+def find_spans(text: str) -> list[tuple[int, int, str]]:
+    """(start, end, canonical) for every listed term. Longer names win over names nested inside them."""
     hits = []
     for canonical in ALL_TERMS:
         for variant in variants(canonical):
             for match in _pattern(variant).finditer(text):
-                hits.append((match.start(), match.end(), canonical, match[0]))
+                hits.append((match.start(), match.end(), canonical))
     hits.sort(key=lambda h: (h[0], -(h[1] - h[0])))
+    kept: list[tuple[int, int, str]] = []
+    for start, end, canonical in hits:
+        if not any(s <= start and end <= e and (e - s) > (end - start) for s, e, _ in kept):
+            kept.append((start, end, canonical))
+    return kept
+
+
+def find_terms(text: str) -> dict[str, str]:
+    """Return {canonical: surface form found}."""
     found: dict[str, str] = {}
-    spans: list[tuple[int, int]] = []
-    for start, end, canonical, surface in hits:
-        if any(s <= start and end <= e and (e - s) > (end - start) for s, e in spans):
-            continue
-        spans.append((start, end))
-        found.setdefault(canonical, surface)
+    for start, end, canonical in find_spans(text):
+        found.setdefault(canonical, text[start:end])
     return found
 
 

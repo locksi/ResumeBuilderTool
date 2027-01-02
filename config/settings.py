@@ -164,6 +164,11 @@ S3_BUCKET = env("S3_BUCKET")
 S3_ENDPOINT_URL = env("S3_ENDPOINT_URL")
 S3_REGION = env("S3_REGION")
 S3_ENCRYPT = env_bool("S3_ENCRYPT")
+# Skill extraction models. They run locally on the CPU; switching them off falls back to the word lists.
+NLP_TAGGER = env_bool("NLP_TAGGER", True)
+NLP_EMBEDDINGS = env_bool("NLP_EMBEDDINGS", True)
+NLP_MODEL_DIR = env("NLP_MODEL_DIR", str(BASE_DIR / "models"))
+NLP_THREADS = int(env("NLP_THREADS", "2"))
 DATA_RETENTION_DAYS = int(env("DATA_RETENTION_DAYS", "0"))  # 0 keeps everything
 MAX_UPLOAD_BYTES = int(env("MAX_UPLOAD_MB", "10")) * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024

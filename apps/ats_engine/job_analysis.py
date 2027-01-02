@@ -3,10 +3,12 @@
 import re
 
 from . import vacancy_facts
-from .taxonomy import CERTIFICATIONS, find_terms
+from .nlp.extract import Mention, extract
+from .taxonomy import CERTIFICATIONS, find_spans, find_terms
 
-ANALYSIS_VERSION = "2027.2"
-MAX_PHRASES = 20
+ANALYSIS_VERSION = "2027.3"
+MAX_PHRASES = 40
+MAX_INVENTORY = 120
 # Wording that introduces or closes a requirement without being part of it.
 LEAD_IN = re.compile(
     r"^(?:requirements?|required|preferred|essential|desirable|advantageous|nice to have|bonus(?: points)?|bring|"
@@ -170,61 +172,124 @@ def requirement_phrases(sentence: str) -> list[str]:
     return phrases
 
 
-def analyze_job(title: str, description: str) -> dict:
+def level_of(sentence: str, section: str) -> str:
+    if PREFERRED_CUE.search(sentence):
+        return "preferred"
+    if DESIRABLE_CUE.search(sentence):
+        return "desirable"
+    if MANDATORY_CUE.search(sentence) or section == "mandatory":
+        return "mandatory"
+    return "preferred" if section == "preferred" else "unclear"
+
+
+def _units(description: str):
+    """(section, sentence, level) for every sentence that describes the role or the person."""
     section = "unclear"
+    for line in (raw.strip(" \t•*-–·") for raw in description.splitlines()):
+        if not line:
+            continue
+        if kind := _heading(line):
+            section = kind
+        elif section != "other":
+            for sentence in re.split(r"(?<=[.;!?])\s+", line):
+                if sentence.strip():
+                    yield section, sentence, level_of(sentence, section)
+
+
+def trim_phrase(text: str) -> str:
+    """'Strong experience with Kafka streams' -> 'Kafka streams'."""
+    while (shorter := LEAD_IN.sub("", text, count=1)) != text:
+        text = shorter
+    return TAIL.sub("", text).strip(" .,;:()-") or text.strip(" .,;:()-")
+
+
+def _phrase_from(mention: Mention, sentence: str) -> str:
+    """The part of a model mention worth listing as a requirement, or '' when a listed term already covers it."""
+    text = trim_phrase(mention.text)
+    words = [w for w in re.findall(r"[A-Za-z][\w+#.'-]*", text) if len(w) > 2 and w.lower() not in GENERIC]
+    if not words or len(text.split()) > 9 or re.search(r"\byou\b|\bwe\b|\bour\b", text, re.I):
+        return ""
+    known = {w.lower() for start, end, _ in find_spans(text) for w in text[start:end].split()}
+    return text if [w for w in words if w.lower() not in known] else ""
+
+
+def analyze_job(title: str, description: str) -> dict:
     requirements: list[dict] = []
     responsibilities: list[str] = []
     seen: dict[str, dict] = {}
     phrases: dict[str, dict] = {}
+    inventory: dict[tuple[str, str], dict] = {}
     rank = {"mandatory": 3, "preferred": 2, "desirable": 1, "unclear": 0}
     years = degree = None
     degree_text = years_text = ""
     degree_mandatory = False
-    lines = [line.strip(" \t•*-–·") for line in description.splitlines()]
-    for line in (line for line in lines if line):
-        if kind := _heading(line):
-            section = kind
-            continue
-        if section == "other":
-            continue
-        for sentence in re.split(r"(?<=[.;!?])\s+", line):
-            if PREFERRED_CUE.search(sentence):
-                level = "preferred"
-            elif DESIRABLE_CUE.search(sentence):
-                level = "desirable"
-            elif MANDATORY_CUE.search(sentence) or section == "mandatory":
-                level = "mandatory"
-            elif section == "preferred":
-                level = "preferred"
-            else:
-                level = "unclear"
-            if section == "responsibility":
-                responsibilities.append(sentence)
-            elif level != "unclear":
-                for phrase in requirement_phrases(sentence):
-                    if len(phrases) < MAX_PHRASES and phrase.lower() not in phrases:
-                        phrases[phrase.lower()] = {"term": phrase, "level": level, "evidence": sentence[:300], "kind": "phrase"}
-            for term, surface in find_terms(sentence).items():
-                if _negated(sentence, surface):
-                    continue
-                entry = {
-                    "term": term,
+    units = list(_units(description))
+    for (section, sentence, level), mentions in zip(units, extract([u[1] for u in units]), strict=True):
+        written: list[str] = []
+        if section == "responsibility":
+            responsibilities.append(sentence)
+        elif level != "unclear":
+            written = requirement_phrases(sentence)
+            for phrase in written:
+                if len(phrases) < MAX_PHRASES and phrase.lower() not in phrases:
+                    phrases[phrase.lower()] = {
+                        "term": phrase,
+                        "level": level,
+                        "evidence": sentence[:300],
+                        "kind": "phrase",
+                        "category": "skill",
+                    }
+        for term, surface in find_terms(sentence).items():
+            if _negated(sentence, surface):
+                continue
+            certificate = term in CERTIFICATIONS
+            entry = {
+                "term": term,
+                "level": level,
+                "evidence": sentence[:300],
+                "kind": "certification" if certificate else "skill",
+                "category": "certification" if certificate else "technology",
+            }
+            if term not in seen or rank[level] > rank[seen[term]["level"]]:
+                seen[term] = entry
+        for mention in mentions:
+            key = (mention.name.lower(), mention.kind)
+            if key not in inventory and len(inventory) < MAX_INVENTORY:
+                inventory[key] = {
+                    "text": mention.text,
+                    "name": mention.name,
+                    "kind": mention.kind,
+                    "level": "negated" if mention.negated else level,
+                    "section": section,
+                    "sources": mention.sources,
+                    "evidence": sentence[:300],
+                }
+            if mention.negated or mention.sources[0] == "list" or mention.kind in ("occupation", "domain", "experience"):
+                continue
+            # A duty is not a requirement; a named tool, subject or qualification is, wherever it appears.
+            if mention.kind == "skill" and (level == "unclear" or section == "responsibility"):
+                continue
+            phrase = _phrase_from(mention, sentence)
+            if not phrase or any(phrase.lower() in w.lower() or w.lower() in phrase.lower() for w in written):
+                continue
+            if phrase.lower() not in phrases and len(phrases) < MAX_PHRASES:
+                phrases[phrase.lower()] = {
+                    "term": phrase,
                     "level": level,
                     "evidence": sentence[:300],
-                    "kind": "certification" if term in CERTIFICATIONS else "skill",
+                    "kind": "phrase",
+                    "category": mention.kind,
                 }
-                if term not in seen or rank[level] > rank[seen[term]["level"]]:
-                    seen[term] = entry
-            if (match := YEARS.search(sentence)) and level not in ("preferred", "desirable"):
-                value = int(match[1] or match[2])
-                if years is None or value > years:
-                    years, years_text = value, sentence[:300]
-            for rank_level, pattern in DEGREE_LEVELS:
-                if re.search(pattern, sentence, re.I) and (degree is None or level == "mandatory"):
-                    equivalent = re.search(r"or equivalent|equivalent (practical )?experience", sentence, re.I)
-                    degree, degree_text = rank_level, sentence[:300]
-                    degree_mandatory = level == "mandatory" and not equivalent
-                    break
+        if (match := YEARS.search(sentence)) and level not in ("preferred", "desirable"):
+            value = int(match[1] or match[2])
+            if years is None or value > years:
+                years, years_text = value, sentence[:300]
+        for rank_level, pattern in DEGREE_LEVELS:
+            if re.search(pattern, sentence, re.I) and (degree is None or level == "mandatory"):
+                equivalent = re.search(r"or equivalent|equivalent (practical )?experience", sentence, re.I)
+                degree, degree_text = rank_level, sentence[:300]
+                degree_mandatory = level == "mandatory" and not equivalent
+                break
     requirements = [*seen.values(), *phrases.values()]
     full = f"{title}\n{description}"
 
@@ -281,6 +346,7 @@ def analyze_job(title: str, description: str) -> dict:
         "title": title,
         "seniority": seniority,
         "requirements": requirements,
+        "skills": list(inventory.values()),
         "responsibilities": responsibilities[:40],
         "min_years": years,
         "years_evidence": years_text,

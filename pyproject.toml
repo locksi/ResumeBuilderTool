@@ -15,6 +15,8 @@ dependencies = [
     "drf-spectacular>=0.30.0",
     "gunicorn>=27.0.1",
     "httpx>=0.29.0",
+    "numpy>=2",
+    "onnxruntime>=1.20",
     "openpyxl>=3.1.5",
     "pdfplumber>=0.11.11",
     "pgvector>=0.5.1",
@@ -28,6 +30,7 @@ dependencies = [
     "pytesseract>=0.3.13",
     "python-docx>=1.2.0",
     "redis>=8.2.1",
+    "tokenizers>=0.22,<1",
     "weasyprint>=70.0",
     "whitenoise>=6.12.0",
 ]
