@@ -14,7 +14,7 @@ from apps.applications import cover_letters
 from apps.applications.models import CoverLetter
 from apps.ats_engine.job_analysis import REGIONS
 from apps.core.net import UnsafeURL
-from apps.jobs import currency, eligibility, ingest, matching
+from apps.jobs import currency, eligibility, ingest, matching, ranking
 from apps.jobs.models import Job, JobMatch, JobSource
 from apps.jobs.sources import ATTRIBUTION, RawJob, SourceError, fetch_url
 
@@ -197,7 +197,15 @@ def recommended(request):
         matches = matches.filter(candidate_id=request.GET["candidate"])
     if not request.GET.get("all"):
         matches = matches.exclude(action="skip")
-    return render(request, "web/recommended.html", {"page": paginate(request, matches), "candidates": candidates})
+    chosen = next((c for c in candidates if str(c.pk) == request.GET.get("candidate")), None)
+    by_relevance = request.GET.get("sort") == "relevance"
+    if by_relevance and chosen:
+        matches = ranking.order_matches(chosen, list(matches[:500]))
+    return render(
+        request,
+        "web/recommended.html",
+        {"page": paginate(request, matches), "candidates": candidates, "chosen": chosen, "by_relevance": by_relevance},
+    )
 
 
 @login_required

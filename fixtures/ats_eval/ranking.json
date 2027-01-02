@@ -1,0 +1,65 @@
+{
+ "test": {
+  "resumes": 55,
+  "vacancies": 55,
+  "relevant_per_resume": 5,
+  "methods": {
+   "lexical_similarity (earlier baseline)": {
+    "precision_at_5": 0.393,
+    "precision_at_10": 0.245,
+    "recall_at_10": 0.491,
+    "mrr": 0.784,
+    "ndcg_at_10": 0.508,
+    "ms_per_candidate": 17.5
+   },
+   "evidence_match": {
+    "precision_at_5": 0.378,
+    "precision_at_10": 0.224,
+    "recall_at_10": 0.447,
+    "mrr": 0.898,
+    "ndcg_at_10": 0.51,
+    "ms_per_candidate": 30.7
+   },
+   "bm25": {
+    "precision_at_5": 0.462,
+    "precision_at_10": 0.318,
+    "recall_at_10": 0.636,
+    "mrr": 0.985,
+    "ndcg_at_10": 0.661,
+    "ms_per_candidate": 1.2
+   },
+   "dense_embeddings": {
+    "precision_at_5": 0.644,
+    "precision_at_10": 0.389,
+    "recall_at_10": 0.778,
+    "mrr": 0.991,
+    "ndcg_at_10": 0.799,
+    "ms_per_candidate": 27.2
+   },
+   "rrf(bm25, dense)": {
+    "precision_at_5": 0.611,
+    "precision_at_10": 0.387,
+    "recall_at_10": 0.775,
+    "mrr": 0.988,
+    "ndcg_at_10": 0.781,
+    "ms_per_candidate": 0.0
+   },
+   "rrf(bm25, dense, evidence)": {
+    "precision_at_5": 0.56,
+    "precision_at_10": 0.355,
+    "recall_at_10": 0.709,
+    "mrr": 0.977,
+    "ndcg_at_10": 0.731,
+    "ms_per_candidate": 0.0
+   },
+   "cross_encoder_rerank(rrf)": {
+    "precision_at_5": 0.48,
+    "precision_at_10": 0.34,
+    "recall_at_10": 0.68,
+    "mrr": 0.957,
+    "ndcg_at_10": 0.687,
+    "ms_per_candidate": 514.0
+   }
+  }
+ }
+}
