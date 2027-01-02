@@ -40,3 +40,8 @@ def check_mailboxes():
 @shared_task
 def follow_ups():
     return service.follow_up_reminders()
+
+
+@shared_task
+def upcoming_reminders():
+    return service.appointment_reminders() + service.deadline_reminders()

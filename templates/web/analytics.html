@@ -7,4 +7,8 @@
 <div class="card"><table><tr><th>{{ group|label }}</th><th>Applications</th><th>Submitted</th><th>Response</th><th>Interview</th><th>95% interval (interview)</th></tr>
 {% for r in rows %}<tr><td>{{ r.label }}</td><td>{{ r.applications }}</td><td>{{ r.submitted }}</td><td>{% if r.response.of %}{{ r.response.percent }}%{% else %}—{% endif %}</td><td>{% if r.interview.of %}{{ r.interview.percent }}% {% if r.interview.insufficient_sample %}<span class="badge">n&lt;{{ min_sample }}</span>{% endif %}{% else %}—{% endif %}</td><td>{% if r.interview.interval %}{{ r.interview.interval.0 }}–{{ r.interview.interval.1 }}%{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6" class="muted">No applications in this range.</td></tr>{% endfor %}</table>
-<p class="muted mt-2">Differences between groups are observations, not proof of cause. Small samples are flagged. No scoring rule changes automatically.</p></div>{% endblock %}
+<p class="muted mt-2">Differences between groups are observations, not proof of cause. Small samples are flagged. No scoring rule changes automatically.</p></div>
+<div class="card"><h2>Time to a first reply, by source</h2><table><tr><th>Source</th><th>Submitted</th><th>Replied</th><th>Median days</th></tr>
+{% for r in replies %}<tr><td>{{ r.source }}</td><td>{{ r.submitted }}</td><td>{{ r.replied }}</td><td>{{ r.median_days|default_if_none:"—" }}{% if r.replied and r.small_sample %} <span class="badge">n&lt;{{ min_sample }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Nothing submitted in this range.</td></tr>{% endfor %}</table>
+<p class="muted mt-2">Only replies recorded here, timed from when they were recorded. Applications with no reply are not in the median.</p></div>{% endblock %}

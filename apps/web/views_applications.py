@@ -1,3 +1,5 @@
+import datetime as dt
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
@@ -6,9 +8,9 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.analytics import metrics
-from apps.applications import email_application, engine
+from apps.applications import email_application, engine, timeline
 from apps.applications.automation import CAPABILITIES
-from apps.applications.models import Application, ApplicationDocument
+from apps.applications.models import Application, ApplicationDocument, Appointment
 from apps.applications.policy import global_kill_switch, policy_for, set_global_kill_switch
 from apps.applications.routes import email_draft, route_for
 from apps.applications.states import TRANSITIONS, InvalidTransition, transition
@@ -85,6 +87,10 @@ def application_detail(request, pk):
             "route": route,
             "can_cancel": {"CANCELLED", "WITHDRAWN"} & TRANSITIONS[a.state],
             "attempts": a.attempts.order_by("-created_at"),
+            "timeline": timeline.timeline(a),
+            "appointments": a.appointments.filter(done_at__isnull=True),
+            "kinds": Appointment.Kind.choices,
+            "follow_up": timeline.follow_up_draft(a) if a.submitted_at else None,
         },
     )
 
@@ -118,6 +124,37 @@ def application_action(request, pk):
     except (engine.ApplicationError, InvalidTransition) as exc:
         messages.error(request, str(exc))
     return redirect("application", pk)
+
+
+@login_required
+@require_POST
+def application_schedule(request, pk):
+    a = _application(request, pk)
+    try:
+        if done := request.POST.get("done"):
+            item = get_object_or_404(a.appointments, pk=done)
+            item.done_at = timezone.now()
+            item.save(update_fields=["done_at", "updated_at"])
+        else:
+            value = request.POST.get("due_at", "")
+            due = timezone.make_aware(dt.datetime.fromisoformat(value)) if value else None
+            kind = request.POST.get("kind", "")
+            timeline.add(a, kind, due, request.POST.get("details", ""), request.user)
+            # Recording an interview date is the person saying it is arranged. Nothing is sent to the employer.
+            if kind == Appointment.Kind.INTERVIEW and "INTERVIEW_SCHEDULED" in TRANSITIONS[a.state]:
+                transition(a, "INTERVIEW_SCHEDULED", "interview_recorded", request.user)
+    except (ValueError, InvalidTransition) as exc:
+        messages.error(request, str(exc))
+    return redirect("application", pk)
+
+
+@login_required
+def application_follow_up(request, pk):
+    a = _application(request, pk)
+    response = HttpResponse(timeline.follow_up_eml(a), content_type="message/rfc822")
+    response["Content-Disposition"] = 'attachment; filename="follow-up.eml"'
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @login_required
@@ -233,6 +270,9 @@ def analytics(request):
             "start": start,
             "end": end,
             "min_sample": metrics.MIN_SAMPLE,
+            "replies": timeline.response_times(
+                metrics.filtered(candidates, start, end).prefetch_related("messages"),
+            ),
         },
     )
 

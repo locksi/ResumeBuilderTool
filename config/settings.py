@@ -216,6 +216,7 @@ CELERY_BEAT_SCHEDULE = {
     "auto-prepare": {"task": "apps.applications.tasks.auto_prepare", "schedule": 1800.0},
     "check-mailboxes": {"task": "apps.notifications.tasks.check_mailboxes", "schedule": 900.0},
     "follow-ups": {"task": "apps.notifications.tasks.follow_ups", "schedule": 86400.0},
+    "upcoming-reminders": {"task": "apps.notifications.tasks.upcoming_reminders", "schedule": 3600.0},
     "heartbeat": {"task": "apps.core.tasks.heartbeat", "schedule": 60.0, "args": ["celery"]},
     "heartbeat-submission": {
         "task": "apps.core.tasks.heartbeat",

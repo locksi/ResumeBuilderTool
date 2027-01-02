@@ -6,7 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import Membership
-from apps.applications.models import Application
+from apps.applications.models import Application, Appointment
 from apps.core.storage import read_private
 
 from . import smtp
@@ -144,6 +144,58 @@ def follow_up_reminders() -> int:
                 f"followup:{application.pk}",
                 f"No reply yet — {application.job.title} — {application.job.company}",
                 f"Submitted {application.submitted_at:%Y-%m-%d}. Consider a short follow-up.\n"
+                f"{settings.SITE_URL}/applications/{application.pk}/",
+                application.candidate,
+            )
+            count += NotificationOutbox.objects.count() - before
+    return count
+
+
+def appointment_reminders() -> int:
+    """A day's notice of interviews, assessments and follow-ups the person entered."""
+    now = timezone.now()
+    due = Appointment.objects.filter(done_at__isnull=True, due_at__gt=now, due_at__lte=now + dt.timedelta(hours=24)).select_related(
+        "application__job", "application__candidate"
+    )
+    count = 0
+    for item in due:
+        application = item.application
+        when = timezone.localtime(item.due_at)
+        for user in recipients(application.candidate):
+            before = NotificationOutbox.objects.count()
+            enqueue(
+                user,
+                "appointment",
+                f"appointment:{item.pk}:{item.due_at:%Y%m%d%H%M}",
+                f"{item.get_kind_display()} {when:%d %b %H:%M %Z} — {application.job.title} — {application.job.company}",
+                f"{item.details}\n{settings.SITE_URL}/applications/{application.pk}/",
+                application.candidate,
+            )
+            count += NotificationOutbox.objects.count() - before
+    return count
+
+
+def deadline_reminders(days: int = 3) -> int:
+    """Vacancies about to close for which an application is prepared but not yet sent."""
+    today = timezone.localdate()
+    unsent = Application.objects.filter(state__in=["REVIEW_REQUIRED", "APPROVED"]).select_related("job", "candidate")
+    count = 0
+    for application in unsent:
+        job = application.job
+        closes = []
+        if stated := job.analysis.get("deadline"):
+            closes.append(dt.date.fromisoformat(stated))
+        if job.expires_at:
+            closes.append(timezone.localtime(job.expires_at).date())
+        if not closes or not 0 <= (min(closes) - today).days <= days:
+            continue
+        for user in recipients(application.candidate):
+            before = NotificationOutbox.objects.count()
+            enqueue(
+                user,
+                "deadline",
+                f"deadline:{application.pk}:{min(closes)}",
+                f"Closes {min(closes):%d %b} and not sent — {job.title} — {job.company}",
                 f"{settings.SITE_URL}/applications/{application.pk}/",
                 application.candidate,
             )

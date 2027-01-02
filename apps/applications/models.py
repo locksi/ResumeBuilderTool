@@ -162,3 +162,23 @@ class SupportingDocument(BaseModel):
 
     def __str__(self):
         return f"{self.get_kind_display()}: {self.filename}"
+
+
+class Appointment(BaseModel):
+    """A dated thing to do about an application, or a note of a conversation. Entered by a person."""
+
+    class Kind(models.TextChoices):
+        INTERVIEW = "interview", "Interview"
+        ASSESSMENT = "assessment", "Assessment"
+        FOLLOW_UP = "follow_up", "Follow-up"
+        CONTACT = "contact", "Call or message"
+
+    application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="appointments")
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    due_at = models.DateTimeField(null=True, blank=True)
+    details = models.TextField(blank=True)
+    done_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ["due_at", "created_at"]
