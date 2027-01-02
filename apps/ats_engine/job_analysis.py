@@ -6,7 +6,7 @@ from . import vacancy_facts
 from .nlp.extract import Mention, extract
 from .taxonomy import CERTIFICATIONS, find_spans, find_terms
 
-ANALYSIS_VERSION = "2027.3"
+ANALYSIS_VERSION = "2027.4"
 MAX_PHRASES = 40
 MAX_INVENTORY = 120
 # Wording that introduces or closes a requirement without being part of it.
@@ -252,7 +252,12 @@ def analyze_job(title: str, description: str) -> dict:
             }
             if term not in seen or rank[level] > rank[seen[term]["level"]]:
                 seen[term] = entry
+        listed = [(start, end) for start, end, _ in find_spans(sentence)]
         for mention in mentions:
+            # "Office" inside "Microsoft Office" is a fragment of a name already listed, not another requirement.
+            part = any(s <= mention.start and mention.end <= e and (s, e) != (mention.start, mention.end) for s, e in listed)
+            if part:
+                continue
             key = (mention.name.lower(), mention.kind)
             if key not in inventory and len(inventory) < MAX_INVENTORY:
                 inventory[key] = {

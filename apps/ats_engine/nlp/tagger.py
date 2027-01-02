@@ -80,13 +80,13 @@ class Tagger:
                 "attention_mask": self.np.array([e.attention_mask for e in encoded], dtype="int64"),
             }
             outputs = dict(zip([o.name for o in self.session.get_outputs()], self.session.run(None, feed), strict=True))
-            for row, (text, words) in enumerate(group):
+            for row, (number, words) in enumerate(group):
                 first: dict[int, int] = {}
                 for position, word in enumerate(encoded[row].word_ids):
                     if word is not None:
                         first.setdefault(word, position)
                 for head, spec in self.config["heads"].items():
-                    out[text] += self._decode(outputs[head][row], spec["labels"], spec["bias"], words, first, spec["name"])
+                    out[number] += self._decode(outputs[head][row], spec["labels"], spec["bias"], words, first, spec["name"])
         return [sorted(entities) for entities in out]
 
 

@@ -1,0 +1,40 @@
+{
+ "encoder": "sentence-transformers/all-MiniLM-L12-v2",
+ "heads": {
+  "skill": {
+   "labels": [
+    "O",
+    "B-X",
+    "I-X"
+   ],
+   "bias": -3.0,
+   "name": "SKILL"
+  },
+  "knowledge": {
+   "labels": [
+    "O",
+    "B-X",
+    "I-X"
+   ],
+   "bias": -3.0,
+   "name": "KNOWLEDGE"
+  },
+  "green": {
+   "labels": [
+    "O",
+    "B-SKILL",
+    "I-SKILL",
+    "B-QUALIFICATION",
+    "I-QUALIFICATION",
+    "B-EXPERIENCE",
+    "I-EXPERIENCE",
+    "B-OCCUPATION",
+    "I-OCCUPATION",
+    "B-DOMAIN",
+    "I-DOMAIN"
+   ],
+   "bias": -1.0,
+   "name": "SKILL"
+  }
+ }
+}

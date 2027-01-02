@@ -27,6 +27,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng fonts-liberation fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea libharfbuzz-subset0
       - run: uv sync --frozen
       - run: uv run playwright install --with-deps chromium
+      - run: uv run python scripts/fetch_models.py
       - run: uv run ruff check . && uv run ruff format --check .
       - run: uv run mypy apps config
       - run: uv run python manage.py makemigrations --check --dry-run

@@ -1,0 +1,456 @@
+{
+ "dev": {
+  "split": "dev",
+  "skillspan": {
+   "sentences": 3174,
+   "curated list (before Phase 3)": {
+    "exact": [
+     0.431,
+     0.131,
+     0.201
+    ],
+    "partial": [
+     0.637,
+     0.198,
+     0.302
+    ],
+    "token": [
+     0.638,
+     0.071,
+     0.128
+    ],
+    "gold": 2163,
+    "predicted": 659,
+    "false_positives": 239,
+    "false_negatives": 1735
+   },
+   "O*NET and ESCO vocabulary": {
+    "exact": [
+     0.339,
+     0.116,
+     0.173
+    ],
+    "partial": [
+     0.604,
+     0.205,
+     0.306
+    ],
+    "token": [
+     0.598,
+     0.085,
+     0.149
+    ],
+    "gold": 2163,
+    "predicted": 740,
+    "false_positives": 293,
+    "false_negatives": 1720
+   },
+   "trained tagger": {
+    "exact": [
+     0.397,
+     0.528,
+     0.453
+    ],
+    "partial": [
+     0.808,
+     0.839,
+     0.823
+    ],
+    "token": [
+     0.78,
+     0.705,
+     0.741
+    ],
+    "gold": 2163,
+    "predicted": 2879,
+    "false_positives": 552,
+    "false_negatives": 349
+   },
+   "application (combined)": {
+    "exact": [
+     0.396,
+     0.529,
+     0.453
+    ],
+    "partial": [
+     0.806,
+     0.839,
+     0.822
+    ],
+    "token": [
+     0.779,
+     0.706,
+     0.74
+    ],
+    "gold": 2163,
+    "predicted": 2892,
+    "false_positives": 561,
+    "false_negatives": 348
+   },
+   "combined, source=house": {
+    "exact": [
+     0.331,
+     0.478,
+     0.391
+    ],
+    "partial": [
+     0.791,
+     0.833,
+     0.811
+    ],
+    "token": [
+     0.76,
+     0.69,
+     0.723
+    ],
+    "gold": 812,
+    "predicted": 1172,
+    "false_positives": 245,
+    "false_negatives": 136
+   },
+   "combined, source=tech": {
+    "exact": [
+     0.44,
+     0.56,
+     0.493
+    ],
+    "partial": [
+     0.816,
+     0.843,
+     0.829
+    ],
+    "token": [
+     0.793,
+     0.718,
+     0.753
+    ],
+    "gold": 1351,
+    "predicted": 1720,
+    "false_positives": 316,
+    "false_negatives": 212
+   }
+  },
+  "green": {
+   "sentences": 964,
+   "curated list (before Phase 3)": {
+    "exact": [
+     0.171,
+     0.043,
+     0.069
+    ],
+    "partial": [
+     0.669,
+     0.15,
+     0.245
+    ],
+    "token": [
+     0.68,
+     0.041,
+     0.077
+    ],
+    "gold": 1400,
+    "predicted": 350,
+    "false_positives": 116,
+    "false_negatives": 1190
+   },
+   "O*NET and ESCO vocabulary": {
+    "exact": [
+     0.246,
+     0.055,
+     0.09
+    ],
+    "partial": [
+     0.805,
+     0.168,
+     0.278
+    ],
+    "token": [
+     0.791,
+     0.053,
+     0.1
+    ],
+    "gold": 1400,
+    "predicted": 313,
+    "false_positives": 61,
+    "false_negatives": 1165
+   },
+   "trained tagger": {
+    "exact": [
+     0.258,
+     0.399,
+     0.313
+    ],
+    "partial": [
+     0.853,
+     0.804,
+     0.828
+    ],
+    "token": [
+     0.791,
+     0.623,
+     0.697
+    ],
+    "gold": 1400,
+    "predicted": 2169,
+    "false_positives": 318,
+    "false_negatives": 274
+   },
+   "application (combined)": {
+    "exact": [
+     0.257,
+     0.401,
+     0.313
+    ],
+    "partial": [
+     0.851,
+     0.809,
+     0.829
+    ],
+    "token": [
+     0.791,
+     0.624,
+     0.697
+    ],
+    "gold": 1400,
+    "predicted": 2187,
+    "false_positives": 325,
+    "false_negatives": 268
+   }
+  },
+  "cost": {
+   "ms_per_sentence_one_at_a_time": 7.8,
+   "ms_per_sentence_batched": 2.6,
+   "peak_memory_mb": 302,
+   "tagger_file_mb": 33.9,
+   "vocabulary_file_mb": 0.64,
+   "cpu_threads": 4
+  }
+ },
+ "test": {
+  "split": "test",
+  "skillspan": {
+   "sentences": 3569,
+   "curated list (before Phase 3)": {
+    "exact": [
+     0.405,
+     0.117,
+     0.182
+    ],
+    "partial": [
+     0.637,
+     0.184,
+     0.286
+    ],
+    "token": [
+     0.636,
+     0.075,
+     0.134
+    ],
+    "gold": 2265,
+    "predicted": 655,
+    "false_positives": 238,
+    "false_negatives": 1848
+   },
+   "O*NET and ESCO vocabulary": {
+    "exact": [
+     0.375,
+     0.117,
+     0.178
+    ],
+    "partial": [
+     0.651,
+     0.202,
+     0.308
+    ],
+    "token": [
+     0.612,
+     0.091,
+     0.159
+    ],
+    "gold": 2265,
+    "predicted": 707,
+    "false_positives": 247,
+    "false_negatives": 1808
+   },
+   "trained tagger": {
+    "exact": [
+     0.446,
+     0.545,
+     0.491
+    ],
+    "partial": [
+     0.841,
+     0.849,
+     0.845
+    ],
+    "token": [
+     0.775,
+     0.747,
+     0.761
+    ],
+    "gold": 2265,
+    "predicted": 2770,
+    "false_positives": 441,
+    "false_negatives": 343
+   },
+   "application (combined)": {
+    "exact": [
+     0.443,
+     0.545,
+     0.489
+    ],
+    "partial": [
+     0.836,
+     0.849,
+     0.842
+    ],
+    "token": [
+     0.773,
+     0.747,
+     0.76
+    ],
+    "gold": 2265,
+    "predicted": 2786,
+    "false_positives": 457,
+    "false_negatives": 343
+   },
+   "combined, source=house": {
+    "exact": [
+     0.371,
+     0.473,
+     0.416
+    ],
+    "partial": [
+     0.807,
+     0.839,
+     0.823
+    ],
+    "token": [
+     0.749,
+     0.721,
+     0.735
+    ],
+    "gold": 1019,
+    "predicted": 1299,
+    "false_positives": 251,
+    "false_negatives": 164
+   },
+   "combined, source=tech": {
+    "exact": [
+     0.506,
+     0.604,
+     0.551
+    ],
+    "partial": [
+     0.861,
+     0.856,
+     0.859
+    ],
+    "token": [
+     0.798,
+     0.772,
+     0.785
+    ],
+    "gold": 1246,
+    "predicted": 1487,
+    "false_positives": 206,
+    "false_negatives": 179
+   }
+  },
+  "green": {
+   "sentences": 335,
+   "curated list (before Phase 3)": {
+    "exact": [
+     0.27,
+     0.059,
+     0.096
+    ],
+    "partial": [
+     0.625,
+     0.129,
+     0.214
+    ],
+    "token": [
+     0.648,
+     0.059,
+     0.107
+    ],
+    "gold": 698,
+    "predicted": 152,
+    "false_positives": 57,
+    "false_negatives": 608
+   },
+   "O*NET and ESCO vocabulary": {
+    "exact": [
+     0.399,
+     0.085,
+     0.139
+    ],
+    "partial": [
+     0.804,
+     0.162,
+     0.27
+    ],
+    "token": [
+     0.83,
+     0.087,
+     0.157
+    ],
+    "gold": 698,
+    "predicted": 148,
+    "false_positives": 29,
+    "false_negatives": 585
+   },
+   "trained tagger": {
+    "exact": [
+     0.422,
+     0.436,
+     0.428
+    ],
+    "partial": [
+     0.945,
+     0.742,
+     0.831
+    ],
+    "token": [
+     0.84,
+     0.689,
+     0.757
+    ],
+    "gold": 698,
+    "predicted": 721,
+    "false_positives": 40,
+    "false_negatives": 180
+   },
+   "application (combined)": {
+    "exact": [
+     0.424,
+     0.44,
+     0.432
+    ],
+    "partial": [
+     0.946,
+     0.746,
+     0.834
+    ],
+    "token": [
+     0.842,
+     0.69,
+     0.758
+    ],
+    "gold": 698,
+    "predicted": 724,
+    "false_positives": 39,
+    "false_negatives": 177
+   }
+  },
+  "cost": {
+   "ms_per_sentence_one_at_a_time": 8.2,
+   "ms_per_sentence_batched": 2.6,
+   "peak_memory_mb": 303,
+   "tagger_file_mb": 33.9,
+   "vocabulary_file_mb": 0.64,
+   "cpu_threads": 4
+  }
+ }
+}

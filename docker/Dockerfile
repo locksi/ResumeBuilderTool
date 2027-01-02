@@ -18,6 +18,8 @@ RUN uv sync --frozen --no-dev --no-install-project
 # The browser is only needed by the submission worker.
 FROM base AS app
 COPY . .
+# The two small matching models, with pinned revisions and checksums (47 MB). The skill tagger is part of the source.
+RUN python scripts/fetch_models.py
 # Source permissions depend on the builder's umask; the unprivileged user must be able to read the code.
 RUN chmod -R a+rX /app \
     && DJANGO_SECRET_KEY=build-only-not-a-secret python manage.py collectstatic --noinput \

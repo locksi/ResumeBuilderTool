@@ -808,5 +808,244 @@
     "predicted": 146
    }
   }
+ },
+ "phase3": {
+  "dev": {
+   "resumes": 55,
+   "vacancies": 55,
+   "parsing": {
+    "field_accuracy": {
+     "name": 1.0,
+     "email": 1.0,
+     "phone": 1.0,
+     "title": 1.0,
+     "employer": 1.0,
+     "start_date": 1.0,
+     "end_date": 1.0,
+     "education": 1.0,
+     "credentials": 1.0
+    },
+    "overall_field_accuracy": 1.0,
+    "skills_list": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 221,
+     "fp": 0,
+     "fn": 0
+    },
+    "accuracy_by_layout": {
+     "at-employer-docx": 1.0,
+     "caps-inline-pdf": 1.0,
+     "classic-pdf": 1.0,
+     "employer-first-txt": 1.0,
+     "odd-headings-pdf": 1.0,
+     "page-header-docx": 1.0,
+     "paragraphs-years-pdf": 1.0,
+     "skills-table-docx": 1.0,
+     "table-pdf": 1.0,
+     "two-column-pdf": 1.0
+    }
+   },
+   "date_conflicts": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 4,
+    "fp": 0,
+    "fn": 0
+   },
+   "requirements": {
+    "precision": 0.951,
+    "recall": 0.943,
+    "f1": 0.947,
+    "required_vs_preferred_accuracy": 0.927,
+    "gold_requirements": 246,
+    "extracted": 286
+   },
+   "missing_credentials": {
+    "precision": 0.758,
+    "recall": 0.959,
+    "f1": 0.847,
+    "tp": 47,
+    "fp": 15,
+    "fn": 2,
+    "true_negative": 16
+   },
+   "relevance": {
+    "random_baseline_precision_at_5": 0.091,
+    "ats_overall_score": {
+     "precision_at_5": 0.48,
+     "ndcg_at_5": 0.56,
+     "mrr": 0.916
+    },
+    "lexical_semantic": {
+     "precision_at_5": 0.433,
+     "ndcg_at_5": 0.51,
+     "mrr": 0.87
+    }
+   },
+   "factual_integrity": {
+    "claims": 110,
+    "text_claim_check": {
+     "precision": 0.982,
+     "recall": 1.0,
+     "f1": 0.991,
+     "tp": 55,
+     "fp": 1,
+     "fn": 0
+    },
+    "rewrite_check": {
+     "precision": 0.671,
+     "recall": 0.964,
+     "f1": 0.791,
+     "tp": 53,
+     "fp": 26,
+     "fn": 2
+    }
+   },
+   "optimisation": {
+    "reports": 55,
+    "improved": 21,
+    "mean_score_change": 2.91,
+    "integrity_violations": 0,
+    "documents_with_words_not_in_profile": 4,
+    "examples": [
+     [
+      "aid",
+      "first"
+     ],
+     [
+      "microsoft"
+     ],
+     [
+      "microsoft"
+     ],
+     [
+      "cpr"
+     ]
+    ]
+   }
+  },
+  "test": {
+   "resumes": 55,
+   "vacancies": 55,
+   "parsing": {
+    "field_accuracy": {
+     "name": 1.0,
+     "email": 1.0,
+     "phone": 1.0,
+     "title": 0.986,
+     "employer": 1.0,
+     "start_date": 1.0,
+     "end_date": 1.0,
+     "education": 1.0,
+     "credentials": 1.0
+    },
+    "overall_field_accuracy": 0.998,
+    "skills_list": {
+     "precision": 1.0,
+     "recall": 0.995,
+     "f1": 0.998,
+     "tp": 213,
+     "fp": 0,
+     "fn": 1
+    },
+    "accuracy_by_layout": {
+     "at-employer-docx": 1.0,
+     "caps-inline-pdf": 1.0,
+     "classic-pdf": 1.0,
+     "employer-first-txt": 1.0,
+     "odd-headings-pdf": 1.0,
+     "page-header-docx": 1.0,
+     "paragraphs-years-pdf": 0.98,
+     "skills-table-docx": 1.0,
+     "table-pdf": 1.0,
+     "two-column-pdf": 1.0
+    }
+   },
+   "date_conflicts": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 3,
+    "fp": 0,
+    "fn": 0
+   },
+   "requirements": {
+    "precision": 0.966,
+    "recall": 0.876,
+    "f1": 0.919,
+    "required_vs_preferred_accuracy": 0.844,
+    "gold_requirements": 249,
+    "extracted": 238
+   },
+   "missing_credentials": {
+    "precision": 0.857,
+    "recall": 0.857,
+    "f1": 0.857,
+    "tp": 42,
+    "fp": 7,
+    "fn": 7,
+    "true_negative": 14
+   },
+   "relevance": {
+    "random_baseline_precision_at_5": 0.091,
+    "ats_overall_score": {
+     "precision_at_5": 0.4,
+     "ndcg_at_5": 0.503,
+     "mrr": 0.929
+    },
+    "lexical_semantic": {
+     "precision_at_5": 0.371,
+     "ndcg_at_5": 0.456,
+     "mrr": 0.854
+    }
+   },
+   "factual_integrity": {
+    "claims": 110,
+    "text_claim_check": {
+     "precision": 0.981,
+     "recall": 0.945,
+     "f1": 0.963,
+     "tp": 52,
+     "fp": 1,
+     "fn": 3
+    },
+    "rewrite_check": {
+     "precision": 0.758,
+     "recall": 0.855,
+     "f1": 0.803,
+     "tp": 47,
+     "fp": 15,
+     "fn": 8
+    }
+   },
+   "optimisation": {
+    "reports": 55,
+    "improved": 14,
+    "mean_score_change": 0.99,
+    "integrity_violations": 0,
+    "documents_with_words_not_in_profile": 7,
+    "examples": [
+     [
+      "microsoft"
+     ],
+     [
+      "microsoft"
+     ],
+     [
+      "microsoft"
+     ],
+     [
+      "microsoft"
+     ],
+     [
+      "microsoft"
+     ]
+    ]
+   }
+  },
+  "public": {}
  }
 }

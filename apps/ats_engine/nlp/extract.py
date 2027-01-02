@@ -102,16 +102,23 @@ def _known(sentence: str) -> list[Mention]:
 
 
 def extract(sentences: list[str], include: tuple[str, ...] = ("technology", "knowledge", "skill")) -> list[list[Mention]]:
-    """Mentions in each sentence, in order. A phrase and the known names inside it are both kept."""
+    """Mentions in each sentence, in order.
+
+    With the model, what counts as a mention is its decision; the lists name and confirm what it found and add
+    certifications. Adding every list hit as well cost 4 points of precision on the development data for 1 of recall
+    (fixtures/ats_eval/extraction.json). Without the model the lists are all there is.
+    """
     model = tagger.get()
     tagged = model.tag(sentences) if model else [[] for _ in sentences]
     out = []
     for sentence, entities in zip(sentences, tagged, strict=True):
-        mentions = {(m.start, m.end): m for m in _known(sentence) if m.kind in (*include, "certification")}
+        known = {(m.start, m.end): m for m in _known(sentence) if m.kind in (*include, "certification")}
+        mentions = {span: m for span, m in known.items() if not model or m.kind == "certification"}
         for entity in entities:
             text = sentence[entity.start : entity.end]
             span = (entity.start, entity.end)
-            if same := mentions.get(span):
+            if same := mentions.get(span) or known.get(span):
+                mentions[span] = same
                 same.sources.append("model")
                 same.confidence = max(same.confidence, entity.score)
                 continue

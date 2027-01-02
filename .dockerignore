@@ -8,3 +8,6 @@ backups
 evidence
 node_modules
 __pycache__
+models
+eval_data
+dist
