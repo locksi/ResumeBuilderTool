@@ -229,6 +229,7 @@ CELERY_BEAT_SCHEDULE = {
     "purge-old-files": {"task": "apps.core.tasks.purge_old_files", "schedule": 86400.0},
     "exchange-rates": {"task": "apps.jobs.tasks.refresh_exchange_rates", "schedule": 86400.0},
     "daily-summary": {"task": "apps.notifications.tasks.daily_summaries", "schedule": 86400.0},
+    "weekly-summary": {"task": "apps.notifications.tasks.weekly_summaries", "schedule": 604800.0},
     "reconcile-stuck-submissions": {"task": "apps.applications.tasks.reconcile_stuck", "schedule": 600.0},
 }
 

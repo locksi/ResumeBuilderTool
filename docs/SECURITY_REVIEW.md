@@ -15,6 +15,10 @@ penetration test, and one is still needed before real users' data is put in a pu
 | Grant or withdraw consent per candidate (external AI, automatic submission, mail analysis, sending by email) | Candidate page |
 | Disconnect a mailbox or sending account | Settings → Email |
 | Read and export the audit log of workspaces they own or administer | Administration |
+| Add, change and remove workspace members (a workspace keeps at least one owner) | Settings → Workspace members |
+
+Failed sign-ins, password changes and document downloads are recorded; turning MFA off, using a recovery code and
+changing the password also send a notice to the account's address.
 
 Operators: `DATA_RETENTION_DAYS` removes old exports and evidence files;
 `manage.py rotate_encryption_key` rewrites stored secrets after `FIELD_ENCRYPTION_KEY` changes

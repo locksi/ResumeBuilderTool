@@ -32,6 +32,7 @@ class User(AbstractUser):
     notify_application_submitted = models.BooleanField(default=True)
     notify_review_required = models.BooleanField(default=True)
     notify_daily_summary = models.BooleanField(default=False)
+    notify_weekly_summary = models.BooleanField(default=False)
     attach_documents_to_email = models.BooleanField(default=False)
 
     USERNAME_FIELD = "email"

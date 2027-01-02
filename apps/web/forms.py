@@ -73,7 +73,14 @@ class AccountForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["timezone", "notify_application_submitted", "notify_review_required", "notify_daily_summary", "attach_documents_to_email"]
+        fields = [
+            "timezone",
+            "notify_application_submitted",
+            "notify_review_required",
+            "notify_daily_summary",
+            "notify_weekly_summary",
+            "attach_documents_to_email",
+        ]
 
 
 class CandidateForm(forms.ModelForm):

@@ -4,19 +4,23 @@
 - Submission adapters for any real recruitment platform.
 - A CaribbeanJobs source (no feed or permission found).
 - Alpine.js.
-- Neural embeddings in matching and ATS scoring (available through the AI gateway, not yet used there).
-- Undo/redo and side-by-side preview of the original document.
+- Neural embeddings in the ATS estimate (they are used only to order recommended jobs).
+- Undo/redo and preview of the original uploaded document.
 - Screens for ATS weights and custom cron schedules.
-- MFA recovery codes, account self-deletion.
+- A weekly summary, and notices for eligibility concerns.
 - Dead-letter queue; alert delivery (rules exist, no Alertmanager).
 - SaaS features: billing, subscriptions, plans (DEFERRED, milestone 10).
 
 ## Built with limits
 - S3 storage has only been tested against an in-process imitation (`moto`).
 - Parsing relies on English headings and dated job entries. Unusual layouts need manual correction in review.
-- The skill list is curated. Other requirements are only picked up from lines marked as requirements; recall on
-  third-party annotated sentences is 0.13 to 0.19 ([ATS_EVALUATION.md](ATS_EVALUATION.md)).
-- Similarity is lexical. Eligibility reads advertisement text with rules and can miss conditions; it is not immigration advice.
+- Skill extraction is a small English model. On third-party test sets, partial-match recall is 0.85 (SkillSpan) and
+  0.75 (GREEN, below the 0.80 target); exact-boundary scores are about half that
+  ([EXTERNAL_ATS_BENCHMARK.md](EXTERNAL_ATS_BENCHMARK.md)).
+- Required-versus-preferred accuracy fell from 0.88 to 0.84; unsupported-claim recall is 0.945 against a 0.95 target.
+- Local small models are not good enough for cover letters (0 of 5 passed) ([MODEL_BENCHMARK.md](MODEL_BENCHMARK.md)).
+- The browser extension has not been used by a person on a real site, and not in Firefox.
+- Similarity inside the ATS estimate is lexical. Eligibility reads advertisement text with rules and can miss conditions; it is not immigration advice.
 - The integrity check cannot verify every kind of claim.
 - DOCX length cannot be measured, so the page limit is computed from the PDF layout.
 - Anthropic, OpenAI and Gemini have not been called live. Ollama was verified with one 1.5B model only.

@@ -134,7 +134,8 @@ def test_pair_assess_prepare_and_fill_without_submitting(extension, site, live_s
     popup.click("#save")
     expect(popup.locator("#status")).to_contain_text("Vacancy saved")
     popup.click("#prepare")
-    expect(popup.locator("#status")).to_contain_text("REVIEW_REQUIRED")
+    # Tailoring loads the models on first use; allow for a busy machine.
+    expect(popup.locator("#status")).to_contain_text("REVIEW_REQUIRED", timeout=30_000)
     popup.click("#fill")
     expect(popup.locator("#status")).to_contain_text("then submit on the page")
 

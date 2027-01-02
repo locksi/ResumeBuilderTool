@@ -3,10 +3,15 @@ from django.urls import reverse
 
 from apps.accounts import members
 from apps.accounts.models import Membership
+from apps.ai_engine import gateway
+from apps.ai_engine.models import AIRequest
+from apps.ai_engine.schemas import RewrittenBullets
+from apps.applications import engine
 from apps.core.models import AuditEvent
 from apps.jobs import ingest
 from apps.jobs.models import JobSource
 from apps.jobs.raw import SourceError
+from apps.notifications import tasks
 from apps.notifications.models import NotificationOutbox
 
 
@@ -67,3 +72,22 @@ def test_a_source_that_keeps_failing_is_reported_once(user, org, monkeypatch):
         with pytest.raises(SourceError):
             ingest.sync_source(source)
     assert NotificationOutbox.objects.filter(kind="source_failure").count() == 1
+
+
+def test_the_weekly_summary_counts_the_weeks_movement(alex, job, user):
+    engine.create_application(alex, job)
+    application = engine.prepare(alex.applications.get())
+    assert application.state == "REVIEW_REQUIRED"
+    user.notify_weekly_summary = True
+    user.save()
+    tasks.weekly_summaries()
+    tasks.weekly_summaries()
+    (notice,) = NotificationOutbox.objects.filter(kind="weekly_summary")
+    assert "Review Required: 1" in notice.body
+
+
+def test_an_identical_request_is_answered_from_the_cache(alex):
+    payload = {"bullets": ["Looked after servers."]}
+    _, first = gateway.complete("rewrite_bullets", payload, RewrittenBullets, candidate=alex)
+    _, second = gateway.complete("rewrite_bullets", payload, RewrittenBullets, candidate=alex)
+    assert (first["cached"], second["cached"]) == (False, True) and AIRequest.objects.count() == 1

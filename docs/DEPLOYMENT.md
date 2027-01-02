@@ -31,3 +31,13 @@ It creates a throwaway user and demonstration data, so run it only on a test sta
 Files live on a local volume. For S3-compatible storage set `S3_BUCKET` (and `S3_ENDPOINT_URL`, `S3_REGION`,
 `S3_ENCRYPT`, `AWS_*` as needed). Existing files are not moved for you, and `backup.sh` does not back up the bucket.
 See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+
+## Upgrading to Phase 3
+1. Back up first (`scripts/backup.sh`).
+2. Apply migrations (`python manage.py migrate`; the Compose `migrate` service does it).
+3. Outside Docker, fetch the ranking models once: `python scripts/fetch_models.py` (47 MB; the image build does it).
+   Without them the Recommended screen falls back to word matching. The skill tagger ships with the source.
+4. Restart `scheduler` as well as `web` and the workers: there is a new hourly reminder task.
+5. Optional: `FIELD_ENCRYPTION_OLD_KEYS` for key rotation, `NLP_THREADS` (default 2).
+
+Extraction used about 300 MB more memory per process that loads the model; check the Compose memory limits on a small host.
