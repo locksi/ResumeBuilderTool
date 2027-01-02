@@ -10,6 +10,8 @@
 <tr><td>Response rate</td><td>{% if c.response.of %}{{ c.response.percent }}% ({{ c.response.count }}/{{ c.response.of }}){% if c.response.insufficient_sample %} <span class="badge">too few to judge</span>{% endif %}{% else %}No data yet{% endif %}</td></tr>
 <tr><td>Interview rate</td><td>{% if c.interview.of %}{{ c.interview.percent }}% ({{ c.interview.count }}/{{ c.interview.of }}){% if c.interview.insufficient_sample %} <span class="badge">too few to judge</span>{% endif %}{% else %}No data yet{% endif %}</td></tr>
 <tr><td>Too recent to judge</td><td>{{ c.too_recent_to_judge }}</td></tr>{% endwith %}
+<tr><td>Submission failure rate</td><td>{% if data.failure.of %}{{ data.failure.percent }}% ({{ data.failure.count }}/{{ data.failure.of }}){% else %}No data yet{% endif %}</td></tr>
+<tr><td>AI cost per application</td><td>{% if data.ai_cost_per_application is not None %}${{ data.ai_cost_per_application }}{% else %}No data yet{% endif %}</td></tr>
 <tr><td>Average ATS estimate</td><td>{{ data.average_ats|floatformat:1|default:"No data" }}</td></tr>
 <tr><td>AI usage</td><td>{{ data.ai.tokens }} tokens, ${{ data.ai.cost_usd|floatformat:4 }}</td></tr></table></div>
 <div class="card"><h2>Applications by month</h2>{% if data.by_month %}{{ data.by_month|json_script:"months" }}<canvas data-chart="months" data-label="Applications" aria-label="Applications by month" role="img"></canvas>{% else %}<p class="muted">No applications yet.</p>{% endif %}</div>

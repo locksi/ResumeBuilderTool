@@ -160,6 +160,7 @@ def application_follow_up(request, pk):
 @login_required
 def application_document(request, pk):
     document = get_object_or_404(ApplicationDocument.objects.filter(application__candidate__in=candidates_for(request)), pk=pk)
+    audit.record("application.document_downloaded", actor=request.user, target=document.application, document=str(document.pk))
     return download(document.path, document.filename, "application/pdf")
 
 

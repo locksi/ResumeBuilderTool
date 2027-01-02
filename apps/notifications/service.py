@@ -5,7 +5,7 @@ from django.core.mail import EmailMessage
 from django.db import transaction
 from django.utils import timezone
 
-from apps.accounts.models import Membership
+from apps.accounts.models import Membership, User
 from apps.applications.models import Application, Appointment
 from apps.core.storage import read_private
 
@@ -115,6 +115,35 @@ def recruiter_response(message):
             f"From {message.sender}\nReview it: {settings.SITE_URL}/applications/messages/",
             message.candidate,
         )
+
+
+def security_alert(user, what: str) -> None:
+    enqueue(
+        user,
+        "security",
+        f"security:{user.pk}:{timezone.now():%Y%m%d%H%M%S%f}",
+        f"Security notice: {what}",
+        f"{what} on your CareerPilot account. If this was not you, change your password and sign out other browsers:\n"
+        f"{settings.SITE_URL}/settings/",
+    )
+
+
+def source_failing(source) -> None:
+    """Once per run of failures, when a source has failed three times in a row."""
+    managers = Membership.objects.filter(organization_id=source.organization_id, role__in=["owner", "admin"]).select_related("user")
+    for membership in managers:
+        enqueue(
+            membership.user,
+            "source_failure",
+            f"source:{source.pk}:{timezone.now():%Y-%m-%d}",
+            f"Job source is failing: {source.kind} {source.identifier}",
+            f"{source.last_error}\n{settings.SITE_URL}/jobs/",
+        )
+
+
+def ai_budget_reached(reason: str) -> None:
+    for user in User.objects.filter(is_staff=True, is_active=True):
+        enqueue(user, "ai_budget", f"ai-budget:{timezone.localdate()}", reason, f"{settings.SITE_URL}/settings/ai/")
 
 
 def delivery_allowed() -> bool:

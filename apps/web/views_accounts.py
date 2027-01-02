@@ -5,14 +5,16 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import PasswordResetView
+from django.contrib.auth.views import PasswordChangeView, PasswordResetView
+from django.core.exceptions import ValidationError
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from rest_framework.authtoken.models import Token
 
-from apps.accounts import security, services
+from apps.accounts import members, security, services
+from apps.accounts.models import Membership, User
 from apps.core import audit
 from apps.notifications import service as notifications
 
@@ -57,6 +59,7 @@ def sign_in(request):
                 if not services.totp_valid(services.decrypt(user.totp_secret_encrypted), code):
                     if security.use_recovery_code(user, code):
                         audit.record("auth.recovery_code_used", actor=user)
+                        notifications.security_alert(user, "A recovery code was used to sign in")
                     else:
                         user = None
             if user:
@@ -64,6 +67,8 @@ def sign_in(request):
                 audit.record("auth.login", actor=user)
                 target = request.GET.get("next", "")
                 return redirect(target if url_has_allowed_host_and_scheme(target, {request.get_host()}) else "dashboard")
+            if not user:
+                audit.record("auth.login_failed", actor=User.objects.filter(email=email).first())
             form.add_error(None, "Email, password or code is incorrect.")
     return render(request, "registration/login.html", {"form": form})
 
@@ -128,6 +133,7 @@ def mfa(request):
         request.user.recovery_codes.all().delete()
         request.user.totp_secret_encrypted = ""
         request.user.save(update_fields=["totp_secret_encrypted"])
+        notifications.security_alert(request.user, "Multi-factor authentication was turned off")
         audit.record("auth.mfa_disabled", actor=request.user)
     return redirect("account")
 
@@ -175,3 +181,35 @@ def account_delete(request):
             logout(request)
             return redirect("login")
     return redirect("account")
+
+
+@login_required
+def workspace_members(request):
+    managed = Membership.objects.filter(user=request.user, role__in=members.MANAGERS).select_related("organization")
+    if request.method == "POST":
+        try:
+            if request.POST.get("action") == "add":
+                organization = get_object_or_404(managed, organization_id=request.POST.get("organization")).organization
+                members.add(request.user, organization, request.POST.get("email", ""), request.POST.get("role", ""))
+            else:
+                membership = get_object_or_404(
+                    Membership.objects.filter(organization_id__in=managed.values("organization_id")), pk=request.POST.get("membership")
+                )
+                role = None if request.POST.get("action") == "remove" else request.POST.get("role", "")
+                members.change(request.user, membership, role)
+            messages.success(request, "Saved.")
+        except (ValueError, PermissionError, ValidationError) as exc:
+            messages.error(request, str(exc))
+        return redirect("members")
+    workspaces = [(m.organization, m.organization.memberships.select_related("user").order_by("created_at")) for m in managed]
+    return render(request, "web/members.html", {"workspaces": workspaces, "roles": Membership.Role.choices})
+
+
+class PasswordChange(PasswordChangeView):
+    success_url = "/settings/"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        audit.record("auth.password_changed", actor=form.user)
+        notifications.security_alert(form.user, "Your password was changed")
+        return response

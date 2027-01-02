@@ -13,6 +13,7 @@ from apps.ats_engine.job_analysis import analyze_job, countries_in
 from apps.ats_engine.similarity import embed
 from apps.core import audit
 from apps.core.net import safe_get
+from apps.notifications import service
 
 from . import risk
 from .eligibility import location_scope
@@ -152,6 +153,8 @@ def sync_source(source: JobSource) -> dict:
         source.last_error = str(exc)[:300]
         source.last_sync_at = timezone.now()
         source.save()
+        if source.consecutive_failures == 3:
+            service.source_failing(source)
         raise
     started = timezone.now()
     for raw in raws:

@@ -108,6 +108,8 @@ def dashboard(candidates, start=None, end=None) -> dict:
         cost=Sum("cost_usd"), tokens_in=Sum("input_tokens"), tokens_out=Sum("output_tokens")
     )
     attempts = [a for a in applications if a.state == "SUBMISSION_FAILED"]
+    tried = [a for a in applications if a.state == "SUBMISSION_FAILED" or a.state == "SUBMISSION_UNCERTAIN" or a.submitted_at]
+    spent = float(ai["cost"] or 0)
     return {
         "counts": {
             "jobs_discovered": Job.objects.filter(organization_id__in=orgs).count(),
@@ -125,6 +127,8 @@ def dashboard(candidates, start=None, end=None) -> dict:
         "average_ats": Application.objects.filter(pk__in=[a.pk for a in applications]).aggregate(v=Avg("ats_score"))["v"],
         "conversion": conversion(applications),
         "states": dict(states),
+        "failure": rate(len(attempts), len(tried)),
+        "ai_cost_per_application": round(spent / len(applications), 4) if applications else None,
         "by_month": sorted(Counter(f"{a.created_at:%Y-%m}" for a in applications).items()),
         "ai": {"cost_usd": float(ai["cost"] or 0), "tokens": (ai["tokens_in"] or 0) + (ai["tokens_out"] or 0)},
         "includes_demo_data": candidates.filter(is_demo=True).exists(),

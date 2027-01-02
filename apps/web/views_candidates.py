@@ -238,6 +238,7 @@ def review_document(request, pk, document):
 def document_download(request, pk, document):
     candidate = get_candidate(request, pk)
     doc = get_object_or_404(Document, pk=document, candidate=candidate)
+    audit.record("document.downloaded", actor=request.user, target=candidate, document=str(doc.pk))
     return download(doc.path, doc.original_name, doc.mime)
 
 

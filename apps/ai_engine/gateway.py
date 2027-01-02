@@ -15,6 +15,7 @@ from pydantic import BaseModel, ValidationError
 
 from apps.candidates.models import CandidateConsent, has_consent
 from apps.core.logging import redact
+from apps.notifications import service
 
 from . import config as configuration
 from .models import AIRequest
@@ -89,11 +90,16 @@ def _check_limits(provider, external: bool, candidate) -> None:
             raise BudgetExceeded("AI request rate limit reached; try again in a minute.")
     if not external:
         return
+
+    def stop(reason: str):
+        service.ai_budget_reached(reason)
+        raise BudgetExceeded(reason)
+
     today = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
     if spend(today) >= limits["daily"]:
-        raise BudgetExceeded("Daily AI budget reached.")
+        stop("Daily AI budget reached.")
     if spend(today.replace(day=1)) >= limits["monthly"]:
-        raise BudgetExceeded("Monthly AI budget reached.")
+        stop("Monthly AI budget reached.")
     if candidate is not None and spend(today, candidate) >= limits["candidate_daily"]:
         raise BudgetExceeded("This candidate's daily AI budget is reached.")
 
